@@ -1,4 +1,16 @@
 services:
+  keycloak-postgres:
+    image: postgres:15
+    container_name: keycloak-db
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: keycloak
+    volumes:
+      - ./docker/keycloak/pgdata:/var/lib/postgresql/data
+    networks:
+      - keycloak-net
+
   keycloak:
     image: quay.io/keycloak/keycloak:26.4
     container_name: keycloak-server
@@ -6,9 +18,22 @@ services:
       # Keycloak Admin Setup
       KEYCLOAK_ADMIN: admin
       KEYCLOAK_ADMIN_PASSWORD: admin
+      # Keycloak Database Configuration
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://keycloak-postgres:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: keycloak
     ports:
       - "8082:8080"
+    depends_on:
+      - keycloak-postgres
     volumes:
       # Mount the realm file into the container's import directory
       - ./docker/keycloak/realms/:/opt/keycloak/data/import/
+    networks:
+      - keycloak-net
     command: [ "start-dev", "--import-realm" ]
+
+networks:
+  keycloak-net:
+    driver: bridge
