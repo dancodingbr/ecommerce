@@ -1,0 +1,23 @@
+type Query {
+    # Aggregated view of the user's dashboard.
+    # It acts as a gateway to all the data nested within the Dashboard type.
+    userDashboard: Dashboard
+}
+
+type Dashboard {
+    user: User
+    # this field returns an array of multiple product objects.
+    featuredProducts: [Product]
+}
+
+type User {
+    id: ID
+    username: String
+    email: String
+}
+
+type Product {
+    id: ID
+    name: String
+    price: Float
+}

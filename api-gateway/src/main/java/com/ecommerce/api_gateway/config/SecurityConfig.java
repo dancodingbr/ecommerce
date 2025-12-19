@@ -17,7 +17,7 @@ public class SecurityConfig {
 
                 .authorizeExchange(exchanges -> exchanges
                         // 1. Allow unauthenticated access to specific paths (e.g., login, register, static docs)
-                        .pathMatchers("/auth/login", "/auth/register", "/public/**").permitAll()
+                        .pathMatchers("/auth/login", "/auth/register", "/graphiql/**", "/graphql/**", "/public/**").permitAll()
 
                         // 2. Require authentication for everything else (including our /get test route)
                         .anyExchange().authenticated()
