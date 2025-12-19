@@ -1,0 +1,33 @@
+package com.ecommerce.api_gateway.config;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
+import org.springframework.security.config.web.server.ServerHttpSecurity;
+import org.springframework.security.web.server.SecurityWebFilterChain;
+
+@Configuration
+@EnableWebFluxSecurity
+public class SecurityConfig {
+
+    @Bean
+    public SecurityWebFilterChain springSecurityFilterChain(ServerHttpSecurity http) {
+        http
+                .csrf(csrf -> csrf.disable()) // Disable CSRF for stateless APIs
+
+                .authorizeExchange(exchanges -> exchanges
+                        // 1. Allow unauthenticated access to specific paths (e.g., login, register, static docs)
+                        .pathMatchers("/auth/login", "/auth/register", "/public/**").permitAll()
+
+                        // 2. Require authentication for everything else (including our /get test route)
+                        .anyExchange().authenticated()
+                )
+
+                // 3. Enable OAuth2 Resource Server to validate JWTs
+                .oauth2ResourceServer(oauth2 -> oauth2
+                        .jwt(jwt -> {})
+                );
+
+        return http.build();
+    }
+}

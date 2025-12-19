@@ -69,7 +69,7 @@
       },
       {
         "id": "8252fd38-1eab-45c8-a51b-2458b53a2d43",
-        "name": "default-roles-ecommerce-realm",
+        "name": "default-roles-dev-realm",
         "description": "${role_default-roles}",
         "composite": true,
         "composites": {
@@ -245,20 +245,20 @@
                 "manage-events",
                 "impersonation",
                 "query-realms",
-                "manage-realm",
                 "create-client",
+                "manage-realm",
                 "view-authorization",
-                "manage-identity-providers",
                 "manage-clients",
+                "manage-identity-providers",
                 "query-users",
                 "manage-authorization",
                 "view-users",
-                "view-identity-providers",
                 "query-groups",
+                "view-identity-providers",
                 "view-realm",
                 "view-events",
-                "view-clients",
                 "manage-users",
+                "view-clients",
                 "query-clients"
               ]
             }
@@ -302,7 +302,16 @@
           "attributes": {}
         }
       ],
-      "external-client": [],
+      "external-client": [
+        {
+          "id": "e22b8602-e580-49f6-aba0-e712c1c85ddf",
+          "name": "uma_protection",
+          "composite": false,
+          "clientRole": true,
+          "containerId": "f0308f1b-86b2-4d39-b90e-a0b499dfb1a0",
+          "attributes": {}
+        }
+      ],
       "security-admin-console": [],
       "admin-cli": [],
       "account-console": [],
@@ -410,7 +419,7 @@
   "groups": [],
   "defaultRole": {
     "id": "8252fd38-1eab-45c8-a51b-2458b53a2d43",
-    "name": "default-roles-ecommerce-realm",
+    "name": "default-roles-dev-realm",
     "description": "${role_default-roles}",
     "composite": true,
     "clientRole": false,
@@ -460,6 +469,29 @@
   "webAuthnPolicyPasswordlessAvoidSameAuthenticatorRegister": false,
   "webAuthnPolicyPasswordlessAcceptableAaguids": [],
   "webAuthnPolicyPasswordlessExtraOrigins": [],
+  "users": [
+    {
+      "id": "aadf752a-2283-4d97-a075-256e4872efbf",
+      "username": "service-account-external-client",
+      "emailVerified": false,
+      "enabled": true,
+      "createdTimestamp": 1766150792386,
+      "totp": false,
+      "serviceAccountClientId": "external-client",
+      "disableableCredentialTypes": [],
+      "requiredActions": [],
+      "realmRoles": [
+        "default-roles-dev-realm"
+      ],
+      "clientRoles": {
+        "external-client": [
+          "uma_protection"
+        ]
+      },
+      "notBefore": 0,
+      "groups": []
+    }
+  ],
   "scopeMappings": [
     {
       "clientScope": "offline_access",
@@ -694,23 +726,24 @@
       "notBefore": 0,
       "bearerOnly": false,
       "consentRequired": false,
-      "standardFlowEnabled": true,
+      "standardFlowEnabled": false,
       "implicitFlowEnabled": false,
-      "directAccessGrantsEnabled": true,
-      "serviceAccountsEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
       "publicClient": false,
       "frontchannelLogout": true,
       "protocol": "openid-connect",
       "attributes": {
         "realm_client": "false",
         "oidc.ciba.grant.enabled": "false",
-        "client.secret.creation.time": "1765911675",
+        "client.secret.creation.time": "1766153143",
         "backchannel.logout.session.required": "true",
         "standard.token.exchange.enabled": "false",
         "frontchannel.logout.session.required": "true",
         "post.logout.redirect.uris": "+",
         "display.on.consent.screen": "false",
         "oauth2.device.authorization.grant.enabled": "false",
+        "use.jwks.url": "false",
         "backchannel.logout.revoke.offline.tokens": "false",
         "dpop.bound.access.tokens": "false"
       },
@@ -719,6 +752,7 @@
       "nodeReRegistrationTimeout": -1,
       "defaultClientScopes": [
         "web-origins",
+        "service_account",
         "acr",
         "roles",
         "profile",

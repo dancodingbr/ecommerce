@@ -1,3 +1,15 @@
 spring:
   application:
     name: api-gateway
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # The Issuer URI defines where the token came from.
+          # Format: http://<keycloak-host>:<port>/realms/<realm-name>
+          # If running Keycloak locally via Docker, it's usually:
+          issuer-uri: http://localhost:8082/realms/ecommerce-realm
+
+          # (Optional) If you run Keycloak in Docker but Gateway on host,
+          # you might need jwk-set-uri explicitly if issuer check fails due to localhost resolution.
+          # jwk-set-uri: http://localhost:8181/realms/ecommerce-realm/protocol/openid-connect/certs
