@@ -1,8 +1,9 @@
+server:
+  port: 8761 # The standard port for Eureka
+
 spring:
   application:
     name: service-registry-discovery
-server:
-  port: 8761 # The standard port for Eureka
 
 eureka:
   client:

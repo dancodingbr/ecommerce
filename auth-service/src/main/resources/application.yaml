@@ -1,0 +1,18 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: auth-service  # This is the name the Gateway uses to route
+#    name: AUTH-SERVICE # This is the name the Gateway uses to route
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+
+# Keycloak settings for our Login Task
+keycloak:
+  token-uri: http://localhost:8082/realms/ecommerce-realm/protocol/openid-connect/token
+  client-id: external-client
+  client-secret: YOUR_CLIENT_SECRET
