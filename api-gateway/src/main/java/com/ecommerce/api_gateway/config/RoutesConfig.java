@@ -15,6 +15,10 @@ public class RoutesConfig {
                 .route("path_route", r -> r
                         .path("/get")
                         .uri("https://httpbin.org"))
+                // Auth route
+                .route("auth_route", r -> r
+                        .path("/auth/**")
+                        .uri("lb://AUTH-SERVICE")) // Sends /auth/login to AUTH-SERVICE. Ensure this matches spring.application.name (auth-service) in application.yaml
                 .build();
     }
 

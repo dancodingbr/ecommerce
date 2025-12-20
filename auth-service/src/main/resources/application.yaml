@@ -4,7 +4,6 @@ server:
 spring:
   application:
     name: auth-service  # This is the name the Gateway uses to route
-#    name: AUTH-SERVICE # This is the name the Gateway uses to route
 
 eureka:
   client:
@@ -15,4 +14,5 @@ eureka:
 keycloak:
   token-uri: http://localhost:8082/realms/ecommerce-realm/protocol/openid-connect/token
   client-id: external-client
-  client-secret: YOUR_CLIENT_SECRET
+  # YOUR_CLIENT_SECRET
+  client-secret: l3VFtDVqpnVCG2djoASUaXk4G7zc1FPL

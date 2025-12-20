@@ -19,3 +19,8 @@ spring:
   graphql:
     graphiql:
       enabled: true  # This enables the browser-based IDE at /graphiql
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
