@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: service-registry-discovery
+server:
+  port: 8761 # The standard port for Eureka
+
+eureka:
+  client:
+    register-with-eureka: false # Don't register yourself
+    fetch-registry: false       # Don't try to fetch your own list
+  instance:
+    hostname: localhost
+
+logging:
+  level:
+    # Turns off logging for com.netflix.eureka and com.netflix.discovery packages, likely to reduce noise in the console logs
+    com.netflix.eureka: OFF
+    com.netflix.discovery: OFF
