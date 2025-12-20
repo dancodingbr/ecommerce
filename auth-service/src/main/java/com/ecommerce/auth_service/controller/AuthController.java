@@ -40,11 +40,6 @@ public class AuthController {
                         .with("username", loginRequest.username())
                         .with("password", loginRequest.password()))
                 .retrieve()
-                .bodyToMono(Map.class)
-                .map(response -> new LoginResponse(
-                        (String) response.get("access_token"),
-                        (String) response.get("refresh_token"),
-                        Long.valueOf(response.get("expires_in").toString())
-                ));
+                .bodyToMono(LoginResponse.class);
     }
 }
