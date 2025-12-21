@@ -1,0 +1,49 @@
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { BehaviorSubject } from 'rxjs/internal/BehaviorSubject';
+import { Observable } from 'rxjs/internal/Observable';
+import { tap } from 'rxjs/internal/operators/tap';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class Auth {
+
+  // Point to API Gateway, not directly to Auth Service
+  private apiUrl = 'http://localhost:8080/auth'; 
+
+  // Track login status for the UI (Show Login vs Logout button)
+  private isLoggedInSubject = new BehaviorSubject<boolean>(this.hasToken());
+  public isLoggedIn$ = this.isLoggedInSubject.asObservable();
+
+  private http = inject(HttpClient);
+
+  login(username: string, password: string): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(`${this.apiUrl}/login`, { username, password })
+      .pipe(
+        tap(response => {
+          // Save tokens to LocalStorage
+          localStorage.setItem('access_token', response.access_token);
+          localStorage.setItem('refresh_token', response.refresh_token);
+          this.isLoggedInSubject.next(true);
+        })
+      );
+  }
+
+  logout(): void {
+    localStorage.removeItem('access_token');
+    localStorage.removeItem('refresh_token');
+    this.isLoggedInSubject.next(false);
+  }
+
+  getToken(): string | null {
+    return localStorage.getItem('access_token');
+  }
+
+  private hasToken(): boolean {
+    return !!localStorage.getItem('access_token');
+  }
+
+}
+
+

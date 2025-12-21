@@ -20,6 +20,22 @@ spring:
     graphiql:
       enabled: true  # This enables the browser-based IDE at /graphiql
 
+  cloud:
+    gateway:
+      globalcors:
+        add-to-simple-url-handler-mapping: true # Required for pre-flight OPTIONS requests
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "http://localhost:4200"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+            allowCredentials: true
+
 eureka:
   client:
     service-url:

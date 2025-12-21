@@ -15,19 +15,16 @@ public class SecurityConfig {
     public SecurityWebFilterChain springSecurityFilterChain(ServerHttpSecurity http) {
         http
                 .csrf(csrf -> csrf.disable()) // Disable CSRF for stateless APIs
-
+                .cors(Customizer.withDefaults())
                 .authorizeExchange(exchanges -> exchanges
                         // 1. Allow unauthenticated access to specific paths (e.g., login, register, static docs)
                         .pathMatchers("/auth/login", "/auth/register", "/graphiql/**", "/graphql/**", "/public/**").permitAll()
 
                         // 2. Require authentication for everything else (including our /get test route)
-                        .anyExchange().authenticated()
-                )
+                        .anyExchange().authenticated())
 
                 // 3. Enable OAuth2 Resource Server to validate JWTs
-                .oauth2ResourceServer(oauth2 -> oauth2
-                        .jwt(Customizer.withDefaults())
-                );
+                .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()));
 
         return http.build();
     }
