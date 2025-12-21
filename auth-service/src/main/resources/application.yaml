@@ -4,6 +4,8 @@ server:
 spring:
   application:
     name: auth-service  # This is the name the Gateway uses to route
+  config:
+    import: "optional:file:.env[.properties]" # The [.properties] trick makes it work!
 
 eureka:
   client:
@@ -15,4 +17,4 @@ keycloak:
   token-uri: http://localhost:8082/realms/ecommerce-realm/protocol/openid-connect/token
   client-id: external-client
   # YOUR_CLIENT_SECRET
-  client-secret: l3VFtDVqpnVCG2djoASUaXk4G7zc1FPL
+  client-secret: ${KEYCLOAK_CLIENT_SECRET}
