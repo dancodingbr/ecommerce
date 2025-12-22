@@ -41,7 +41,7 @@ export class Login implements OnInit {
         },
         error: (err: any) => {
           console.error('Login failed', err);
-          this.errorMessage.set('Login failed. Please try again.');
+          this.errorMessage.set('Invalid Credentials. Please try again.');
         }
       });
     }

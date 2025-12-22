@@ -15,6 +15,7 @@ eureka:
 # Keycloak settings for our Login Task
 keycloak:
   token-uri: http://localhost:8082/realms/ecommerce-realm/protocol/openid-connect/token
+  users-uri: http://localhost:8082/admin/realms/ecommerce-realm/users
   client-id: external-client
   # YOUR_CLIENT_SECRET
   client-secret: ${KEYCLOAK_CLIENT_SECRET}

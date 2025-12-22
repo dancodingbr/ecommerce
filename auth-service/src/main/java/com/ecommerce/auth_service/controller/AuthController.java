@@ -1,9 +1,13 @@
 package com.ecommerce.auth_service.controller;
 
+import com.ecommerce.auth_service.AuthService;
 import com.ecommerce.auth_service.dto.LoginRequest;
 import com.ecommerce.auth_service.dto.LoginResponse;
+import com.ecommerce.auth_service.dto.RegisterRequest;
+import com.ecommerce.auth_service.dto.RegisterResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -14,32 +18,22 @@ import java.util.Map;
 @RequestMapping("/auth")
 public class AuthController {
 
-    private final WebClient webClient;
+    private final AuthService authService;
 
-    @Value("${keycloak.token-uri}")
-    private String tokenUri;
-
-    @Value("${keycloak.client-id}")
-    private String clientId;
-
-    @Value("${keycloak.client-secret}")
-    private String clientSecret;
-
-    public AuthController(WebClient.Builder webClientBuilder) {
-        this.webClient = webClientBuilder.build();
+    public AuthController(AuthService authService) {
+        this.authService = authService;
     }
 
     @PostMapping("/login") // This maps to /auth/login at the Gateway level
-    public Mono<LoginResponse> login(@RequestBody LoginRequest loginRequest) {
-        return webClient.post()
-                .uri(tokenUri)
-                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-                .body(BodyInserters.fromFormData("grant_type", "password")
-                        .with("client_id", clientId)
-                        .with("client_secret", clientSecret)
-                        .with("username", loginRequest.username())
-                        .with("password", loginRequest.password()))
-                .retrieve()
-                .bodyToMono(LoginResponse.class);
+    public Mono<ResponseEntity<LoginResponse>> login(@RequestBody LoginRequest loginRequest) {
+        return authService.generateToken(loginRequest.username(), loginRequest.password())
+                .map(loginResponse -> ResponseEntity.ok(loginResponse));
     }
+
+    @PostMapping("/register")
+    public Mono<ResponseEntity<RegisterResponse>> register(@RequestBody RegisterRequest registerRequest) {
+        return authService.registerUser(registerRequest)
+                .map(registerResponse -> ResponseEntity.ok(registerResponse));
+    }
+
 }
