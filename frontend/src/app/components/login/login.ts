@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Auth } from '../../services/auth';
@@ -11,7 +11,8 @@ import { Auth } from '../../services/auth';
 })
 export class Login implements OnInit {
   loginForm!: FormGroup;
-  errorMessage: string = '';
+  successMessage = signal<string>('');
+  errorMessage = signal<string>('');
 
   private fb = inject(FormBuilder);
   private authService = inject(Auth);
@@ -25,18 +26,22 @@ export class Login implements OnInit {
   }
 
   onSubmit(): void {
+    this.successMessage.set('');
+    this.errorMessage.set('');
+
     if (this.loginForm.valid) {
       const { username, password } = this.loginForm.value;
       
       this.authService.login(username, password).subscribe({
         next: (res: any) => {
           console.log('Login successful!', res);
+          this.successMessage.set('Login successful!');
           // Navigate to home or dashboard after success
           this.router.navigate(['/']); 
         },
         error: (err: any) => {
           console.error('Login failed', err);
-          this.errorMessage = 'Login failed. Please try again.';
+          this.errorMessage.set('Login failed. Please try again.');
         }
       });
     }
