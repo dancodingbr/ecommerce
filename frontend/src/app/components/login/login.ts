@@ -16,7 +16,7 @@ export class Login implements OnInit {
 
   private fb = inject(FormBuilder);
   private authService = inject(Auth);
-  private router = inject(Router);
+  protected router = inject(Router);
 
   ngOnInit(): void {
     this.loginForm = this.fb.group({

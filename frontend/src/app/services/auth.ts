@@ -30,6 +30,10 @@ export class Auth {
       );
   }
 
+  register(registerRequest: RegisterRequest): Observable<any> {
+    return this.http.post<RegisterRequest>(`${this.apiUrl}/register`, registerRequest);
+  }
+
   logout(): void {
     localStorage.removeItem('access_token');
     localStorage.removeItem('refresh_token');

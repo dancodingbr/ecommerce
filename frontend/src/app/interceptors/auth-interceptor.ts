@@ -3,7 +3,7 @@ import { HttpInterceptorFn } from '@angular/common/http';
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   // 1. Define the URLs that should NOT have a token attached
-  const excludedUrls = ['/auth/login'];
+  const excludedUrls = ['/auth/login', '/auth/register'];
 
   // 2. Check if the current request URL matches any excluded URL
   const isExcluded = excludedUrls.some(url => req.url.includes(url));
