@@ -34,6 +34,23 @@ services:
       - keycloak-net
     command: [ "start-dev", "--import-realm" ]
 
+  product-mongodb:
+    image: mongo:latest
+    container_name: product-db
+    restart: always
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password
+      MONGO_INITDB_DATABASE: productdb
+    volumes:
+      - ./docker/mongodb/mongodb_data:/data/db   # Persist data locally so you don't lose products on restart
+
+volumes:
+  mongodb_data:
+    driver: local
+
 networks:
   keycloak-net:
     driver: bridge

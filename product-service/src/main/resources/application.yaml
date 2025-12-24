@@ -1,0 +1,17 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: product-service
+## note: not working... currently, using java configuration
+#  data:
+#    mongodb:
+      # Format: mongodb://[username:password@]host[:port]/[database][?options]
+#      uri: mongodb://admin:password@localhost:27017/productdb?authSource=admin
+#      auto-index-creation: true # Helps create unique indexes automatically
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
