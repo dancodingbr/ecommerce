@@ -1,5 +1,5 @@
 
-interface RegisterRequest {
+export interface RegisterRequest {
   username: string;
   password: string;
   email: string;

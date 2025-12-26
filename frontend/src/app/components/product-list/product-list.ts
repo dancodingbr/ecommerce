@@ -1,0 +1,24 @@
+import { CommonModule } from '@angular/common';
+import { Component, inject, OnInit } from '@angular/core';
+import { Observable } from 'rxjs/internal/Observable';
+import { Product } from '../../interfaces/product';
+import { ProductService } from '../../services/product-service';
+
+
+@Component({
+  selector: 'app-product-list',
+  imports: [CommonModule],
+  templateUrl: './product-list.html',
+  styleUrl: './product-list.scss',
+})
+export class ProductList implements OnInit {
+
+  private productService = inject(ProductService);
+
+  products$!: Observable<Product[]>;
+
+  ngOnInit(): void {
+    this.products$ = this.productService.getAvailableProducts();
+  }
+
+}

@@ -1,0 +1,22 @@
+<div class="container">
+  <h2>Available Products</h2>
+
+  <div class="product-grid">
+    @for (product of (products$ | async); track product.id) {
+      <div class="product-card">
+        <div class="product-badge">{{ product.category }}</div>
+        <h3>{{ product.name }}</h3>
+        <p class="description">{{ product.description }}</p>
+        
+        <div class="footer">
+          <span class="price">{{ product.price | currency }}</span>
+          <button [disabled]="product.stockQuantity === 0">
+            {{ product.stockQuantity > 0 ? 'Add to Cart' : 'Out of Stock' }}
+          </button>
+        </div>
+      </div>
+    } @empty {
+      <p>No products found or loading...</p>
+    }
+  </div>
+</div>
