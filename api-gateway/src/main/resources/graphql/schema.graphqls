@@ -1,23 +1,33 @@
+# The Root Query
 type Query {
     # Aggregated view of the user's dashboard.
     # It acts as a gateway to all the data nested within the Dashboard type.
     userDashboard: Dashboard
+
+    # Returns all products
+    products: [Product]
 }
 
+# The Dashboard Type definition
 type Dashboard {
     user: User
     # this field returns an array of multiple product objects.
     featuredProducts: [Product]
 }
 
+# The User Type definition
 type User {
     id: ID
-    username: String
+    username: String!
     email: String
 }
 
+# The Product Type definition
 type Product {
-    id: ID
-    name: String
-    price: Float
+    id: ID!
+    name: String!
+    description: String
+    price: Float!
+    stockQuantity: Int
+    category: String
 }

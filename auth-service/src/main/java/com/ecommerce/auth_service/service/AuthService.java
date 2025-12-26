@@ -1,4 +1,4 @@
-package com.ecommerce.auth_service;
+package com.ecommerce.auth_service.service;
 
 import com.ecommerce.auth_service.dto.LoginResponse;
 import com.ecommerce.auth_service.dto.RegisterRequest;

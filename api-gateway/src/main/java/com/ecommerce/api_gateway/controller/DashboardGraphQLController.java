@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 @Controller
-public class GraphqlAggregatorController {
+public class DashboardGraphQLController {
 
     @QueryMapping
     public Mono<Map<String, Object>> userDashboard() {
