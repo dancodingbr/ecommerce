@@ -1,3 +1,15 @@
-<app-product-list></app-product-list>
+<nav class="navbar">
+  <div class="logo" routerLink="/">E-Shop</div>
+  <div class="nav-links">
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Products</a>
+    <a routerLink="/login" routerLinkActive="active" class="login-btn">Login</a>
+  </div>
+</nav>
 
-<router-outlet />
+<main>
+  <router-outlet />
+</main>
+
+<footer class="flex items-center justify-center h-16 w-full">
+  <p>&copy; {{ currentYear }} E-Shop Company</p>
+</footer>
