@@ -32,6 +32,7 @@ public class ProductService {
         product.setName(productRequest.name());
         product.setDescription(productRequest.description());
         product.setPrice(productRequest.price());
+        product.setStockQuantity(productRequest.stockQuantity());
         product.setSkuCode(productRequest.skuCode());
         product.setCategory(productRequest.category());
         this.productRepository.save(product);
@@ -54,5 +55,13 @@ public class ProductService {
     public void deleteProduct(String id) {
         this.productRepository.deleteById(id);
         log.info("Product {} is deleted", id);
+    }
+
+    public List<ProductResponse> getAllAvailableProducts() {
+        // Only fetch products where stock is 1 or more
+        return this.productRepository.findByStockQuantityGreaterThan(0)
+                .stream()
+                .map(ProductMapper.INSTANCE::mapProductToProductResponse)
+                .toList();
     }
 }

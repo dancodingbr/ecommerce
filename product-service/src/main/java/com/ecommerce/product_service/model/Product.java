@@ -20,6 +20,7 @@ public class Product {
     private String name;
     private String description;
     private BigDecimal price;
+    private Integer stockQuantity;
     private String skuCode; // Stock Keeping Unit: unique alphanumeric code used to inventory tracking
     private String category;
 }

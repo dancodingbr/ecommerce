@@ -23,6 +23,7 @@ public class DataLoader implements CommandLineRunner {
                     .name("iPhone 15")
                     .description("Latest Apple smartphone")
                     .price(new BigDecimal("999.99"))
+                    .stockQuantity(100)
                     .category("Smartphone")
                     .build();
 
@@ -30,6 +31,7 @@ public class DataLoader implements CommandLineRunner {
                     .name("MacBook Pro")
                     .description("M3 Pro Chip, 16GB RAM")
                     .price(new BigDecimal("1999.99"))
+                    .stockQuantity(50)
                     .category("Laptop")
                     .build();
 
@@ -37,10 +39,19 @@ public class DataLoader implements CommandLineRunner {
                     .name("Sony WH-1000XM5")
                     .description("Noise cancelling headphones")
                     .price(new BigDecimal("349.99"))
+                    .stockQuantity(0)
                     .category("Audio")
                     .build();
 
-            productRepository.saveAll(List.of(product1, product2, product3));
+            Product product4 = Product.builder()
+                    .name("Samsung Galaxy S24 Ultra")
+                    .description("Flagship Android smartphone with AI features and S-Pen")
+                    .price(new BigDecimal("699.99"))
+                    .stockQuantity(75)
+                    .category("Smartphone")
+                    .build();
+
+            productRepository.saveAll(List.of(product1, product2, product3, product4));
             System.out.println("✅ Database seeded with initial product data!");
         } else {
             System.out.println("ℹ️ Database already contains data. Skipping seed.");

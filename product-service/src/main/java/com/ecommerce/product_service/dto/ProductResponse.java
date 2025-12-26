@@ -7,6 +7,7 @@ public record ProductResponse(
         String name,
         String description,
         BigDecimal price,
+        Integer stockQuantity,
         String skuCode,
         String category
 ) {
