@@ -3,6 +3,7 @@ package com.ecommerce.product_service.service;
 import com.ecommerce.product_service.dto.ProductRequest;
 import com.ecommerce.product_service.dto.ProductResponse;
 import com.ecommerce.product_service.dto.mapper.ProductMapper;
+import com.ecommerce.product_service.exception.ProductNotFoundException;
 import com.ecommerce.product_service.model.Product;
 import com.ecommerce.product_service.repository.ProductRepository;
 import lombok.extern.slf4j.Slf4j;
@@ -41,7 +42,7 @@ public class ProductService {
 
     public ProductResponse getProductById(String id) {
         Product product = this.productRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Product not found with id: " + id));
+                .orElseThrow(() -> new ProductNotFoundException(id));
         return ProductMapper.INSTANCE.mapProductToProductResponse(product);
     }
 
