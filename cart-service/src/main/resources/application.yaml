@@ -8,3 +8,9 @@ spring:
     redis:
       host: localhost
       port: 6379
+      lettuce:
+        pool:
+          max-active: 8       # Max active connections at a time
+          max-idle: 8         # Max connections sitting idle
+          min-idle: 0         # Min connections to keep alive
+          max-wait: 2000ms      # Block indefinitely until a connection is available
