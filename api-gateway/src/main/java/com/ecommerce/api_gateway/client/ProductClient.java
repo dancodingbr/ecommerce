@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
 @Component
 public class ProductClient {
@@ -19,6 +20,23 @@ public class ProductClient {
         this.webClient = builder.build();
     }
 
+    public Mono<Product> getProductById(String id) {
+        return webClient.get()
+                .uri(productServiceUri + "/{id}", id)
+                .retrieve()
+                .bodyToMono(Product.class); // Use Mono when expect exactly one result
+    }
+
+    /**
+     * Note:
+     *
+     * This method fetches data from an external service asynchronously without blocking
+     * the execution thread.
+     *
+     * A Flux represents a stream of 0 to N elements. Unlike a standard List<Product>,
+     * which waits for the entire list to be ready, a Flux emits each product
+     * as it becomes available.
+     */
     public Flux<Product> getAllProducts() {
         return webClient.get()
                 .uri(productServiceUri) // The PUBLIC endpoint

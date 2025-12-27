@@ -6,6 +6,9 @@ type Query {
 
     # Returns all products
     products: [Product]
+
+    # Returns a product by Id
+    productById(id: ID!): Product
 }
 
 # The Dashboard Type definition
@@ -24,7 +27,7 @@ type User {
 
 # The Product Type definition
 type Product {
-    id: ID!
+    id: ID
     name: String!
     description: String
     price: Float!
