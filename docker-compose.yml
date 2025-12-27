@@ -55,10 +55,23 @@ services:
     volumes:
       - ./docker/redis/redis_data:/data
 
+  # Optional: GUI for viewing Redis data
+  redis-insight:
+    image: redis/redisinsight:latest
+    container_name: redis-insight
+    ports:
+      - "5540:5540"
+    depends_on:
+      - cart-redis
+    volumes:
+      - ./docker/redis/redisinsight:/data
+
 volumes:
   mongodb_data:
     driver: local
   redis_data:
+    driver: local
+  redisinsight:
     driver: local
 
 networks:
