@@ -47,8 +47,18 @@ services:
     volumes:
       - ./docker/mongodb/mongodb_data:/data/db   # Persist data locally so you don't lose products on restart
 
+  cart-redis:
+    image: redis:alpine
+    container_name: cart-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./docker/redis/redis_data:/data
+
 volumes:
   mongodb_data:
+    driver: local
+  redis_data:
     driver: local
 
 networks:
