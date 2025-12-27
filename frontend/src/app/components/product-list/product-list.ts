@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs/internal/Observable';
 import { Product } from '../../interfaces/product';
 import { ProductService } from '../../services/product-service';
@@ -7,7 +8,7 @@ import { ProductService } from '../../services/product-service';
 
 @Component({
   selector: 'app-product-list',
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './product-list.html',
   styleUrl: './product-list.scss',
 })

@@ -10,7 +10,7 @@
       @for (product of products; track product.id) {
         <div class="product-card">
           
-          <div class="card-image">
+          <div class="card-image" [routerLink]="['/product', product.id]" style="cursor: pointer;">
             <div class="placeholder-icon">{{ product.name.charAt(0) }}</div>
           </div>
 
@@ -22,11 +22,14 @@
               }
             </div>
             
-            <h3 class="product-title">{{ product.name }}</h3>
+            <h3 class="product-title" [routerLink]="['/product', product.id]" style="cursor: pointer;">{{ product.name }}</h3>
             <p class="product-desc">{{ product.description }}</p>
             
             <div class="card-footer">
               <span class="price">{{ product.price | currency:'USD' }}</span>
+              <button class="btn-details" [routerLink]="['/product', product.id]" style="cursor: pointer;">
+                Details
+              </button>
               <button class="btn-add" [disabled]="product.stockQuantity === 0">
                 Add to Cart
               </button>
