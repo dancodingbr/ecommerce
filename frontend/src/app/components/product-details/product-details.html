@@ -1,5 +1,44 @@
-<div class="details-container">
-  <h2>Product ID: {{ productId }}</h2>
-  <p>We will fetch data for this ID in the next task!</p>
-  <button routerLink="/" style="cursor: pointer;">Back to List</button>
+<div class="details-wrapper">
+  @if (product$ | async; as product) {
+  <button class="btn-back" routerLink="/">← Back to Products</button>
+
+  <div class="details-card">
+    <div class="image-gallery">
+      <div class="main-image">{{ product.name.charAt(0) }}</div>
+    </div>
+
+    <div class="info-panel">
+      <span class="category-tag">{{ product.category || 'General' }}</span>
+      <h1>{{ product.name }}</h1>
+      <p class="price">{{ product.price | currency }}</p>
+
+      <div class="stock-status" [class.out]="product.stockQuantity === 0">
+        {{
+          product.stockQuantity > 0 ? 'In Stock (' + product.stockQuantity + ')' : 'Out of Stock'
+        }}
+      </div>
+
+      <div class="description">
+        <h3>Description</h3>
+        <p>{{ product.description }}</p>
+      </div>
+
+      <div class="actions">
+        <div class="quantity-selector">
+          <label>Quantity</label>
+          <input
+            type="number"
+            placeholder="Enter quantity"
+            value="1"
+            min="1"
+            [max]="product.stockQuantity"
+          />
+        </div>
+        <button class="btn-primary" [disabled]="product.stockQuantity === 0">Add to Cart</button>
+      </div>
+    </div>
+  </div>
+  } @else {
+  <div class="loading">Loading product details...</div>
+  }
 </div>
