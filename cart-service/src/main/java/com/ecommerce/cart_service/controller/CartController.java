@@ -24,17 +24,7 @@ public class CartController {
     @PostMapping("/{userId}/items")
     @ResponseStatus(HttpStatus.CREATED)
     public Cart addItemToCart(@PathVariable String userId, @RequestBody CartItemRequest cartItemRequest) {
-        // For this task, we transform the DTO into our CartItem model.
-        // Note: In a full system, you'd fetch productName and price from Product Service here.
-        CartItem item = new CartItem();
-        item.setProductId(cartItemRequest.productId());
-        item.setQuantity(cartItemRequest.quantity());
-
-        // Defaulting these for now until Product Service integration
-        item.setProductName("Product " + cartItemRequest.productId());
-        item.setPrice(java.math.BigDecimal.ZERO);
-
-        return cartService.addToCart(userId, item);
+        return cartService.addToCart(userId, cartItemRequest.productId(), cartItemRequest.quantity());
     }
 
     @DeleteMapping("/{userId}")

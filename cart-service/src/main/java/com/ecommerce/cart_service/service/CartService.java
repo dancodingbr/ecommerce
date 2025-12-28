@@ -1,18 +1,33 @@
 package com.ecommerce.cart_service.service;
 
+import com.ecommerce.cart_service.dto.ProductResponse;
 import com.ecommerce.cart_service.model.Cart;
 import com.ecommerce.cart_service.model.CartItem;
 import com.ecommerce.cart_service.repository.CartRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.server.ResponseStatusException;
+import reactor.core.publisher.Mono;
 
 import java.util.Optional;
 
 @Service
-@RequiredArgsConstructor
 public class CartService {
 
     private final CartRepository cartRepository;
+
+    private final WebClient webClient;
+
+    @Value("${services.product-service.uri}")
+    private String productServiceUri;
+
+    public CartService(CartRepository cartRepository, WebClient.Builder webClientBuilder) {
+        this.cartRepository = cartRepository;
+        this.webClient = webClientBuilder.build();
+    }
 
     public Cart getCart(String userId) {
         // Return the existing cart or a new empty one if it doesn't exist in Redis
@@ -20,11 +35,35 @@ public class CartService {
                 .orElse(new Cart(userId));
     }
 
-    public Cart addToCart(String userId, CartItem newItem) {
+    public Cart addToCart(String userId, String productId, int quantity) {
+        // 1. Validate Product Exists using WebClient
+        ProductResponse product = webClient.get()
+                .uri(productServiceUri + "/{id}", productId)
+                .retrieve()
+                // Handle 4xx or 5xx errors from the Product Service
+                .onStatus(status -> status.isError(), response ->
+                        Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found in Catalog")))
+                .bodyToMono(ProductResponse.class)
+                .block(); // Blocking here because the Cart service is not yet fully reactive
+
+        // 2. Map and Save
         Cart cart = getCart(userId);
 
-        // Add new item to the list
-        cart.getItems().add(newItem);
+        Optional<CartItem> existingItem = cart.getItems().stream()
+                .filter(item -> item.getProductId().equals(product.id()))
+                .findFirst();
+
+        if (existingItem.isPresent()) {
+            existingItem.get().setQuantity(existingItem.get().getQuantity() + quantity);
+        } else {
+            CartItem newItem = new CartItem(
+                    product.id(),
+                    product.name(),
+                    quantity,
+                    product.price()
+            );
+            cart.getItems().add(newItem);
+        }
 
         return cartRepository.save(cart);
     }

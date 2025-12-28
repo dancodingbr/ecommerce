@@ -14,3 +14,7 @@ spring:
           max-idle: 8         # Max connections sitting idle
           min-idle: 0         # Min connections to keep alive
           max-wait: 2000ms      # Block indefinitely until a connection is available
+
+services:
+  product-service:
+    uri: http://localhost:8083/api/products
