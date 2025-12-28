@@ -2,7 +2,6 @@ package com.ecommerce.cart_service.controller;
 
 import com.ecommerce.cart_service.dto.CartItemRequest;
 import com.ecommerce.cart_service.model.Cart;
-import com.ecommerce.cart_service.model.CartItem;
 import com.ecommerce.cart_service.service.CartService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -11,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/cart")
 @RequiredArgsConstructor
+@CrossOrigin(origins = "http://localhost:4200") // TODO: Remove this once the API Gateway is configured to handle centralized CORS.
 public class CartController {
 
     private final CartService cartService;

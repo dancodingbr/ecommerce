@@ -29,12 +29,19 @@
           <input
             type="number"
             placeholder="Enter quantity"
-            value="1"
+            [ngModel]="quantity()"
+            (ngModelChange)="quantity.set($event)"
             min="1"
             [max]="product.stockQuantity"
           />
         </div>
-        <button class="btn-primary" [disabled]="product.stockQuantity === 0">Add to Cart</button>
+        <button
+          class="btn-primary"
+          [disabled]="product.stockQuantity === 0 || isLoading() || quantity() < 1"
+          (click)="handleAddToCart()"
+        >
+          {{ isLoading() ? 'Adding...' : 'Add to Cart' }}
+        </button>
       </div>
     </div>
   </div>
