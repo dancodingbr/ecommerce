@@ -5,6 +5,7 @@ import com.ecommerce.cart_service.model.Cart;
 import com.ecommerce.cart_service.service.CartService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -16,8 +17,9 @@ public class CartController {
 
     @GetMapping("/{userId}")
     @ResponseStatus(HttpStatus.OK)
-    public Cart getCart(@PathVariable String userId) {
-        return cartService.getCart(userId);
+    public ResponseEntity<Cart> getCart(@PathVariable String userId) {
+        Cart cart = cartService.getCart(userId);
+        return ResponseEntity.ok(cart);
     }
 
     @PostMapping("/{userId}/items")
