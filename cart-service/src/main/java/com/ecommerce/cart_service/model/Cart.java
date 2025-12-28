@@ -14,11 +14,11 @@ import java.util.List;
 public class Cart {
 
     @Id
-    private String id; // This will hold the userId
+    private String userId; // This will hold the userId
 
     private List<CartItem> items = new ArrayList<>();
 
-    public Cart(String id) {
-        this.id = id;
+    public Cart(String userId) {
+        this.userId = userId;
     }
 }

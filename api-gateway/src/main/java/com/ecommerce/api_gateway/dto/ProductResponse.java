@@ -1,6 +1,6 @@
 package com.ecommerce.api_gateway.dto;
 
-public record Product(
+public record ProductResponse(
         String id,
         String name,
         String description,

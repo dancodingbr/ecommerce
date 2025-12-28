@@ -1,6 +1,6 @@
 package com.ecommerce.api_gateway.client;
 
-import com.ecommerce.api_gateway.dto.Product;
+import com.ecommerce.api_gateway.dto.ProductResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -20,11 +20,11 @@ public class ProductClient {
         this.webClient = builder.build();
     }
 
-    public Mono<Product> getProductById(String id) {
+    public Mono<ProductResponse> getProductById(String id) {
         return webClient.get()
                 .uri(productServiceUri + "/{id}", id)
                 .retrieve()
-                .bodyToMono(Product.class); // Use Mono when expect exactly one result
+                .bodyToMono(ProductResponse.class); // Use Mono when expect exactly one result
     }
 
     /**
@@ -37,10 +37,10 @@ public class ProductClient {
      * which waits for the entire list to be ready, a Flux emits each product
      * as it becomes available.
      */
-    public Flux<Product> getAllProducts() {
+    public Flux<ProductResponse> getAllProducts() {
         return webClient.get()
                 .uri(productServiceUri) // The PUBLIC endpoint
                 .retrieve()
-                .bodyToFlux(Product.class);
+                .bodyToFlux(ProductResponse.class);
     }
 }

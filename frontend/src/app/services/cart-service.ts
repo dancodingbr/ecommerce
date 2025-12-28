@@ -1,20 +1,37 @@
-import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
+import { Apollo, gql } from 'apollo-angular';
 import { Observable } from 'rxjs/internal/Observable';
+
+// Define the GraphQL Mutation
+const ADD_TO_CART = gql`
+  mutation AddToCart($input: AddToCartInput!) {
+    addToCart(input: $input) {
+      userId
+      items {
+        productId
+        quantity
+      }
+    }
+  }
+`;
 
 @Injectable({
   providedIn: 'root',
 })
 export class CartService {
-  
-  private apiUrl = 'http://localhost:8084/api/cart';
+  private apollo = inject(Apollo);
 
-  private http = inject(HttpClient);
-  
   addToCart(userId: string, productId: string, quantity: number): Observable<any> {
-    return this.http.post(`${this.apiUrl}/${userId}/items`, {
-      productId,
-      quantity,
+    return this.apollo.mutate({
+      mutation: ADD_TO_CART,
+      variables: {
+        input: {
+          userId,
+          productId,
+          quantity,
+        },
+      },
     });
   }
+
 }

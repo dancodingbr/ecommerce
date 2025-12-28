@@ -34,3 +34,25 @@ type Product {
     stockQuantity: Int
     category: String
 }
+
+type Mutation {
+    addToCart(input: AddToCartInput!): Cart
+}
+
+input AddToCartInput {
+    userId: String!
+    productId: String!
+    quantity: Int!
+}
+
+type Cart {
+    userId: String!
+    items: [CartItem]
+}
+
+type CartItem {
+    productId: String!
+    productName: String
+    quantity: Int!
+    price: Float
+}

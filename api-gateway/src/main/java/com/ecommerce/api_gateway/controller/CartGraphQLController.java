@@ -1,0 +1,34 @@
+package com.ecommerce.api_gateway.controller;
+
+import com.ecommerce.api_gateway.dto.AddToCartInput;
+import com.ecommerce.api_gateway.dto.CartResponse;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.graphql.data.method.annotation.Argument;
+import org.springframework.graphql.data.method.annotation.MutationMapping;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.reactive.function.client.WebClient;
+import reactor.core.publisher.Mono;
+
+@Controller
+public class CartGraphQLController {
+
+    private final WebClient webClient;
+
+    @Value("${services.cart-service.uri}")
+    private String cartServiceUri;
+
+    public CartGraphQLController(WebClient.Builder builder) {
+        this.webClient = builder.build();
+    }
+
+    @MutationMapping
+    public Mono<CartResponse> addToCart(@Argument AddToCartInput input) {
+        return webClient.post()
+                .uri(cartServiceUri + "/" + input.userId() + "/items")
+                .bodyValue(input) // Assuming input is a record/DTO matching the Cart Service expectations
+                .retrieve()
+                .bodyToMono(CartResponse.class);
+    }
+
+}

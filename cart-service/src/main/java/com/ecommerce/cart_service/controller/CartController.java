@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/cart")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "http://localhost:4200") // TODO: Remove this once the API Gateway is configured to handle centralized CORS.
 public class CartController {
 
     private final CartService cartService;
