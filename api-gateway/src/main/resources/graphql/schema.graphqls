@@ -9,6 +9,8 @@ type Query {
 
     # Returns a product by Id
     productById(id: ID!): Product
+
+    getCart(userId: String!): Cart
 }
 
 # The Dashboard Type definition
@@ -48,6 +50,7 @@ input AddToCartInput {
 type Cart {
     userId: String!
     items: [CartItem]
+    totalPrice: Float
 }
 
 type CartItem {

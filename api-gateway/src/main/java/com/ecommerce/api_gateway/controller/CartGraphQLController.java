@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.MutationMapping;
+import org.springframework.graphql.data.method.annotation.QueryMapping;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
@@ -27,6 +28,14 @@ public class CartGraphQLController {
         return webClient.post()
                 .uri(cartServiceUri + "/" + input.userId() + "/items")
                 .bodyValue(input) // Assuming input is a record/DTO matching the Cart Service expectations
+                .retrieve()
+                .bodyToMono(CartResponse.class);
+    }
+
+    @QueryMapping
+    public Mono<CartResponse> getCart(@Argument String userId) {
+        return webClient.get()
+                .uri(cartServiceUri + "/" + userId)
                 .retrieve()
                 .bodyToMono(CartResponse.class);
     }
