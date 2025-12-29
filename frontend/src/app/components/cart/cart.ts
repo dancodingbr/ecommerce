@@ -14,7 +14,7 @@ export class Cart implements OnInit {
   private cartService = inject(CartService);
   
   // State
-  cart = signal<any>(null);
+  cart = this.cartService.cart;
   isLoading = signal<boolean>(true);
   
   // Mock User ID (Replace with real Auth later)
@@ -25,9 +25,9 @@ export class Cart implements OnInit {
   }
 
   loadCart() {
-    this.cartService.getCart(this.userId).subscribe({
+    this.isLoading.set(true);
+    this.cartService.refreshCart(this.userId).subscribe({
       next: (data) => {
-        this.cart.set(data);
         this.isLoading.set(false);
       },
       error: (err) => {
@@ -39,13 +39,14 @@ export class Cart implements OnInit {
 
   // Placeholder for wireframe actions
   removeItem(productId: string) {
-    console.log('Remove item:', productId);
-    // TODO: Implement Remove Mutation in next task
+    this.cartService.removeItem(this.userId, productId);
   }
 
-  updateQuantity(productId: string, qty: number) {
-    console.log('Update qty:', productId, qty);
-    // TODO: Implement Update Mutation in next task
+  updateQuantity(productId: string, quantity: string) {
+    const qty = parseInt(quantity);
+    if (qty > 0) {
+      this.cartService.updateQuantity(this.userId, productId, qty);
+    }
   }
 
 }

@@ -28,9 +28,22 @@ public class CartController {
         return cartService.addToCart(userId, cartItemRequest.productId(), cartItemRequest.quantity());
     }
 
+    @DeleteMapping("/{userId}/items/{productId}")
+    public ResponseEntity<Cart> removeItem(@PathVariable String userId, @PathVariable String productId) {
+        return ResponseEntity.ok(cartService.removeItem(userId, productId));
+    }
+
     @DeleteMapping("/{userId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void clearCart(@PathVariable String userId) {
         cartService.clearCart(userId);
+    }
+
+    @PatchMapping("/{userId}/items/{productId}")
+    public ResponseEntity<Cart> updateQuantity(
+            @PathVariable String userId,
+            @PathVariable String productId,
+            @RequestParam int quantity) {
+        return ResponseEntity.ok(cartService.updateQuantity(userId, productId, quantity));
     }
 }

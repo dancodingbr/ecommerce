@@ -5,45 +5,69 @@
   </header>
 
   @if (products$ | async; as products) {
-    
-    <div class="product-grid">
-      @for (product of products; track product.id) {
-        <div class="product-card">
-          
-          <div class="card-image" [routerLink]="['/product', product.id]" style="cursor: pointer;">
-            <div class="placeholder-icon">{{ product.name.charAt(0) }}</div>
-          </div>
 
-          <div class="card-content">
-            <div class="header-row">
-              <span class="category">{{ product.category || 'General' }}</span>
-              @if (product.stockQuantity < 5) {
-                <span class="badge low-stock">Only {{ product.stockQuantity }} left!</span>
-              }
-            </div>
-            
-            <h3 class="product-title" [routerLink]="['/product', product.id]" style="cursor: pointer;">{{ product.name }}</h3>
-            <p class="product-desc">{{ product.description }}</p>
-            
-            <div class="card-footer">
-              <span class="price">{{ product.price | currency:'USD' }}</span>
-              <button class="btn-details" [routerLink]="['/product', product.id]" style="cursor: pointer;">
-                Details
-              </button>
-              <button class="btn-add" [disabled]="product.stockQuantity === 0">
-                Add to Cart
-              </button>
-            </div>
-          </div>
+  <div class="product-grid">
+    @for (product of products; track product.id) {
+    <div class="product-card">
+      <div class="card-image" [routerLink]="['/product', product.id]" style="cursor: pointer">
+        <div class="placeholder-icon">{{ product.name.charAt(0) }}</div>
+      </div>
+
+      <div class="card-content">
+        <div class="header-row">
+          <span class="category">{{ product.category || 'General' }}</span>
+          @if (product.stockQuantity < 5) {
+          <span class="badge low-stock">Only {{ product.stockQuantity }} left!</span>
+          }
         </div>
-      } @empty {
-        <div class="empty-state">
-          <p>No products available at the moment.</p>
+
+        <h3 class="product-title" [routerLink]="['/product', product.id]" style="cursor: pointer">
+          {{ product.name }}
+        </h3>
+        <p class="product-desc">{{ product.description }}</p>
+
+        <div class="card-footer">
+          <span class="price">{{ product.price | currency : 'USD' }}</span>
+          <button
+            class="btn-details"
+            [routerLink]="['/product', product.id]"
+            style="cursor: pointer"
+          >
+            Details
+          </button>
+          <button
+            class="btn-add"
+            [disabled]="product.stockQuantity === 0"
+            (click)="handleAddToCart(product)"
+          >
+            Add to Cart
+          </button>
         </div>
-      }
+      </div>
     </div>
+    } @empty {
+    <div class="empty-state">
+      <p>No products available at the moment.</p>
+    </div>
+    }
+  </div>
 
   } @else {
-    <div class="loading-spinner">Loading products...</div>
+  <div class="loading-spinner">Loading products...</div>
   }
+
+  <div class="notification">
+    @if (notification$ | async; as msg) {
+    <div
+      class="mt-4 p-3 text-sm rounded-md border"
+      [ngClass]="{
+        'bg-red-100 text-red-700 border-red-200': msg.type === 'error',
+        'bg-green-100 text-green-700 border-green-200': msg.type === 'success',
+        'bg-blue-100 text-blue-700 border-blue-200': msg.type === 'info'
+      }"
+    >
+      {{ msg.text }}
+    </div>
+    }
+  </div>
 </div>

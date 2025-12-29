@@ -68,6 +68,21 @@ public class CartService {
         return cartRepository.save(cart);
     }
 
+    public Cart removeItem(String userId, String productId) {
+        Cart cart = getCart(userId);
+        cart.getItems().removeIf(item -> item.getProductId().equals(productId));
+        return cartRepository.save(cart);
+    }
+
+    public Cart updateQuantity(String userId, String productId, int quantity) {
+        Cart cart = getCart(userId);
+        cart.getItems().stream()
+                .filter(item -> item.getProductId().equals(productId))
+                .findFirst()
+                .ifPresent(item -> item.setQuantity(quantity));
+        return cartRepository.save(cart);
+    }
+
     public void clearCart(String userId) {
         cartRepository.deleteById(userId);
     }

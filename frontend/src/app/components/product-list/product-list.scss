@@ -29,6 +29,15 @@ $border-radius: 12px;
       font-size: 1.1rem;
     }
   }
+
+  .notification {
+    position: absolute;
+    top: 6rem;
+    right: 2rem;
+    width: 280px;
+    z-index: 10;
+    padding-bottom: 0;
+  }
 }
 
 .product-grid {
@@ -111,7 +120,7 @@ $border-radius: 12px;
       color: $text-light;
       line-height: 1.5;
       margin-bottom: 1.5rem;
-      
+
       // Clamp text to 2 lines with ellipsis
       display: -webkit-box;
       -webkit-line-clamp: 2;
@@ -154,7 +163,8 @@ $border-radius: 12px;
   }
 }
 
-.empty-state, .loading-spinner {
+.empty-state,
+.loading-spinner {
   grid-column: 1 / -1;
   text-align: center;
   padding: 3rem;

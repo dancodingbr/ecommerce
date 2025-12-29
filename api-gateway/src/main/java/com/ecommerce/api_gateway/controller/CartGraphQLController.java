@@ -9,7 +9,10 @@ import org.springframework.graphql.data.method.annotation.MutationMapping;
 import org.springframework.graphql.data.method.annotation.QueryMapping;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.util.UriComponentsBuilder;
 import reactor.core.publisher.Mono;
+
+import java.net.URI;
 
 @Controller
 public class CartGraphQLController {
@@ -28,6 +31,27 @@ public class CartGraphQLController {
         return webClient.post()
                 .uri(cartServiceUri + "/" + input.userId() + "/items")
                 .bodyValue(input) // Assuming input is a record/DTO matching the Cart Service expectations
+                .retrieve()
+                .bodyToMono(CartResponse.class);
+    }
+
+    @MutationMapping
+    public Mono<CartResponse> updateQuantity(@Argument String userId, @Argument String productId, @Argument int quantity) {
+        return webClient.patch()
+                .uri(uriBuilder -> UriComponentsBuilder
+                            .fromUriString(cartServiceUri)
+                            .path("/{userId}/items/{productId}")
+                            .queryParam("quantity", quantity)
+                            .buildAndExpand(userId, productId)
+                            .toUri())
+                .retrieve()
+                .bodyToMono(CartResponse.class);
+    }
+
+    @MutationMapping
+    public Mono<CartResponse> removeItem(@Argument String userId, @Argument String productId) {
+        return webClient.delete()
+                .uri(cartServiceUri + "/" + userId + "/items/" + productId)
                 .retrieve()
                 .bodyToMono(CartResponse.class);
     }

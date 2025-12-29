@@ -12,7 +12,7 @@
 
   @if (isLoading()) {
   <div class="flex justify-center items-center py-10 text-gray-500">Loading cart...</div>
-  } @else if (cart() && cart().items.length > 0) {
+  } @else if (cart() && cart()!.items.length > 0) {
   <div class="flex flex-col space-y-8">
     <div class="overflow-x-auto">
       <table class="w-full border-collapse">
@@ -26,7 +26,7 @@
           </tr>
         </thead>
         <tbody class="divide-y divide-gray-100">
-          @for (item of cart().items; track item.productId) {
+          @for (item of cart()!.items; track item.productId) {
           <tr class="group">
             <td class="py-5">
               <div class="flex items-center gap-4">
@@ -65,13 +65,13 @@
     <div class="self-end w-full max-w-xs bg-gray-50 p-6 rounded-sm border border-gray-100">
       <div class="space-y-2 mb-4">
         <div class="flex justify-between text-gray-600">
-          <span>Subtotal:</span> <span>{{ cart().totalPrice | currency }}</span>
+          <span>Subtotal:</span> <span>{{ cart()!.totalPrice | currency }}</span>
         </div>
         <div class="flex justify-between text-gray-600">
           <span>Shipping:</span> <span>$0.00</span>
         </div>
         <div class="flex justify-between text-xl font-bold border-t border-gray-300 pt-4 mt-2">
-          <span>TOTAL:</span> <span>{{ cart().totalPrice | currency }}</span>
+          <span>TOTAL:</span> <span>{{ cart()!.totalPrice | currency }}</span>
         </div>
       </div>
 

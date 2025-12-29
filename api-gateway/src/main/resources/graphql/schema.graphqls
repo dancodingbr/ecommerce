@@ -39,6 +39,8 @@ type Product {
 
 type Mutation {
     addToCart(input: AddToCartInput!): Cart
+    removeItem(userId: String!, productId: String!): Cart
+    updateQuantity(userId: String!, productId: String!, quantity: Int!): Cart
 }
 
 input AddToCartInput {
