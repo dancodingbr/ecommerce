@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { Apollo, gql } from 'apollo-angular';
 import { Observable } from 'rxjs/internal/Observable';
 import { map } from 'rxjs/internal/operators/map';
@@ -37,7 +37,19 @@ const GET_CART_QUERY = gql`
   providedIn: 'root',
 })
 export class CartService {
+
   private apollo = inject(Apollo);
+
+  // Create a signal to hold the state
+  private cartState = signal<CartResponse | null>(null);
+
+  // Expose read-only signals for components
+  public cart = this.cartState.asReadonly();
+
+  // Expose a computed signal for the item count
+  public itemCount = computed(() => {
+    return this.cart()?.items.reduce((acc, item) => acc + item.quantity, 0) || 0;
+  });  
 
   addToCart(userId: string, productId: string, quantity: number): Observable<any> {
     return this.apollo.mutate({
@@ -60,6 +72,12 @@ export class CartService {
         fetchPolicy: 'network-only',
       })
       .valueChanges.pipe(map((result) => result.data?.cart as CartResponse));
+  }
+
+  refreshCart(userId: string) {
+    this.getCart(userId).subscribe(result => {
+      this.cartState.set(result);
+    });
   }
 
 }

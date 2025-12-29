@@ -1,13 +1,26 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { CartService } from './services/cart-service';
 
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './app.html',
-  styleUrl: './app.scss'
+  styleUrl: './app.scss',
 })
-export class App {
+export class App implements OnInit {
+
   protected readonly title = signal('frontend');
+
   currentYear: number = new Date().getFullYear();
+
+  private cartService = inject(CartService);
+  // Mock User ID
+  private userId = 'user-001';
+  itemCount = this.cartService.itemCount;
+
+  ngOnInit(): void {
+    this.cartService.refreshCart(this.userId);
+  }
+
 }

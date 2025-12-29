@@ -1,7 +1,14 @@
 <nav class="navbar">
   <div class="logo" routerLink="/">E-Shop</div>
   <div class="nav-links">
-    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Products</a>
+    <a
+      routerLink="/cart"
+    >
+      Cart ({{ itemCount() }})
+    </a>
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+      >Products</a
+    >
     <a routerLink="/login" routerLinkActive="active" class="login-btn">Login</a>
   </div>
 </nav>
