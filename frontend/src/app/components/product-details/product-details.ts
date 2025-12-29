@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { firstValueFrom } from 'rxjs/internal/firstValueFrom';
 import { Observable } from 'rxjs/internal/Observable';
-import { Product } from '../../interfaces/product';
+import { ProductResponse } from '../../interfaces/product-response';
 import { CartService } from '../../services/cart-service';
 import { ProductService } from '../../services/product-service';
 
@@ -17,7 +17,7 @@ import { ProductService } from '../../services/product-service';
 export class ProductDetails implements OnInit {
   private route = inject(ActivatedRoute);
   private productService = inject(ProductService);
-  product$!: Observable<Product>;
+  product$!: Observable<ProductResponse>;
 
   private cartService = inject(CartService);
   quantity = signal<number>(1);

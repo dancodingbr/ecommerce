@@ -1,0 +1,92 @@
+<div class="max-w-4xl mx-auto p-6 font-sans">
+  <h1 class="text-3xl font-bold border-b-2 border-gray-200 pb-4 uppercase">Your Shopping Cart</h1>
+
+  <div class="my-4">
+    <a
+      routerLink="/"
+      class="text-gray-600 hover:text-black hover:underline text-sm transition-colors"
+    >
+      &lt; Continue Shopping
+    </a>
+  </div>
+
+  @if (isLoading()) {
+  <div class="flex justify-center items-center py-10 text-gray-500">Loading cart...</div>
+  } @else if (cart() && cart().items.length > 0) {
+  <div class="flex flex-col space-y-8">
+    <div class="overflow-x-auto">
+      <table class="w-full border-collapse">
+        <thead>
+          <tr class="border-b border-gray-300 text-left text-sm uppercase tracking-wider">
+            <th class="py-3 font-semibold">Product</th>
+            <th class="py-3 font-semibold">Price</th>
+            <th class="py-3 font-semibold text-center">Qty</th>
+            <th class="py-3 font-semibold">Total</th>
+            <th class="py-3"></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          @for (item of cart().items; track item.productId) {
+          <tr class="group">
+            <td class="py-5">
+              <div class="flex items-center gap-4">
+                <div class="w-16 h-16 bg-gray-200 flex-shrink-0">
+                  <img src="assets/no_image.png" alt="Product" class="thumb" />
+                </div>
+                <span class="font-medium text-gray-800">{{ item.productName }}</span>
+              </div>
+            </td>
+            <td class="py-5 text-gray-600">{{ item.price | currency }}</td>
+            <td class="py-5 text-center">
+              <input
+                type="number"
+                placeholder="Enter quantity"
+                [value]="item.quantity"
+                min="1"
+                (change)="updateQuantity(item.productId, $any($event.target).value)"
+                class="w-16 border border-gray-300 rounded px-2 py-1 text-center focus:outline-none focus:ring-1 focus:ring-black"
+              />
+            </td>
+            <td class="py-5 font-semibold">{{ item.price * item.quantity | currency }}</td>
+            <td class="py-5 text-right">
+              <button
+                (click)="removeItem(item.productId)"
+                class="text-gray-400 hover:text-red-600 transition-colors px-2"
+              >
+                [x]
+              </button>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="self-end w-full max-w-xs bg-gray-50 p-6 rounded-sm border border-gray-100">
+      <div class="space-y-2 mb-4">
+        <div class="flex justify-between text-gray-600">
+          <span>Subtotal:</span> <span>{{ cart().totalPrice | currency }}</span>
+        </div>
+        <div class="flex justify-between text-gray-600">
+          <span>Shipping:</span> <span>$0.00</span>
+        </div>
+        <div class="flex justify-between text-xl font-bold border-t border-gray-300 pt-4 mt-2">
+          <span>TOTAL:</span> <span>{{ cart().totalPrice | currency }}</span>
+        </div>
+      </div>
+
+      <button
+        class="w-full bg-black text-white py-3 font-bold hover:bg-gray-800 transition-colors uppercase tracking-tight"
+        style="cursor: pointer"
+      >
+        Proceed to Checkout
+      </button>
+    </div>
+  </div>
+  } @else {
+  <div class="text-center py-20 bg-gray-50 border-2 border-dashed border-gray-200">
+    <p class="text-gray-500 mb-4">Your cart is empty.</p>
+    <a routerLink="/" class="text-black font-bold underline">Go Shopping</a>
+  </div>
+  }
+</div>

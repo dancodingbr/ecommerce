@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { Apollo, gql } from 'apollo-angular';
 import { Observable } from 'rxjs/internal/Observable';
 import { map } from 'rxjs/internal/operators/map';
-import { Product } from '../interfaces/product';
+import { ProductResponse } from '../interfaces/product-response';
 
 // Define the GraphQL Query
 const GET_PRODUCTS = gql`
@@ -36,21 +36,21 @@ const GET_PRODUCT_BY_ID = gql`
 export class ProductService {
   private apollo = inject(Apollo);
 
-  getAvailableProducts(): Observable<Product[]> {
+  getAvailableProducts(): Observable<ProductResponse[]> {
     return this.apollo
-      .watchQuery<{ products: Product[] }>({
+      .watchQuery<{ products: ProductResponse[] }>({
         query: GET_PRODUCTS,
         fetchPolicy: 'network-only', // Ensures always get fresh data from the server
       })
-      .valueChanges.pipe(map((result) => result.data?.products as Product[]));
+      .valueChanges.pipe(map((result) => result.data?.products as ProductResponse[]));
   }
 
-  getProductById(id: string): Observable<Product> {
+  getProductById(id: string): Observable<ProductResponse> {
     return this.apollo
-      .query<{ productById: Product }>({
+      .query<{ productById: ProductResponse }>({
         query: GET_PRODUCT_BY_ID,
         variables: { id },
       })
-      .pipe(map((result) => result.data?.productById as Product));
+      .pipe(map((result) => result.data?.productById as ProductResponse));
   }
 }

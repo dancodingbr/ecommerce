@@ -32,7 +32,7 @@ public class CartGraphQLController {
                 .bodyToMono(CartResponse.class);
     }
 
-    @QueryMapping
+    @QueryMapping(name = "cart")
     public Mono<CartResponse> getCart(@Argument String userId) {
         return webClient.get()
                 .uri(cartServiceUri + "/" + userId)
