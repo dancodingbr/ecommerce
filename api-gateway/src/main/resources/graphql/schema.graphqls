@@ -52,12 +52,12 @@ input AddToCartInput {
 type Cart {
     userId: String!
     items: [CartItem]
-    totalPrice: Float
+    totalPrice: Float   # Calculated by the Gateway
 }
 
 type CartItem {
     productId: String!
-    productName: String
+    productName: String # Resolved by Gateway from Product Service
     quantity: Int!
-    price: Float
+    price: Float        # Resolved by Gateway from Product Service
 }

@@ -43,4 +43,21 @@ public class ProductClient {
                 .retrieve()
                 .bodyToFlux(ProductResponse.class);
     }
+
+    public Mono<String> getProductName(String id) {
+        return webClient.get()
+                .uri(productServiceUri + "/{id}", id)
+                .retrieve()
+                .bodyToMono(ProductResponse.class)
+                .map(ProductResponse::name);
+    }
+
+    public Mono<Double> getPrice(String id) {
+        return webClient.get()
+                .uri(productServiceUri + "/{id}", id)
+                .retrieve()
+                .bodyToMono(ProductResponse.class)
+                .map(ProductResponse::price);
+    }
+
 }

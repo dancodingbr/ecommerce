@@ -4,7 +4,6 @@ import com.ecommerce.cart_service.dto.ProductResponse;
 import com.ecommerce.cart_service.model.Cart;
 import com.ecommerce.cart_service.model.CartItem;
 import com.ecommerce.cart_service.repository.CartRepository;
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -58,9 +57,7 @@ public class CartService {
         } else {
             CartItem newItem = new CartItem(
                     product.id(),
-                    product.name(),
-                    quantity,
-                    product.price()
+                    quantity
             );
             cart.getItems().add(newItem);
         }
