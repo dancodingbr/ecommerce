@@ -9,7 +9,6 @@ import { CartService } from './services/cart-service';
   styleUrl: './app.scss',
 })
 export class App implements OnInit {
-
   protected readonly title = signal('frontend');
 
   currentYear: number = new Date().getFullYear();
@@ -20,7 +19,9 @@ export class App implements OnInit {
   itemCount = this.cartService.itemCount;
 
   ngOnInit(): void {
-    this.cartService.refreshCart(this.userId);
+    this.cartService.refreshCart(this.userId).subscribe({
+      next: (data) => {},
+      error: (err) => console.error('Failed to initialize cart:', err),
+    });
   }
-
 }
