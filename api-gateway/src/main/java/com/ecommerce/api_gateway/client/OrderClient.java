@@ -1,0 +1,29 @@
+package com.ecommerce.api_gateway.client;
+
+import com.ecommerce.api_gateway.dto.CheckoutInput;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+import org.springframework.web.reactive.function.client.WebClient;
+import reactor.core.publisher.Mono;
+
+@Component
+public class OrderClient {
+
+    private final WebClient webClient;
+
+    @Value("${services.order-service.uri}")
+    private String orderServiceUri;
+
+    public OrderClient(WebClient.Builder builder) {
+        this.webClient = builder.build();
+    }
+
+    public Mono<String> checkout(CheckoutInput input) {
+        return webClient
+                .post()
+                .uri(orderServiceUri) // Using Service Discovery name
+                .bodyValue(input)
+                .retrieve()
+                .bodyToMono(String.class);
+    }
+}

@@ -46,3 +46,5 @@ services:
     uri: http://localhost:8083/api/products
   cart-service:
     uri: http://localhost:8084/api/cart
+  order-service:
+    uri: http://localhost:8085/api/orders

@@ -1,16 +1,41 @@
 # The Root Query
 type Query {
+    """
+    DASHBOARD QUERIES
+    """
     # Aggregated view of the user's dashboard.
     # It acts as a gateway to all the data nested within the Dashboard type.
     userDashboard: Dashboard
 
+    """
+    PRODUCT QUERIES
+    """
     # Returns all products
     products: [Product]
 
     # Returns a product by Id
     productById(id: ID!): Product
 
+    """
+    CART QUERIES
+    """
     cart(userId: String!): Cart
+}
+
+# The Root Mutation
+type Mutation {
+    """
+    CART MUTATIONS
+    """
+    addToCart(input: AddToCartInput!): Cart
+    removeItem(userId: String!, productId: String!): Cart
+    updateQuantity(userId: String!, productId: String!, quantity: Int!): Cart
+
+    """
+    ORDER MUTATIONS
+    """
+    # Takes a CheckoutInput and returns a confirmation message
+    checkout(input: CheckoutInput!): String
 }
 
 # The Dashboard Type definition
@@ -37,12 +62,6 @@ type Product {
     category: String
 }
 
-type Mutation {
-    addToCart(input: AddToCartInput!): Cart
-    removeItem(userId: String!, productId: String!): Cart
-    updateQuantity(userId: String!, productId: String!, quantity: Int!): Cart
-}
-
 input AddToCartInput {
     userId: String!
     productId: String!
@@ -60,4 +79,8 @@ type CartItem {
     productName: String # Resolved by Gateway from Product Service
     quantity: Int!
     price: Float        # Resolved by Gateway from Product Service
+}
+
+input CheckoutInput {
+    userId: String!
 }
