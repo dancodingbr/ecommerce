@@ -16,7 +16,8 @@ public class OrderController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public String placeOrder(@RequestBody OrderRequest orderRequest) {
-        Long orderId = orderService.placeOrder(orderRequest);
+        // We ignore 'items' in the request now and use the userId to fetch from Cart Service
+        Long orderId = orderService.placeOrder(orderRequest.userId());
         return "Order placed successfully with ID: " + orderId;
     }
 

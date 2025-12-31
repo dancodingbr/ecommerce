@@ -27,4 +27,9 @@ public class ProductController {
         // The public endpoint only shows what is actually in stock
         return productService.getAllAvailableProducts();
     }
+
+    @GetMapping("/batch")
+    public List<ProductResponse> getProductsByIds(@RequestParam List<String> ids) {
+        return productService.findAllByIds(ids);
+    }
 }

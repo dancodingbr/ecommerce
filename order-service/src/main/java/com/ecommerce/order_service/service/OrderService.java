@@ -1,51 +1,93 @@
 package com.ecommerce.order_service.service;
 
-import com.ecommerce.order_service.dto.OrderRequest;
+import com.ecommerce.order_service.client.CartClient;
+import com.ecommerce.order_service.client.ProductClient;
+import com.ecommerce.order_service.dto.CartItemResponse;
+import com.ecommerce.order_service.dto.CartResponse;
+import com.ecommerce.order_service.dto.ProductResponse;
 import com.ecommerce.order_service.model.Order;
 import com.ecommerce.order_service.model.OrderItem;
 import com.ecommerce.order_service.model.OrderStatus;
 import com.ecommerce.order_service.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class OrderService {
 
     private final OrderRepository orderRepository;
+    private final CartClient cartClient;
+    private final ProductClient productClient;
 
-    public Long placeOrder(OrderRequest orderRequest) {
+    @Transactional
+    public Long placeOrder(String userId) {
+        // 1. Retrieve cart items from Cart Service
+        CartResponse cart = cartClient.getCartByUserId(userId);
+
+        if (cart == null || cart.items().isEmpty()) {
+            throw new RuntimeException("Cart is empty for user: " + userId);
+        }
+
+        // 2. Collect all unique Product IDs from the cart
+        List<String> productIds = cart.items().stream()
+                .map(CartItemResponse::productId)
+                .distinct()
+                .toList();
+
+        // 3. Batch: Single network call to fetch all product details
+        List<ProductResponse> products = productClient.getProductsByIds(productIds);
+
+        // 4. Create a Map for price lookup
+        Map<String, BigDecimal> priceMap = products.stream()
+                .collect(Collectors.toMap(ProductResponse::id, ProductResponse::price));
+
+        // 5. Build Order and Items
+        BigDecimal total = BigDecimal.ZERO;
+        List<OrderItem> orderItems = new ArrayList<>();
+
+        for (var cartItem : cart.items()) {
+            BigDecimal price = priceMap.get(cartItem.productId());
+            if (price == null) throw new RuntimeException("Price invalid. Product ID: " + cartItem.productId());
+
+            total = total.add(price.multiply(BigDecimal.valueOf(cartItem.quantity())));
+
+            OrderItem orderItem = new OrderItem();
+            orderItem.setProductId(cartItem.productId());
+            orderItem.setQuantity(cartItem.quantity());
+            orderItem.setPrice(price);
+            orderItems.add(orderItem);
+        }
+
+        // 6. Finalize and Save
         Order order = Order.builder()
-                .userId(orderRequest.userId())
+                .userId(userId)
+                .total(total)
                 .status(OrderStatus.PENDING)
                 .orderDate(LocalDateTime.now())
                 .items(new ArrayList<>())
                 .build();
-
-        // Map DTO items to Entity items
-        // In the future, this list will come from Redis, not the request body
-        if (orderRequest.items() != null) {
-            orderRequest.items().forEach(dtoItem -> {
-                OrderItem item = new OrderItem();
-                item.setProductId(dtoItem.productId());
-                item.setQuantity(dtoItem.quantity());
-                item.setPrice(dtoItem.price());
-                order.addOrderItem(item);
-            });
-        }
-
-        // Calculate total
-        BigDecimal total = order.getItems().stream()
-                .map(item -> item.getPrice().multiply(BigDecimal.valueOf(item.getQuantity())))
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-        order.setTotal(total);
+        // Maintain bidirectional relationship
+        orderItems.forEach(order::addOrderItem);
 
         // Save (Cascading will save the Items automatically)
         Order savedOrder = orderRepository.save(order);
+
+        // Trigger "Clear Cart" in Cart Service
+        try {
+            cartClient.clearCart(userId);
+        } catch (Exception e) {
+            // Log the error but don't fail the order if the cart clearing fails
+            System.err.println("Failed to clear cart for user " + userId + ": " + e.getMessage());
+        }
 
         return savedOrder.getId();
     }

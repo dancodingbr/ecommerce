@@ -65,4 +65,11 @@ public class ProductService {
                 .map(ProductMapper.INSTANCE::mapProductToProductResponse)
                 .toList();
     }
+
+    public List<ProductResponse> findAllByIds(List<String> ids) {
+        return this.productRepository.findAllById(ids)
+                .stream()
+                .map(ProductMapper.INSTANCE::mapProductToProductResponse)
+                .toList();
+    }
 }
