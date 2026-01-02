@@ -71,7 +71,7 @@ export class CartService {
   private apollo = inject(Apollo);
 
   // Create a signal to hold the state
-  private cartState = signal<CartResponse | null>(null);
+  cartState = signal<CartResponse | null>(null);
 
   // Expose read-only signals for components
   public cart = this.cartState.asReadonly();

@@ -1,7 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
+import { Auth } from '../../services/auth';
 import { CartService } from '../../services/cart-service';
+import { Notification } from '../../services/notification';
 
 @Component({
   selector: 'app-cart',
@@ -10,15 +12,19 @@ import { CartService } from '../../services/cart-service';
   styleUrl: './cart.scss',
 })
 export class Cart implements OnInit {
-  
   private cartService = inject(CartService);
-  
+  private router = inject(Router);
+
   // State
   cart = this.cartService.cart;
   isLoading = signal<boolean>(true);
-  
-  // Mock User ID (Replace with real Auth later)
-  userId = 'user-001';
+
+  // Mock User ID
+  private authService = inject(Auth);
+  userId = this.authService.currentUser().id;
+
+  private notificationService = inject(Notification);
+  notification$ = this.notificationService.message$;
 
   ngOnInit(): void {
     this.loadCart();
@@ -33,7 +39,7 @@ export class Cart implements OnInit {
       error: (err) => {
         console.error('Failed to load cart', err);
         this.isLoading.set(false);
-      }
+      },
     });
   }
 
@@ -49,4 +55,11 @@ export class Cart implements OnInit {
     }
   }
 
+  proceedToCheckout() {
+    if (this.cart() && this.cart()!.items.length > 0) {
+      this.router.navigate(['/checkout']);
+    } else {
+      this.notificationService.show('Your cart is empty!', 'error');
+    }
+  }
 }

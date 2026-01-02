@@ -1,6 +1,7 @@
 package com.ecommerce.order_service.controller;
 
 import com.ecommerce.order_service.dto.OrderRequest;
+import com.ecommerce.order_service.dto.OrderResponse;
 import com.ecommerce.order_service.service.OrderService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -15,10 +16,9 @@ public class OrderController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public String placeOrder(@RequestBody OrderRequest orderRequest) {
+    public OrderResponse placeOrder(@RequestBody OrderRequest orderRequest) {
         // We ignore 'items' in the request now and use the userId to fetch from Cart Service
-        Long orderId = orderService.placeOrder(orderRequest.userId());
-        return "Order placed successfully with ID: " + orderId;
+        return orderService.placeOrder(orderRequest.userId());
     }
 
 }

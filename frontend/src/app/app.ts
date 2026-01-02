@@ -1,5 +1,6 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Auth } from './services/auth';
 import { CartService } from './services/cart-service';
 
 @Component({
@@ -14,8 +15,11 @@ export class App implements OnInit {
   currentYear: number = new Date().getFullYear();
 
   private cartService = inject(CartService);
+
   // Mock User ID
-  private userId = 'user-001';
+  private authService = inject(Auth);
+  userId = this.authService.currentUser().id;
+
   itemCount = this.cartService.itemCount;
 
   ngOnInit(): void {

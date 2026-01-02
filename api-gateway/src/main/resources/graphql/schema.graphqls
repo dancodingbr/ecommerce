@@ -35,7 +35,7 @@ type Mutation {
     ORDER MUTATIONS
     """
     # Takes a CheckoutInput and returns a confirmation message
-    checkout(input: CheckoutInput!): String
+    checkout(input: CheckoutInput!): OrderResponse
 }
 
 # The Dashboard Type definition
@@ -83,4 +83,9 @@ type CartItem {
 
 input CheckoutInput {
     userId: String!
+}
+
+type OrderResponse {
+    orderId: String
+    orderReference: String
 }

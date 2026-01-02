@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { BehaviorSubject } from 'rxjs/internal/BehaviorSubject';
 import { Observable } from 'rxjs/internal/Observable';
 import { tap } from 'rxjs/internal/operators/tap';
@@ -13,6 +13,9 @@ export class Auth {
 
   // Point to API Gateway, not directly to Auth Service
   private apiUrl = 'http://localhost:8080/auth'; 
+
+  // TODO: User id needs to be populated after login
+  readonly currentUser = signal({ id: 'user-001', name: 'John Doe' });
 
   // Track login status for the UI (Show Login vs Logout button)
   private isLoggedInSubject = new BehaviorSubject<boolean>(this.hasToken());

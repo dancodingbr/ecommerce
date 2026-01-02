@@ -4,6 +4,7 @@ import com.ecommerce.order_service.client.CartClient;
 import com.ecommerce.order_service.client.ProductClient;
 import com.ecommerce.order_service.dto.CartItemResponse;
 import com.ecommerce.order_service.dto.CartResponse;
+import com.ecommerce.order_service.dto.OrderResponse;
 import com.ecommerce.order_service.dto.ProductResponse;
 import com.ecommerce.order_service.model.Order;
 import com.ecommerce.order_service.model.OrderItem;
@@ -14,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,7 +31,7 @@ public class OrderService {
     private final ProductClient productClient;
 
     @Transactional
-    public Long placeOrder(String userId) {
+    public OrderResponse placeOrder(String userId) {
         // 1. Retrieve cart items from Cart Service
         CartResponse cart = cartClient.getCartByUserId(userId);
 
@@ -89,7 +91,10 @@ public class OrderService {
             System.err.println("Failed to clear cart for user " + userId + ": " + e.getMessage());
         }
 
-        return savedOrder.getId();
+        return new OrderResponse(
+                savedOrder.getId(),
+                "ORD-" + LocalDate.now().getYear() + "-" + String.format("%07d", savedOrder.getId())
+        );
     }
 
 }

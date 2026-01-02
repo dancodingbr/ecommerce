@@ -5,6 +5,7 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
 import { firstValueFrom } from 'rxjs/internal/firstValueFrom';
 import { Observable } from 'rxjs/internal/Observable';
 import { ProductResponse } from '../../interfaces/product-response';
+import { Auth } from '../../services/auth';
 import { CartService } from '../../services/cart-service';
 import { Notification } from '../../services/notification';
 import { ProductService } from '../../services/product-service';
@@ -23,8 +24,10 @@ export class ProductDetails implements OnInit {
   private cartService = inject(CartService);
   quantity = signal<number>(1);
   isLoading = signal<boolean>(false);
-  // Mocking userId until Auth Service integration
-  userId = 'user-001';
+
+  // Mock User ID
+  private authService = inject(Auth);
+  userId = this.authService.currentUser().id;
 
   private notificationService = inject(Notification);
   notification$ = this.notificationService.message$;

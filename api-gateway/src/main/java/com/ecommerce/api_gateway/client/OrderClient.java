@@ -1,6 +1,7 @@
 package com.ecommerce.api_gateway.client;
 
 import com.ecommerce.api_gateway.dto.CheckoutInput;
+import com.ecommerce.api_gateway.dto.OrderResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -18,12 +19,12 @@ public class OrderClient {
         this.webClient = builder.build();
     }
 
-    public Mono<String> checkout(CheckoutInput input) {
+    public Mono<OrderResponse> checkout(CheckoutInput input) {
         return webClient
                 .post()
                 .uri(orderServiceUri) // Using Service Discovery name
                 .bodyValue(input)
                 .retrieve()
-                .bodyToMono(String.class);
+                .bodyToMono(OrderResponse.class);
     }
 }
