@@ -25,7 +25,7 @@ spring:
   mail:
     host: localhost
     port: 1025
-    username: ""
+    username: "no-reply@ecommerce.com"    # dummy user
     password: ""
     properties:
       mail:
