@@ -6,9 +6,11 @@ import com.ecommerce.order_service.dto.CartItemResponse;
 import com.ecommerce.order_service.dto.CartResponse;
 import com.ecommerce.order_service.dto.OrderResponse;
 import com.ecommerce.order_service.dto.ProductResponse;
+import com.ecommerce.order_service.event.OrderPlacedEvent;
 import com.ecommerce.order_service.model.Order;
 import com.ecommerce.order_service.model.OrderItem;
 import com.ecommerce.order_service.model.OrderStatus;
+import com.ecommerce.order_service.publisher.OrderProducer;
 import com.ecommerce.order_service.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -29,6 +31,7 @@ public class OrderService {
     private final OrderRepository orderRepository;
     private final CartClient cartClient;
     private final ProductClient productClient;
+    private final OrderProducer orderProducer;
 
     @Transactional
     public OrderResponse placeOrder(String userId) {
@@ -80,10 +83,10 @@ public class OrderService {
         // Maintain bidirectional relationship
         orderItems.forEach(order::addOrderItem);
 
-        // Save (Cascading will save the Items automatically)
+        // 7. Save (Cascading will save the Items automatically)
         Order savedOrder = orderRepository.save(order);
 
-        // Trigger "Clear Cart" in Cart Service
+        // 8. Trigger "Clear Cart" in Cart Service
         try {
             cartClient.clearCart(userId);
         } catch (Exception e) {
@@ -91,9 +94,18 @@ public class OrderService {
             System.err.println("Failed to clear cart for user " + userId + ": " + e.getMessage());
         }
 
+        String orderReference = "ORD-" + LocalDate.now().getYear() + "-" + String.format("%07d", savedOrder.getId());
+
+        // 9. Publish event to RabbitMQ for Notification Service
+        // TODO: Fetch real email from a User Service
+        orderProducer.sendOrderConfirmation(new OrderPlacedEvent(
+                orderReference,
+                userId + "@example.com"
+        ));
+
         return new OrderResponse(
                 savedOrder.getId(),
-                "ORD-" + LocalDate.now().getYear() + "-" + String.format("%07d", savedOrder.getId())
+                orderReference
         );
     }
 
