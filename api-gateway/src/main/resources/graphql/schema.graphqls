@@ -88,4 +88,5 @@ input CheckoutInput {
 type OrderResponse {
     orderId: String
     orderReference: String
+    userEmail: String
 }

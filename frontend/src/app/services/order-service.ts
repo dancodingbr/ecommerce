@@ -8,6 +8,7 @@ const CHECKOUT_MUTATION = gql`
     checkout(input: $input) {
       orderId
       orderReference
+      userEmail
     }
   }
 `;

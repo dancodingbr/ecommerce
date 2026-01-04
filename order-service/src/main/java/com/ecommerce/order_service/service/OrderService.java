@@ -98,14 +98,16 @@ public class OrderService {
 
         // 9. Publish event to RabbitMQ for Notification Service
         // TODO: Fetch real email from a User Service
+        String userEmail = userId + "@example.com";
         orderProducer.sendOrderConfirmation(new OrderPlacedEvent(
                 orderReference,
-                userId + "@example.com"
+                userEmail
         ));
 
         return new OrderResponse(
                 savedOrder.getId(),
-                orderReference
+                orderReference,
+                userEmail
         );
     }
 
