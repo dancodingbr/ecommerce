@@ -15,7 +15,7 @@ import { OrderService } from '../../services/order-service';
 })
 export class Checkout {
   private authService = inject(Auth);
-  userId = this.authService.currentUser().id;
+  userInfo = this.authService.currentUser();
 
   private router = inject(Router);
   paymentMethod = signal('cc');
@@ -32,11 +32,11 @@ export class Checkout {
     this.orderService.isCheckoutProcessing.set(true);
 
     this.orderService
-      .checkout(this.userId)
+      .checkout(this.userInfo.id)
 //      .pipe(finalize(() => this.orderService.isCheckoutProcessing.set(false)))
       .pipe(finalize(() => {
         this.orderService.isCheckoutProcessing.set(false);
-        this.cartService.refreshCart(this.userId).subscribe();
+        this.cartService.refreshCart(this.userInfo.id).subscribe();
       }))
       .subscribe({
         next: (result) => {

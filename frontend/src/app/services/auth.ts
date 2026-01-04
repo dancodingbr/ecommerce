@@ -15,7 +15,7 @@ export class Auth {
   private apiUrl = 'http://localhost:8080/auth'; 
 
   // TODO: User id needs to be populated after login
-  readonly currentUser = signal({ id: 'user-001', name: 'John Doe' });
+  readonly currentUser = signal({ id: 'user-001', name: 'John Doe', email: 'user-001@example.com'});
 
   // Track login status for the UI (Show Login vs Logout button)
   private isLoggedInSubject = new BehaviorSubject<boolean>(this.hasToken());
