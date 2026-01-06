@@ -31,6 +31,12 @@ spring:
     # Folder where migration files is located
     locations: classpath:db/migration
 
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+
 # Service Discovery
 eureka:
   client:

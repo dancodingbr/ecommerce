@@ -10,8 +10,14 @@ services:
       - "5433:5432"
     volumes:
       - ./docker/keycloak/pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keycloak -d keycloak"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
-  keycloak:
+  keycloak-server:
     image: quay.io/keycloak/keycloak:26.4
     container_name: keycloak-server
     environment:
@@ -26,7 +32,8 @@ services:
     ports:
       - "8082:8080"
     depends_on:
-      - keycloak-postgres
+      keycloak-postgres:
+        condition: service_healthy
     volumes:
       # Mount the realm file into the container's import directory
       - ./docker/keycloak/realms/:/opt/keycloak/data/import/
@@ -34,7 +41,7 @@ services:
 
   product-mongodb:
     image: mongo:latest
-    container_name: product-db
+    container_name: product-mongodb
     restart: always
     ports:
       - "27017:27017"
@@ -44,6 +51,11 @@ services:
       MONGO_INITDB_DATABASE: productdb
     volumes:
       - ./docker/mongodb/mongodb_data:/data/db   # Persist data locally so you don't lose products on restart
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5      
 
   cart-redis:
     image: redis:alpine
@@ -52,6 +64,11 @@ services:
       - "6379:6379"
     volumes:
       - ./docker/redis/redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   # Optional: GUI for viewing Redis data
   redis-insight:
@@ -66,7 +83,7 @@ services:
 
   order-postgres:
     image: postgres:15-alpine
-    container_name: order-db
+    container_name: order-postgres
     environment:
       POSTGRES_DB: orderdb
       POSTGRES_USER: postgres
@@ -75,6 +92,11 @@ services:
       - "5432:5432"
     volumes:
       - ./docker/postgresql/order_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d orderdb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   # Optional: pgAdmin for managing Order database
   order-pgadmin:
@@ -90,7 +112,7 @@ services:
     depends_on:
       - order-postgres
 
-  rabbitmq:
+  notification-rabbitmq:
     image: rabbitmq:3.12-management
     container_name: notification-rabbitmq
     ports:
@@ -99,14 +121,163 @@ services:
     environment:
       RABBITMQ_DEFAULT_USER: guest
       RABBITMQ_DEFAULT_PASS: guest
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_running"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   # Email Testing Tool
-  mailhog:
+  notification-mailhog:
     image: mailhog/mailhog:v1.0.1
     container_name: notification-mailhog
     ports:
       - "1025:1025" # SMTP Port
       - "8025:8025" # Web UI Port (View emails)
+
+  service-registry:
+    build: ./service-registry-discovery
+    container_name: service-registry
+    ports:
+      - "8761:8761"
+    healthcheck:
+      # Actuator returns a 200 OK only when the app is fully ready
+      test: ["CMD-SHELL", "wget -q --spider http://service-registry:8761/actuator/health || exit 1"]
+      interval: 10s   # How often to check
+      timeout: 5s    # How long to wait for a response
+      retries: 5     # How many times to try before marking as 'unhealthy'
+      start_period: 30s # Initial wait time before starting health checks
+
+  api-gateway:
+    build: ./api-gateway
+    container_name: api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://service-registry:8761/eureka
+      # Inside Docker, the Gateway must talk to 'keycloak-server' on port 8080
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://keycloak-server:8080/realms/ecommerce-realm
+      # Microservice Routing (Internal DNS)
+      SERVICES_PRODUCT_SERVICE_URI: http://product-service:8083/api/products
+      SERVICES_CART_SERVICE_URI: http://cart-service:8084/api/cart
+      SERVICES_ORDER_SERVICE_URI: http://order-service:8085/api/orders
+      SERVICES_NOTIFICATION_SERVICE_URI: http://notification-service:8086/api/notifications
+      SERVICES_AUTH_SERVICE_URI: http://auth-service:8081/api/auth
+      # Cors Allowed Origins (for frontend to call the gateway)
+      SPRING_SECURITY_CORS_ALLOWED_ORIGINS: http://frontend:8087,http://localhost:8087
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://api-gateway:8080/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    depends_on:
+      service-registry:
+        condition: service_healthy
+      keycloak-server:
+        condition: service_started
+
+  auth-service:
+    build: ./auth-service
+    container_name: auth-service
+    ports:
+      - "8081:8081"
+    env_file:
+      # Pass the Keycloak client secret from the host machine (.env file) to the container
+      - ./docker/auth/.env
+    environment:
+      # Eureka: Maps to eureka.client.service-url.defaultZone
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://service-registry:8761/eureka
+      # Override Keycloak URIs to point to the keycloak container
+      KEYCLOAK_TOKEN_URI: http://keycloak-server:8080/realms/ecommerce-realm/protocol/openid-connect/token
+      KEYCLOAK_USERS_URI: http://keycloak-server:8080/admin/realms/ecommerce-realm/users
+    depends_on:
+      - service-registry
+      - keycloak-server
+
+  product-service:
+    build: ./product-service
+    container_name: product-service
+    ports:
+      - "8083:8083"
+    environment:
+      # spring.data.mongodb.uri=mongodb://<user>:<password>@<host>:<port>/<database>
+      SPRING_DATA_MONGODB_URI: mongodb://admin:password@product-mongodb:27017/productdb?authSource=admin
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://service-registry:8761/eureka
+    depends_on:
+      - service-registry
+      - product-mongodb
+
+  cart-service:
+    build: ./cart-service
+    container_name: cart-service
+    ports:
+      - "8084:8084"
+    environment:
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://service-registry:8761/eureka
+      # Override Redis Host (Maps to spring.data.redis.host)
+      SPRING_DATA_REDIS_HOST: cart-redis
+      # Override Redis Port (Maps to spring.data.redis.port)
+      SPRING_DATA_REDIS_PORT: 6379
+      # Override Product Service URI (Maps to services.product-service.uri)
+      SERVICES_PRODUCT_SERVICE_URI: http://product-service:8083/api/products
+    depends_on:
+      - service-registry
+      - product-service
+      - cart-redis
+
+  order-service:
+    build: ./order-service
+    container_name: order-service
+    ports:
+      - "8085:8085"
+    environment:
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://service-registry:8761/eureka
+      # Database: Maps to spring.datasource.url
+      SPRING_DATASOURCE_URL: jdbc:postgresql://order-postgres:5432/orderdb
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      # RabbitMQ (Maps to spring.rabbitmq.host)
+      SPRING_RABBITMQ_HOST: notification-rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+      # Internal Service Communication:
+      SERVICES_CART_SERVICE_URL: http://cart-service:8084
+      SERVICES_PRODUCT_SERVICE_URL: http://product-service:8083
+    depends_on:
+      service-registry:
+        condition: service_healthy
+      order-postgres:
+        condition: service_healthy
+
+  notification-service:
+    build: ./notification-service
+    container_name: notification-service
+    ports:
+      - "8086:8086"
+    environment:
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://service-registry:8761/eureka
+      # RabbitMQ (Maps to spring.rabbitmq.host)
+      SPRING_RABBITMQ_HOST: notification-rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+      # Mail (Maps to spring.mail.host)
+      SPRING_MAIL_HOST: notification-mailhog
+      SPRING_MAIL_PORT: 1025
+    depends_on:
+      service-registry:
+        condition: service_healthy
+      notification-rabbitmq:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    ports:
+      - "8087:8087"
+    depends_on:
+      service-registry:
+        condition: service_healthy
+      api-gateway:
+        condition: service_healthy
 
 volumes:
   mongodb_data:

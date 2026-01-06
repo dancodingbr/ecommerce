@@ -12,14 +12,7 @@ import tools.jackson.databind.ObjectMapper;
 @Configuration
 public class RedisConfig {
 
-    // 1. Explicitly configure the Connection Factory (Optional, allows fine-tuning)
-    // If you skip this, Spring Boot does it automatically based on application.yml
-    @Bean
-    public RedisConnectionFactory redisConnectionFactory() {
-        return new LettuceConnectionFactory();
-    }
-
-    // 2. Configure the Template (ensuring it uses the factory)
+    // Configure the Template (ensuring it uses the factory)
     @Bean
     public RedisTemplate<String, Object> redisTemplate(RedisConnectionFactory connectionFactory) {
         RedisTemplate<String, Object> template = new RedisTemplate<>();

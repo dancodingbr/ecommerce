@@ -16,6 +16,8 @@ spring:
           # (Optional) If you run Keycloak in Docker but Gateway on host,
           # you might need jwk-set-uri explicitly if issuer check fails due to localhost resolution.
           # jwk-set-uri: http://localhost:8181/realms/ecommerce-realm/protocol/openid-connect/certs
+    cors:
+      allowed-origins: http://localhost:4200
   graphql:
     graphiql:
       enabled: true  # This enables the browser-based IDE at /graphiql
@@ -48,3 +50,12 @@ services:
     uri: http://localhost:8084/api/cart
   order-service:
     uri: http://localhost:8085/api/orders
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: always

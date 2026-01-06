@@ -4,12 +4,12 @@ server:
 spring:
   application:
     name: product-service
-## note: not working... currently, using java configuration
-#  data:
-#    mongodb:
+  data:
+    mongodb:
       # Format: mongodb://[username:password@]host[:port]/[database][?options]
-#      uri: mongodb://admin:password@localhost:27017/productdb?authSource=admin
-#      auto-index-creation: true # Helps create unique indexes automatically
+      uri: mongodb://admin:password@localhost:27017/productdb?authSource=admin
+      auto-index-creation: true # Helps create unique indexes automatically
+      database-name: productdb
 
 eureka:
   client:
