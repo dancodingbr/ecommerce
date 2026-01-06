@@ -3,7 +3,7 @@
         "Postgres": {
             "Name": "Order Service DB",
             "Group": "Servers",
-            "Host": "order-db",
+            "Host": "order-postgres",
             "Port": 5432,
             "MaintenanceDB": "orderdb",
             "Username": "postgres",
