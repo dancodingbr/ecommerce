@@ -7,7 +7,8 @@ import {
   signal,
   ViewChild,
 } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs/internal/operators/filter';
 import { Auth } from './services/auth';
 import { CartService } from './services/cart-service';
 
@@ -34,9 +35,14 @@ export class App implements OnInit {
   @ViewChild('profileMenu') profileMenu!: ElementRef;
   isMenuOpen = false;
 
-  ngOnInit(): void {
-    this.isMenuOpen = false;
+  constructor() {
+    // This watches for every page change and closes the profile menu
+    this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => {
+      this.isMenuOpen = false;
+    });
+  }
 
+  ngOnInit(): void {
     const currentUserId = this.authService.currentUser()?.id;
     if (currentUserId) {
       this.cartService.refreshCart(currentUserId).subscribe({
