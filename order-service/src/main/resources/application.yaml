@@ -53,3 +53,8 @@ services:
     url: http://localhost:8084
   product-service:
     url: http://localhost:8083
+
+springdoc:
+  api-docs:
+    # This must match what the Gateway is looking for
+    path: /api/order/v3/api-docs

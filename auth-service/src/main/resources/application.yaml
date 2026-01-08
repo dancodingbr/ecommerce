@@ -19,3 +19,8 @@ keycloak:
   client-id: external-client
   # YOUR_CLIENT_SECRET
   client-secret: ${KEYCLOAK_CLIENT_SECRET}
+
+springdoc:
+  api-docs:
+    # This must match what the Gateway is looking for
+    path: /auth/v3/api-docs

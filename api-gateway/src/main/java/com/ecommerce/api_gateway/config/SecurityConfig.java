@@ -19,6 +19,16 @@ public class SecurityConfig {
                 .authorizeExchange(exchanges -> exchanges
                         // 1. Allow unauthenticated access to specific paths (e.g., login, register, static docs)
                         .pathMatchers("/auth/login", "/auth/register", "/graphiql/**", "/graphql/**", "/public/**", "/actuator/**").permitAll()
+                        // 1.1 Swagger UI and API Docs for the Gateway itself
+                        .pathMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**", "/webjars/**").permitAll()
+                        // 1.2 Microservices Services API Docs
+                        .pathMatchers(
+                                "/auth/v3/api-docs",
+                                "/api/products/v3/api-docs",
+                                "/api/cart/v3/api-docs",
+                                "/api/order/v3/api-docs",
+                                "/api/notification/v3/api-docs"
+                        ).permitAll()
 
                         // 2. Require authentication for everything else (including our /get test route)
                         .anyExchange().authenticated())

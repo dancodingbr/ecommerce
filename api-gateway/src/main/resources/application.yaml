@@ -59,3 +59,17 @@ management:
   endpoint:
     health:
       show-details: always
+
+springdoc:
+  swagger-ui:
+    urls:
+      - name: "Auth Service"
+        url: "/auth/v3/api-docs" # This will be routed to Auth Service automatically
+      - name: "Product Service"
+        url: "/api/products/v3/api-docs"
+      - name: "Cart Service"
+        url: "/api/cart/v3/api-docs"
+      - name: "Order Service"
+        url: "/api/order/v3/api-docs"
+      - name: "Notification Service"
+        url: "/api/notification/v3/api-docs"

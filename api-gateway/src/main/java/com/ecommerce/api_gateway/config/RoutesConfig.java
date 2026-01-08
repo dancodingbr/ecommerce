@@ -19,6 +19,22 @@ public class RoutesConfig {
                 .route("auth_route", r -> r
                         .path("/auth/**")
                         .uri("lb://AUTH-SERVICE")) // Sends /auth/login to AUTH-SERVICE. Ensure this matches spring.application.name (auth-service) in application.yaml
+                // Products route
+                .route("products_route", r -> r
+                        .path("/api/products/**")
+                        .uri("lb://PRODUCT-SERVICE"))
+                // Cart route
+                .route("cart_route", r -> r
+                        .path("/api/cart/**")
+                        .uri("lb://CART-SERVICE"))
+                // Order route
+                .route("order_route", r -> r
+                        .path("/api/order/**")
+                        .uri("lb://ORDER-SERVICE"))
+                // Notification route
+                .route("notification_route", r -> r
+                        .path("/api/notification/**")
+                        .uri("lb://NOTIFICATION-SERVICE"))
                 .build();
     }
 
