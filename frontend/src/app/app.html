@@ -1,15 +1,30 @@
 <nav class="navbar">
   <div class="logo" routerLink="/">E-Shop</div>
   <div class="nav-links">
-    <a
-      routerLink="/cart"
-    >
-      Cart ({{ itemCount() }})
-    </a>
+    @if (authService.isLoggedIn()) {
+    <a routerLink="/cart"> Cart ({{ itemCount() }}) </a>
+
+    }
     <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
       >Products</a
     >
+
+    @if (!authService.isLoggedIn()) {
     <a routerLink="/login" routerLinkActive="active" class="login-btn">Login</a>
+    } @else {
+    <div #profileMenu class="profile-container" (click)="$event.stopPropagation(); toggleMenu()">
+      <div class="user-info">
+        <span class="username">{{ authService.getUsername() }}</span>
+        <div class="avatar">{{ authService.getUsername().charAt(0) }}</div>
+      </div>
+
+      @if (isMenuOpen) {
+      <div class="profile-dropdown">
+        <button (click)="logout()">Logout</button>
+      </div>
+      }
+    </div>
+    }
   </div>
 </nav>
 

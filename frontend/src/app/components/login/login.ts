@@ -33,7 +33,6 @@ export class Login implements OnInit {
       
       this.authService.login(username, password).subscribe({
         next: (res: any) => {
-          this.notificationService.show('Login successful!', 'success');
           // Navigate to home or dashboard after success
           this.router.navigate(['/']); 
         },

@@ -1,30 +1,21 @@
 import { HttpInterceptorFn } from '@angular/common/http';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-
-  // 1. Define the URLs that should NOT have a token attached
-  const excludedUrls = ['/auth/login', '/auth/register'];
-
-  // 2. Check if the current request URL matches any excluded URL
-  const isExcluded = excludedUrls.some(url => req.url.includes(url));
-
-  if (isExcluded) {
-    // Pass the request through without adding any headers
-    return next(req);
-  }
-
-  // 3. Otherwise, proceed with adding the token
   const token = localStorage.getItem('access_token');
-  
-  if (token) {
-    const cloned = req.clone({
+
+  // 1. Define Public Endpoints
+  // We check if the URL starts with /auth/ or is a GET request to products
+  const isPublicAuth = req.url.includes('/auth/');
+  const isPublicProducts = req.url.includes('/api/products') && req.method === 'GET';
+
+  // 2. Attach token ONLY if user is logged in AND it's not a public route
+  if (token && !isPublicAuth && !isPublicProducts) {
+    req = req.clone({
       setHeaders: {
-        Authorization: `Bearer ${token}`
-      }
+        Authorization: `Bearer ${token}`,
+      },
     });
-    return next(cloned);
   }
 
   return next(req);
-
 };

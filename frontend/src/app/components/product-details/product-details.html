@@ -37,10 +37,11 @@
         </div>
         <button
           class="btn-primary"
-          [disabled]="product.stockQuantity === 0 || isLoading() || quantity() < 1"
+          [disabled]="product.stockQuantity === 0 || isLoading() || (authService.isLoggedIn() && quantity() < 1)"
           (click)="handleAddToCart()"
         >
-          {{ isLoading() ? 'Adding...' : 'Add to Cart' }}
+          @if (!authService.isLoggedIn()) { Login to Buy } @else if (isLoading()) {
+          Adding... } @else { Add to Cart }
         </button>
       </div>
     </div>
@@ -63,5 +64,4 @@
     </div>
     }
   </div>
-
 </div>

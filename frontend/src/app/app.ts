@@ -1,5 +1,13 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import {
+  Component,
+  ElementRef,
+  HostListener,
+  inject,
+  OnInit,
+  signal,
+  ViewChild,
+} from '@angular/core';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Auth } from './services/auth';
 import { CartService } from './services/cart-service';
 
@@ -15,17 +23,48 @@ export class App implements OnInit {
   currentYear: number = new Date().getFullYear();
 
   private cartService = inject(CartService);
+  private router = inject(Router);
 
   // Mock User ID
-  private authService = inject(Auth);
-  userId = this.authService.currentUser().id;
+  authService = inject(Auth);
 
   itemCount = this.cartService.itemCount;
 
+  // Reference to the profile div specifically
+  @ViewChild('profileMenu') profileMenu!: ElementRef;
+  isMenuOpen = false;
+
   ngOnInit(): void {
-    this.cartService.refreshCart(this.userId).subscribe({
-      next: (data) => {},
-      error: (err) => console.error('Failed to initialize cart:', err),
-    });
+    this.isMenuOpen = false;
+
+    const currentUserId = this.authService.currentUser()?.id;
+    if (currentUserId) {
+      this.cartService.refreshCart(currentUserId).subscribe({
+        next: (data) => {},
+        error: (err) => console.error('Failed to initialize cart:', err),
+      });
+    }
+  }
+
+  toggleMenu() {
+    this.isMenuOpen = !this.isMenuOpen;
+  }
+
+  logout() {
+    this.authService.logout();
+    this.isMenuOpen = false;
+    this.router.navigate(['/']); // Redirect to /products after logout
+  }
+
+  // Closes the menu if a click occurs outside the navbar
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent) {
+    // If the menu is closed, do nothing
+    if (!this.isMenuOpen) return;
+
+    // Check if the click was outside the profileMenu div
+    if (this.profileMenu && !this.profileMenu.nativeElement.contains(event.target)) {
+      this.isMenuOpen = false;
+    }
   }
 }

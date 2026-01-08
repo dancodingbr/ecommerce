@@ -13,11 +13,13 @@
       <button
         (click)="router.navigate(['/login'])"
         class="flex-1 py-2 text-center text-gray-500 font-semibold"
+        style="cursor: pointer"
       >
         LOGIN
       </button>
       <button
         class="flex-1 py-2 text-center border-b-2 border-blue-600 font-semibold text-blue-600"
+        style="cursor: pointer"
       >
         REGISTER
       </button>
@@ -84,21 +86,23 @@
         type="submit"
         [disabled]="registerForm.invalid"
         class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-md shadow-md transition-all disabled:bg-blue-300 uppercase"
+        style="cursor: pointer"
       >
         Create Account
       </button>
     </form>
 
     @if (notification$ | async; as msg) {
-      <div class="mt-4 p-3 text-sm rounded-md border"
-       [ngClass]="{
-         'bg-red-100 text-red-700 border-red-200': msg.type === 'error',
-         'bg-green-100 text-green-700 border-green-200': msg.type === 'success',
-         'bg-blue-100 text-blue-700 border-blue-200': msg.type === 'info'
-       }">
-        {{ msg.text }}
-      </div>      
+    <div
+      class="mt-4 p-3 text-sm rounded-md border"
+      [ngClass]="{
+        'bg-red-100 text-red-700 border-red-200': msg.type === 'error',
+        'bg-green-100 text-green-700 border-green-200': msg.type === 'success',
+        'bg-blue-100 text-blue-700 border-blue-200': msg.type === 'info'
+      }"
+    >
+      {{ msg.text }}
+    </div>
     }
-    
   </div>
 </div>

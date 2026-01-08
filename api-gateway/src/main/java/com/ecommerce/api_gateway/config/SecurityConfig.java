@@ -2,6 +2,7 @@ package com.ecommerce.api_gateway.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
@@ -18,7 +19,15 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())
                 .authorizeExchange(exchanges -> exchanges
                         // 1. Allow unauthenticated access to specific paths (e.g., login, register, static docs)
-                        .pathMatchers("/auth/login", "/auth/register", "/graphiql/**", "/graphql/**", "/public/**", "/actuator/**").permitAll()
+                        .pathMatchers(
+                                "/auth/login",
+                                "/auth/register",
+                                "/graphiql/**",
+                                "/graphql/**",
+                                "/public/**",
+                                "/actuator/**").permitAll()
+                        .pathMatchers(HttpMethod.GET, "/api/products/**").permitAll()
+                        .pathMatchers("/api/admin/**").hasRole("ADMIN")
                         // 1.1 Swagger UI and API Docs for the Gateway itself
                         .pathMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**", "/webjars/**").permitAll()
                         // 1.2 Microservices Services API Docs

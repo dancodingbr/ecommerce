@@ -4,7 +4,7 @@
   align-items: center;
   padding: 1rem 2rem;
   background: white;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   position: sticky;
   top: 0;
   z-index: 1000;
@@ -25,7 +25,15 @@
       text-decoration: none;
       color: #666;
       font-weight: 500;
-      &.active { color: #3f51b5; }
+      transition: color 0.2s;
+
+      &.active {
+        color: #3f51b5;
+      }
+
+      &:hover {
+        color: #3f51b5;
+      }
     }
 
     .login-btn {
@@ -33,8 +41,98 @@
       color: white;
       padding: 8px 20px;
       border-radius: 20px;
-      &:hover { background: #303f9f; }
+      transition: background 0.2s;
+
+      &:hover {
+        background: #303f9f;
+        color: white;
+      }
+
+      &.active {
+        color: white !important;
+        background: #303f9f; // Darker purple to show it is selected
+      }
     }
+
+    // --- New Profile Menu Styles ---
+    .profile-container {
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+
+      .user-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 4px 8px;
+        border-radius: 25px;
+        transition: background 0.2s;
+
+        &:hover {
+          background: #f5f5f5;
+        }
+
+        .username {
+          font-weight: 500;
+          color: #444;
+        }
+
+        .avatar {
+          width: 32px;
+          height: 32px;
+          background: #3f51b5;
+          color: white;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-weight: bold;
+          font-size: 0.85rem;
+        }
+      }
+
+      .profile-dropdown {
+        position: absolute;
+        top: calc(100% + 10px);
+        right: 0;
+        background: white;
+        border: 1px solid #eee;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        min-width: 150px;
+        overflow: hidden;
+        animation: fadeIn 0.2s ease-out;
+
+        button {
+          width: 100%;
+          padding: 12px 16px;
+          border: none;
+          background: none;
+          text-align: left;
+          color: #666;
+          font-weight: 500;
+          cursor: pointer;
+          transition: background 0.2s;
+
+          &:hover {
+            background: #fff5f5;
+            color: #d32f2f; // Logout red
+          }
+        }
+      }
+    }
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
@@ -43,6 +141,7 @@ main {
 }
 
 .footer {
+  // Matches your app.html class="footer" logic
   text-align: center;
   padding: 2rem;
   color: #999;

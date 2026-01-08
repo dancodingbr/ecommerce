@@ -40,7 +40,7 @@
             [disabled]="product.stockQuantity === 0"
             (click)="handleAddToCart(product)"
           >
-            Add to Cart
+            {{ authService.isLoggedIn() ? 'Add to Cart' : 'Login to Buy' }}
           </button>
         </div>
       </div>

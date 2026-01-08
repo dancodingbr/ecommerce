@@ -1,7 +1,7 @@
 import { AsyncPipe, CommonModule, CurrencyPipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { firstValueFrom } from 'rxjs/internal/firstValueFrom';
 import { Observable } from 'rxjs/internal/Observable';
 import { ProductResponse } from '../../interfaces/product-response';
@@ -17,7 +17,9 @@ import { ProductService } from '../../services/product-service';
   styleUrl: './product-details.scss',
 })
 export class ProductDetails implements OnInit {
-  private route = inject(ActivatedRoute);
+  private activatedRoute = inject(ActivatedRoute);
+  private router = inject(Router);
+
   private productService = inject(ProductService);
   product$!: Observable<ProductResponse>;
 
@@ -26,20 +28,25 @@ export class ProductDetails implements OnInit {
   isLoading = signal<boolean>(false);
 
   // Mock User ID
-  private authService = inject(Auth);
+  authService = inject(Auth);
   userId = this.authService.currentUser().id;
 
   private notificationService = inject(Notification);
   notification$ = this.notificationService.message$;
 
   ngOnInit(): void {
-    const id = this.route.snapshot.paramMap.get('id');
+    const id = this.activatedRoute.snapshot.paramMap.get('id');
     if (id) {
       this.product$ = this.productService.getProductById(id);
     }
   }
 
   async handleAddToCart() {
+    if (!this.authService.isLoggedIn()) {
+      this.router.navigate(['/login']);
+      return;
+    }
+
     this.isLoading.set(true);
 
     try {
@@ -47,12 +54,12 @@ export class ProductDetails implements OnInit {
 
       this.cartService.addToCart(this.userId, product.id, this.quantity()).subscribe({
         next: (updatedCart) => {
-          this.notificationService.show('Product added successfully!', 'success');
+          this.notificationService.show('Product added to cart!', 'success');
           this.isLoading.set(false);
         },
         error: (err) => {
           console.error('Error adding to cart', err);
-          this.notificationService.show(err.error?.message || 'Failed to add product', 'error');
+          this.notificationService.show(err.error?.message || 'Failed to add product.', 'error');
           this.isLoading.set(false);
         },
       });
