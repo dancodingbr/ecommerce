@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { finalize } from 'rxjs/internal/operators/finalize';
 import { Auth } from '../../services/auth';
 import { CartService } from '../../services/cart-service';
@@ -9,7 +9,7 @@ import { OrderService } from '../../services/order-service';
 
 @Component({
   selector: 'app-checkout',
-  imports: [CommonModule],
+  imports: [CommonModule, RouterModule],
   templateUrl: './checkout.html',
   styleUrl: './checkout.scss',
 })
