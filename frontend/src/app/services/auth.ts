@@ -74,6 +74,7 @@ export class Auth {
         firstName: decoded?.firstName || decoded?.given_name,
         lastName: decoded?.lastName || decoded?.family_name,
         username: decoded?.preferred_username || decoded?.username,
+        email: decoded?.email,
       };
     }
     return null;
