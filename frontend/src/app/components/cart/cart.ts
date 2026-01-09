@@ -12,6 +12,7 @@ import { Notification } from '../../services/notification';
   styleUrl: './cart.scss',
 })
 export class Cart implements OnInit {
+  private authService = inject(Auth);
   private cartService = inject(CartService);
   private router = inject(Router);
 
@@ -19,8 +20,7 @@ export class Cart implements OnInit {
   cart = this.cartService.cart;
   isLoading = signal<boolean>(true);
 
-  // Mock User ID
-  private authService = inject(Auth);
+  // User ID
   userId = this.authService.currentUser()?.id;
 
   private notificationService = inject(Notification);

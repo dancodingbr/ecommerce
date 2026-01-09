@@ -19,15 +19,13 @@ import { CartService } from './services/cart-service';
   styleUrl: './app.scss',
 })
 export class App implements OnInit {
-  protected readonly title = signal('frontend');
-
-  currentYear: number = new Date().getFullYear();
-
+  authService = inject(Auth);
   private cartService = inject(CartService);
   private router = inject(Router);
 
-  // Mock User ID
-  authService = inject(Auth);
+  protected readonly title = signal('frontend');
+
+  currentYear: number = new Date().getFullYear();
 
   itemCount = this.cartService.itemCount;
 

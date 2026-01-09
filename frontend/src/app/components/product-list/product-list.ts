@@ -15,6 +15,7 @@ import { ProductService } from '../../services/product-service';
   styleUrl: './product-list.scss',
 })
 export class ProductList implements OnInit {
+  authService = inject(Auth);
   private router = inject(Router);
 
   private productService = inject(ProductService);
@@ -23,8 +24,7 @@ export class ProductList implements OnInit {
 
   private cartService = inject(CartService);
 
-  // Mock User ID
-  authService = inject(Auth);
+  // User ID
   userId = this.authService.currentUser()?.id;
 
   private notificationService = inject(Notification);
