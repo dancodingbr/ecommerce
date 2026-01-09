@@ -21,7 +21,7 @@ export class Cart implements OnInit {
 
   // Mock User ID
   private authService = inject(Auth);
-  userId = this.authService.currentUser().id;
+  userId = this.authService.currentUser()?.id;
 
   private notificationService = inject(Notification);
   notification$ = this.notificationService.message$;

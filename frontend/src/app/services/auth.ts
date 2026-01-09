@@ -11,23 +11,17 @@ import { RegisterRequest } from '../interfaces/register-request';
   providedIn: 'root',
 })
 export class Auth {
+  private http = inject(HttpClient);
+  private jwtHelper = new JwtHelperService();
+
   // Point to API Gateway, not directly to Auth Service
   private apiUrl = 'http://localhost:8080/auth';
 
-  // TODO: User id needs to be populated after login
-  readonly currentUser = signal({
-    id: 'user-001',
-    name: 'John Doe',
-    email: 'user-001@example.com',
-  });
+  public currentUser = signal<any>(this.decodeUserFromToken());
 
   // Track login status for the UI (Show Login vs Logout button)
   private isLoggedInSubject = new BehaviorSubject<boolean>(this.hasToken());
   public isLoggedIn$ = this.isLoggedInSubject.asObservable();
-
-  private http = inject(HttpClient);
-
-  private jwtHelper = new JwtHelperService();
 
   login(username: string, password: string): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.apiUrl}/login`, { username, password }).pipe(
@@ -35,6 +29,10 @@ export class Auth {
         // Save tokens to LocalStorage
         localStorage.setItem('access_token', response.access_token);
         localStorage.setItem('refresh_token', response.refresh_token);
+
+        // Update the signal after successful login
+        this.currentUser.set(this.decodeUserFromToken());
+
         this.isLoggedInSubject.next(true);
       })
     );
@@ -47,6 +45,10 @@ export class Auth {
   logout(): void {
     localStorage.removeItem('access_token');
     localStorage.removeItem('refresh_token');
+
+    // Reset the signal on logout
+    this.currentUser.set(null);
+
     this.isLoggedInSubject.next(false);
   }
 
@@ -59,29 +61,21 @@ export class Auth {
   }
 
   isLoggedIn(): boolean {
-    const token = this.getToken();
-
-    if (!token) {
-      return false;
-    }
-
-    try {
-      // Check if the token is expired
-      // isTokenExpired returns true if expired, false if valid
-      return !this.jwtHelper.isTokenExpired(token);
-    } catch (error) {
-      // If the token is malformed or invalid, treat as logged out
-      return false;
-    }
+    const token = localStorage.getItem('access_token');
+    return token && this.jwtHelper ? !this.jwtHelper.isTokenExpired(token) : false;
   }
 
-  getUsername() {
-    const token = this.getToken();
-    if (token) {
+  private decodeUserFromToken() {
+    const token = localStorage.getItem('access_token');
+    if (token && this.jwtHelper && !this.jwtHelper.isTokenExpired(token)) {
       const decoded: any = this.jwtHelper.decodeToken(token);
-      // 'preferred_username' is the standard Keycloak claim
-      return decoded?.preferred_username || 'User';
+      return {
+        id: decoded?.sub,
+        firstName: decoded?.firstName || decoded?.given_name,
+        lastName: decoded?.lastName || decoded?.family_name,
+        username: decoded?.preferred_username || decoded?.username,
+      };
     }
-    return '';
+    return null;
   }
 }

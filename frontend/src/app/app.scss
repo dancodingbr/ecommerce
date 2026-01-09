@@ -54,7 +54,7 @@
       }
     }
 
-    // --- New Profile Menu Styles ---
+    // --- Profile Menu Styles ---
     .profile-container {
       position: relative;
       cursor: pointer;
@@ -76,18 +76,34 @@
           font-weight: 500;
           color: #444;
         }
+      }
 
-        .avatar {
+      // Avatar Styles
+      .avatar {
+        background: #3f51b5;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+
+        // This makes the icon inside the circle smaller and centered
+        svg {
+          width: 55%;
+          height: 55%;
+        }
+
+        // Navbar version
+        &.icon-avatar {
           width: 32px;
           height: 32px;
-          background: #3f51b5;
-          color: white;
-          border-radius: 50%;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-weight: bold;
-          font-size: 0.85rem;
+        }
+
+        // Dropdown header version
+        &.header-icon {
+          width: 45px;
+          height: 45px;
         }
       }
 
@@ -99,9 +115,47 @@
         border: 1px solid #eee;
         border-radius: 8px;
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-        min-width: 150px;
+        min-width: 200px;
         overflow: hidden;
         animation: fadeIn 0.2s ease-out;
+
+        .dropdown-header {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          padding: 16px;
+          background: #fcfcfc;
+
+          .full-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 0.95rem;
+          }
+
+          .user-meta {
+            display: flex;
+            flex-direction: column;
+
+            .full-name {
+              font-weight: 600;
+              color: #333;
+              font-size: 1rem; // Slightly larger for prominence
+              line-height: 1.2;
+            }
+
+            .user-id {
+              font-size: 0.8rem;
+              color: #888;
+              font-weight: 400;
+            }
+          }
+        }
+
+        .divider {
+          border: 0;
+          border-top: 1px solid #eee;
+          margin: 0;
+        }
 
         button {
           width: 100%;
@@ -113,6 +167,13 @@
           font-weight: 500;
           cursor: pointer;
           transition: background 0.2s;
+          display: flex;
+          align-items: center;
+          gap: 10px;
+
+          .icon {
+            font-size: 1.1rem;
+          }
 
           &:hover {
             background: #fff5f5;

@@ -32,11 +32,11 @@ export class Checkout {
     this.orderService.isCheckoutProcessing.set(true);
 
     this.orderService
-      .checkout(this.userInfo.id)
+      .checkout(this.userInfo?.id)
 //      .pipe(finalize(() => this.orderService.isCheckoutProcessing.set(false)))
       .pipe(finalize(() => {
         this.orderService.isCheckoutProcessing.set(false);
-        this.cartService.refreshCart(this.userInfo.id).subscribe();
+        this.cartService.refreshCart(this.userInfo?.id).subscribe();
       }))
       .subscribe({
         next: (result) => {
