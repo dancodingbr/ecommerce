@@ -70,6 +70,13 @@ springdoc:
       - name: "Cart Service"
         url: "/api/cart/v3/api-docs"
       - name: "Order Service"
-        url: "/api/order/v3/api-docs"
+        url: "/api/orders/v3/api-docs"
       - name: "Notification Service"
         url: "/api/notification/v3/api-docs"
+
+logging:
+  level:
+    org.springframework.cloud.gateway: TRACE
+    org.springframework.http.server.reactive: DEBUG
+    org.springframework.web.reactive.function.client.WebClient: DEBUG
+    reactor.netty.http.client: DEBUG

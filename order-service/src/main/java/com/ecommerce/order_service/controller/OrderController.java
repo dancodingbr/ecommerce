@@ -5,6 +5,8 @@ import com.ecommerce.order_service.dto.OrderResponse;
 import com.ecommerce.order_service.service.OrderService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -16,9 +18,11 @@ public class OrderController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public OrderResponse placeOrder(@RequestBody OrderRequest orderRequest) {
-        // We ignore 'items' in the request now and use the userId to fetch from Cart Service
-        return orderService.placeOrder(orderRequest.userId());
+    public OrderResponse placeOrder(@RequestBody OrderRequest orderRequest, @AuthenticationPrincipal Jwt jwt) {
+        // Extract claims directly from the validated token
+        String userId = jwt.getSubject();
+        String userEmail = jwt.getClaimAsString("email");
+        return orderService.placeOrder(userId, userEmail);
     }
 
 }

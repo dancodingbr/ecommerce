@@ -20,11 +20,17 @@ public class OrderClient {
     }
 
     public Mono<OrderResponse> checkout(CheckoutInput input) {
-        return webClient
-                .post()
-                .uri(orderServiceUri) // Using Service Discovery name
-                .bodyValue(input)
-                .retrieve()
-                .bodyToMono(OrderResponse.class);
+        return org.springframework.security.core.context.ReactiveSecurityContextHolder.getContext()
+                .map(ctx -> ctx.getAuthentication().getCredentials())
+                .cast(org.springframework.security.oauth2.jwt.Jwt.class)
+                .flatMap(jwt -> {
+                    return webClient
+                            .post()
+                            .uri(orderServiceUri) // http://localhost:8085/api/orders
+                            .header("Authorization", "Bearer " + jwt.getTokenValue()) // MANUALLY ATTACH TOKEN
+                            .bodyValue(input)
+                            .retrieve()
+                            .bodyToMono(OrderResponse.class);
+                });
     }
 }

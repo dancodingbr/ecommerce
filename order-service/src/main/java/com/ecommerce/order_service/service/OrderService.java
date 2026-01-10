@@ -34,7 +34,7 @@ public class OrderService {
     private final OrderProducer orderProducer;
 
     @Transactional
-    public OrderResponse placeOrder(String userId) {
+    public OrderResponse placeOrder(String userId, String userEmail) {
         // 1. Retrieve cart items from Cart Service
         CartResponse cart = cartClient.getCartByUserId(userId);
 
@@ -97,8 +97,6 @@ public class OrderService {
         String orderReference = "ORD-" + LocalDate.now().getYear() + "-" + String.format("%07d", savedOrder.getId());
 
         // 9. Publish event to RabbitMQ for Notification Service
-        // TODO: Fetch real email from a User Service
-        String userEmail = userId + "@example.com";
         orderProducer.sendOrderConfirmation(new OrderPlacedEvent(
                 orderReference,
                 userEmail

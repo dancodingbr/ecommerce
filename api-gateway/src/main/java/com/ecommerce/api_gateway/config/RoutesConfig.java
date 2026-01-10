@@ -29,7 +29,8 @@ public class RoutesConfig {
                         .uri("lb://CART-SERVICE"))
                 // Order route
                 .route("order_route", r -> r
-                        .path("/api/order/**")
+                        .path("/api/orders/**")
+                        .filters(f -> f.tokenRelay())
                         .uri("lb://ORDER-SERVICE"))
                 // Notification route
                 .route("notification_route", r -> r
