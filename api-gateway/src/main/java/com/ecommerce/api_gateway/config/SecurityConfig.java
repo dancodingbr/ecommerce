@@ -22,6 +22,7 @@ public class SecurityConfig {
                         .pathMatchers(
                                 "/auth/login",
                                 "/auth/register",
+                                "/auth/refresh",
                                 "/graphiql/**",
                                 "/graphql/**",
                                 "/public/**",

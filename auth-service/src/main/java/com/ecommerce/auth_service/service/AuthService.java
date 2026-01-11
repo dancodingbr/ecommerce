@@ -14,6 +14,7 @@ import reactor.core.publisher.Mono;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @Service
 public class AuthService {
@@ -93,4 +94,17 @@ public class AuthService {
                 .bodyToMono(Map.class)
                 .map(response -> (String) response.get("access_token"));
     }
+
+    public Mono<LoginResponse> refreshToken(String refreshToken) {
+        return webClient.post()
+                .uri(tokenUri)
+                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                .body(BodyInserters.fromFormData("grant_type", "refresh_token")
+                        .with("client_id", clientId)
+                        .with("client_secret", clientSecret)
+                        .with("refresh_token", refreshToken))
+                .retrieve()
+                .bodyToMono(LoginResponse.class);
+    }
+
 }

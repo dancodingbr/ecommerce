@@ -62,7 +62,12 @@ export class Auth {
 
   isLoggedIn(): boolean {
     const token = localStorage.getItem('access_token');
-    return token && this.jwtHelper ? !this.jwtHelper.isTokenExpired(token) : false;
+    const refreshToken = localStorage.getItem('refresh_token');
+
+    const hasValidAccessToken = token && !this.jwtHelper.isTokenExpired(token);
+    const canRefreshSession = !!refreshToken;
+
+    return hasValidAccessToken || canRefreshSession;
   }
 
   private decodeUserFromToken() {
@@ -78,5 +83,20 @@ export class Auth {
       };
     }
     return null;
+  }
+
+  refreshToken(): Observable<AuthResponse> {
+    const refreshToken = localStorage.getItem('refresh_token'); // [cite: 11]
+
+    return this.http.post<AuthResponse>(`${this.apiUrl}/refresh`, { refreshToken }).pipe(
+      tap((response) => {
+        // Store the new tokens [cite: 11]
+        localStorage.setItem('access_token', response.access_token);
+        localStorage.setItem('refresh_token', response.refresh_token);
+
+        // Update user signal in case claims changed
+        this.currentUser.set(this.decodeUserFromToken()); // [cite: 11]
+      })
+    );
   }
 }
