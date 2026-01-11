@@ -1,0 +1,74 @@
+<div class="max-w-6xl mx-auto space-y-10">
+  <header
+    class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-8"
+  >
+    <div>
+      <h1 class="text-5xl font-black uppercase tracking-tighter text-slate-900">Account</h1>
+      <p class="text-slate-500 font-medium">Manage your profile and track recent orders.</p>
+    </div>
+    <div class="flex gap-2">
+      <button
+        class="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold uppercase tracking-widest hover:bg-slate-50"
+        [disabled]="true"
+      >
+        Edit Profile
+      </button>
+      <button
+        (click)="logout()"
+        class="rounded-xl border border-red-100 bg-red-50 px-4 py-2 text-xs font-bold uppercase tracking-widest text-red-600 hover:bg-red-100"
+      >
+        Sign Out
+      </button>
+    </div>
+  </header>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <div class="lg:col-span-1 space-y-6">
+      <div class="p-8 rounded-3xl bg-slate-900 text-white shadow-xl shadow-slate-200">
+        <div
+          class="h-16 w-16 rounded-2xl bg-indigo-500 flex items-center justify-center text-3xl font-black mb-6"
+        >
+          {{ authService.currentUser()?.username?.charAt(0).toUpperCase() }}
+        </div>
+        <h3 class="text-2xl font-black">
+          {{ authService.currentUser()?.firstName }} {{ authService.currentUser()?.lastName }}
+        </h3>
+        <p class="text-slate-400 text-sm mb-6">{{ authService.currentUser()?.email }}</p>
+        <div class="pt-6 border-t border-slate-800 flex justify-between">
+          <span class="text-xs font-bold uppercase tracking-widest text-slate-500"
+            >Member Since</span
+          >
+          <span class="text-xs font-bold">Jan 2024</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="lg:col-span-2 p-8 rounded-3xl border border-slate-200 bg-white shadow-sm">
+      <h3 class="text-sm font-black uppercase tracking-[0.2em] text-slate-400 mb-8">
+        Recent Orders
+      </h3>
+
+      <div class="space-y-4">
+        <div
+          class="flex items-center justify-between p-4 rounded-2xl border border-slate-100 hover:bg-slate-50 transition-colors"
+        >
+          <div class="flex items-center gap-4">
+            <div
+              class="h-10 w-10 rounded-lg bg-slate-100 flex items-center justify-center font-bold text-slate-400"
+            >
+              #1
+            </div>
+            <div>
+              <p class="font-bold text-slate-900">Order #39420</p>
+              <p class="text-xs text-slate-500">Placed on March 12, 2024</p>
+            </div>
+          </div>
+          <span
+            class="rounded-full bg-green-100 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-green-700"
+            >Delivered</span
+          >
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

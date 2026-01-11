@@ -1,4 +1,3 @@
-import { AsyncPipe, NgClass } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -7,7 +6,7 @@ import { Notification } from '../../services/notification';
 
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, AsyncPipe, NgClass],
+  imports: [ReactiveFormsModule],
   templateUrl: './register.html',
   styleUrl: './register.scss',
 })
@@ -18,7 +17,6 @@ export class Register implements OnInit {
   protected router = inject(Router);
   private fb = inject(FormBuilder);
   private notificationService = inject(Notification);
-  notification$ = this.notificationService.message$;
 
   ngOnInit(): void {
     this.registerForm = this.fb.group({

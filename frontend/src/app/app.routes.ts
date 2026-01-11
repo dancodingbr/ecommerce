@@ -2,8 +2,10 @@ import { Routes } from '@angular/router';
 import { authGuard } from './guards/auth-guard';
 
 export const routes: Routes = [
-    { path: '', loadComponent: () => import('./components/product-list/product-list').then(m => m.ProductList) },
+    { path: '', loadComponent: () => import('./components/home/home').then(m => m.Home) },
+    { path: 'products', loadComponent: () => import('./components/product-list/product-list').then(m => m.ProductList) },
     { path: 'product/:id', loadComponent: () => import('./components/product-details/product-details').then(m => m.ProductDetails) },
+    { path: 'dashboard', loadComponent: () => import('./components/user-dashboard/user-dashboard').then(m => m.UserDashboard), canActivate: [authGuard] },
     { path: 'cart', loadComponent: () => import('./components/cart/cart').then(m => m.Cart), canActivate: [authGuard] },
     { path: 'checkout', loadComponent: () => import('./components/checkout/checkout').then(m => m.Checkout), canActivate: [authGuard] },
     { path: 'order-success', loadComponent: () => import('./components/order-success/order-success').then(m => m.OrderSuccess), canActivate: [authGuard] },

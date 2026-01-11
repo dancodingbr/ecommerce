@@ -1,67 +1,46 @@
-<div class="details-wrapper">
+<div class="max-w-6xl mx-auto py-8 px-4">
   @if (product$ | async; as product) {
-  <button class="btn-back" routerLink="/">← Back to Products</button>
+    <button routerLink="/products" class="mb-8 flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-indigo-600 transition-colors">
+      <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+      BACK TO SHOP
+    </button>
 
-  <div class="details-card">
-    <div class="image-gallery">
-      <div class="main-image">{{ product.name.charAt(0) }}</div>
-    </div>
-
-    <div class="info-panel">
-      <span class="category-tag">{{ product.category || 'General' }}</span>
-      <h1>{{ product.name }}</h1>
-      <p class="price">{{ product.price | currency }}</p>
-
-      <div class="stock-status" [class.out]="product.stockQuantity === 0">
-        {{
-          product.stockQuantity > 0 ? 'In Stock (' + product.stockQuantity + ')' : 'Out of Stock'
-        }}
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-12 bg-white p-8 rounded-3xl border border-slate-100 shadow-xl shadow-slate-200/50">
+      <div class="aspect-square rounded-2xl bg-slate-50 flex items-center justify-center border border-slate-100">
+        <span class="text-[120px] font-black text-slate-200 select-none">{{ product.name.charAt(0) }}</span>
       </div>
 
-      <div class="description">
-        <h3>Description</h3>
-        <p>{{ product.description }}</p>
-      </div>
-
-      <div class="actions">
-        <div class="quantity-selector">
-          <label>Quantity</label>
-          <input
-            type="number"
-            placeholder="Enter quantity"
-            [ngModel]="quantity()"
-            (ngModelChange)="quantity.set($event)"
-            min="1"
-            [max]="product.stockQuantity"
-          />
+      <div class="flex flex-col justify-center space-y-6">
+        <div>
+          <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-600 text-[10px] font-black uppercase tracking-widest border border-indigo-200">
+            {{ product.category || 'Premium' }}
+          </span>
+          <h1 class="mt-4 text-4xl font-black tracking-tighter text-slate-900">{{ product.name }}</h1>
+          <p class="mt-4 text-3xl font-black text-indigo-600">{{ product.price | currency }}</p>
         </div>
-        <button
-          class="btn-primary"
-          [disabled]="product.stockQuantity === 0 || isLoading() || (authService.isLoggedIn() && quantity() < 1)"
-          (click)="handleAddToCart()"
-        >
-          @if (!authService.isLoggedIn()) { Login to Buy } @else if (isLoading()) {
-          Adding... } @else { Add to Cart }
-        </button>
+
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-widest text-slate-400">Description</h3>
+          <p class="text-slate-600 leading-relaxed font-medium">{{ product.description }}</p>
+        </div>
+
+        <div class="pt-6 border-t border-slate-100 space-y-6">
+          <div class="flex items-center gap-4">
+            <div class="flex items-center rounded-xl bg-slate-100 p-1">
+              <button (click)="quantity.set(quantity() > 1 ? quantity() - 1 : 1)" class="px-4 py-2 font-bold text-slate-500">-</button>
+              <span class="w-12 text-center font-black text-slate-900">{{ quantity() }}</span>
+              <button (click)="quantity.set(quantity() + 1)" class="px-4 py-2 font-bold text-slate-500">+</button>
+            </div>
+            <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">{{ product.stockQuantity }} units available</span>
+          </div>
+
+          <button (click)="handleAddToCart()" 
+            [disabled]="product.stockQuantity === 0 || isLoading()"
+            class="w-full py-5 bg-slate-900 text-white font-black uppercase tracking-widest rounded-2xl hover:bg-indigo-600 shadow-xl shadow-indigo-100 transition-all active:scale-95 disabled:bg-slate-300">
+            @if (isLoading()) { Adding to Cart... } @else { Add to Cart }
+          </button>
+        </div>
       </div>
     </div>
-  </div>
-  } @else {
-  <div class="loading">Loading product details...</div>
   }
-
-  <div class="notification">
-    @if (notification$ | async; as msg) {
-    <div
-      class="mt-4 p-3 text-sm rounded-md border"
-      [ngClass]="{
-        'bg-red-100 text-red-700 border-red-200': msg.type === 'error',
-        'bg-green-100 text-green-700 border-green-200': msg.type === 'success',
-        'bg-blue-100 text-blue-700 border-blue-200': msg.type === 'info'
-      }"
-    >
-      {{ msg.text }}
-    </div>
-    }
-  </div>
 </div>

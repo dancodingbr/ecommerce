@@ -26,14 +26,12 @@ export class Checkout {
   orderService = inject(OrderService);
 
   private notificationService = inject(Notification);
-  notification$ = this.notificationService.message$;
 
   placeOrder() {
     this.orderService.isCheckoutProcessing.set(true);
 
     this.orderService
       .checkout(this.userInfo?.id)
-//      .pipe(finalize(() => this.orderService.isCheckoutProcessing.set(false)))
       .pipe(finalize(() => {
         this.orderService.isCheckoutProcessing.set(false);
         this.cartService.refreshCart(this.userInfo?.id).subscribe();
@@ -43,12 +41,10 @@ export class Checkout {
           this.router.navigate(['/order-success'], {
             state: { orderResponse: result },
           });
-//          this.orderService.isCheckoutProcessing.set(false);
         },
         error: (err) => {
           console.error('Checkout Error:', err);
           this.notificationService.show('Failed to place order. Please try again.', 'error');
-//          this.orderService.isCheckoutProcessing.set(false);
         },
       });
   }

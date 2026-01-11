@@ -24,7 +24,6 @@ export class Cart implements OnInit {
   userId = this.authService.currentUser()?.id;
 
   private notificationService = inject(Notification);
-  notification$ = this.notificationService.message$;
 
   ngOnInit(): void {
     this.loadCart();
@@ -48,10 +47,9 @@ export class Cart implements OnInit {
     this.cartService.removeItem(this.userId, productId);
   }
 
-  updateQuantity(productId: string, quantity: string) {
-    const qty = parseInt(quantity);
-    if (qty > 0) {
-      this.cartService.updateQuantity(this.userId, productId, qty);
+  updateQuantity(productId: string, quantity: number) {
+    if (quantity > 0) {
+      this.cartService.updateQuantity(this.userId, productId, quantity);
     }
   }
 

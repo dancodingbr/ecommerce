@@ -1,4 +1,4 @@
-import { AsyncPipe, NgClass } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -7,7 +7,7 @@ import { Notification } from '../../services/notification';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, AsyncPipe, NgClass],
+  imports: [ReactiveFormsModule, CommonModule],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
@@ -18,7 +18,6 @@ export class Login implements OnInit {
   private authService = inject(Auth);
   protected router = inject(Router);
   private notificationService = inject(Notification);
-  notification$ = this.notificationService.message$;
 
   ngOnInit(): void {
     this.loginForm = this.fb.group({
@@ -33,8 +32,8 @@ export class Login implements OnInit {
       
       this.authService.login(username, password).subscribe({
         next: (res: any) => {
-          // Navigate to home or dashboard after success
-          this.router.navigate(['/']); 
+          // Navigate to dashboard after success
+          this.router.navigate(['products']); 
         },
         error: (err: any) => {
           this.notificationService.show('Invalid Credentials. Please try again.', 'error');

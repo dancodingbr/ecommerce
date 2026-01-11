@@ -1,49 +1,35 @@
-<div class="min-h-screen bg-gray-50 flex items-center justify-center px-4">
-  <div
-    class="max-w-md w-full bg-white p-8 shadow-xl rounded-2xl border border-gray-100 text-center"
-  >
-    <div
-      class="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6"
-    >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        class="h-10 w-10"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-      >
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
-      </svg>
+<div class="min-h-[80vh] flex items-center justify-center px-4">
+  <div class="w-full max-w-lg bg-white p-12 rounded-[40px] border border-slate-100 shadow-2xl shadow-slate-200/60 text-center">
+    <div class="relative mx-auto h-24 w-24 mb-8">
+      <div class="absolute inset-0 rounded-3xl bg-green-100 rotate-12 transition-transform animate-pulse"></div>
+      <div class="relative flex h-full w-full items-center justify-center rounded-3xl bg-green-500 text-white shadow-lg">
+        <svg class="h-12 w-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/>
+        </svg>
+      </div>
     </div>
 
-    <h1 class="text-3xl font-black text-gray-900 mb-2 uppercase tracking-tight">Order Success!</h1>
-    <p class="text-gray-600 font-medium mb-6">Thank you for your purchase!</p>
+    <h1 class="text-4xl font-black tracking-tighter text-slate-900 uppercase">Payment Received</h1>
+    <p class="mt-4 text-slate-500 font-medium">Your items are being prepared for shipment.</p>
 
-    <div class="bg-gray-50 rounded-lg p-4 mb-6">
-      <p class="text-sm text-gray-500 mb-1">Order ID</p>
-      <p class="text-lg font-mono font-bold text-gray-800">#{{ orderInfo?.orderReference }}</p>
+    <div class="mt-10 p-6 rounded-2xl bg-slate-50 border border-slate-200 text-left">
+      <div class="flex justify-between items-center mb-4 pb-4 border-b border-slate-200">
+        <span class="text-[10px] font-black uppercase tracking-widest text-slate-400">Order Reference</span>
+        <span class="font-mono font-bold text-indigo-600">#{{ orderInfo?.orderReference }}</span>
+      </div>
+      <div class="space-y-1">
+        <p class="text-[10px] font-black uppercase tracking-widest text-slate-400">Sent to</p>
+        <p class="font-bold text-slate-800">{{ orderInfo?.userEmail }}</p>
+      </div>
     </div>
 
-    <p class="text-sm text-gray-500 mb-8 px-4">
-      We have sent a confirmation email to:<br />
-      <span class="font-semibold text-gray-700">{{ orderInfo?.userEmail }}</span>
-    </p>
-
-    <div class="grid grid-cols-2 gap-4">
-      <button
-        routerLink="/"
-        class="py-3 px-4 bg-white border border-gray-300 text-gray-700 font-bold rounded hover:bg-gray-50 transition-colors uppercase text-xs"
-        style="cursor: pointer"
-      >
-        Return to Home
+    <div class="mt-10 flex flex-col sm:flex-row gap-4">
+      <button routerLink="/products" 
+        class="flex-1 py-4 bg-slate-900 text-white font-black uppercase tracking-widest rounded-xl hover:bg-indigo-600 transition-all active:scale-95 shadow-lg">
+        Keep Shopping
       </button>
-      <button
-        routerLink="/my-orders"
-        [disabled]="true"
-        class="py-3 px-4 bg-black text-white font-bold rounded hover:bg-gray-800 transition-colors uppercase text-xs"
-        style="cursor: pointer"
-      >
-        View My Orders
+      <button class="flex-1 py-4 bg-white border border-slate-200 text-slate-600 font-bold uppercase tracking-widest rounded-xl hover:bg-slate-50 transition-all">
+        View Receipt
       </button>
     </div>
   </div>

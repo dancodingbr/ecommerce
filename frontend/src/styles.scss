@@ -1,2 +1,52 @@
 /* You can add global styles to this file, and also import other style files */
 @use 'tailwindcss';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --primary: 79 70 229; // Indigo 600
+  }
+
+  body {
+    @apply bg-slate-50 font-sans text-slate-900 antialiased selection:bg-indigo-100 selection:text-indigo-900;
+  }
+
+  // Standardize inputs across the whole app
+  input {
+    @apply transition-all duration-200 focus:ring-2 focus:ring-indigo-500 outline-none;
+  }
+
+  // Standardize buttons
+  button {
+    @apply transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  // Force pointer cursor on all clickable elements
+  a,
+  button,
+  [role="button"],
+  input[type="submit"],
+  input[type="button"],
+  // Target elements using Angular routing but aren't standard <a> tags
+  [routerLink] {
+    cursor: pointer !important;
+  }
+  // Ensure disabled buttons show the "not-allowed" cursor instead
+  button:disabled,
+  [disabled] {
+    cursor: not-allowed !important;
+  }
+}
+
+@layer components {
+  .glass-header {
+    @apply sticky top-0 z-50 w-full border-b border-slate-200 bg-white/80 backdrop-blur-md;
+  }
+
+  .card-standard {
+    @apply rounded-3xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-xl hover:shadow-indigo-500/5;
+  }
+}

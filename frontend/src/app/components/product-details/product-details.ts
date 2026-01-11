@@ -32,7 +32,6 @@ export class ProductDetails implements OnInit {
   userId = this.authService.currentUser()?.id;
 
   private notificationService = inject(Notification);
-  notification$ = this.notificationService.message$;
 
   ngOnInit(): void {
     const id = this.activatedRoute.snapshot.paramMap.get('id');

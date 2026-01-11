@@ -1,0 +1,28 @@
+<div class="space-y-16">
+  <section class="relative overflow-hidden rounded-[40px] bg-slate-900">
+    <div class="absolute top-0 right-0 -mt-20 -mr-20 h-64 w-64 rounded-full bg-indigo-500/20 blur-3xl"></div>
+    <div class="relative px-8 py-20 md:px-16 md:py-28 flex flex-col items-center text-center">
+      <span class="mb-4 inline-block rounded-full bg-indigo-500/10 px-4 py-1 text-xs font-black uppercase tracking-[0.2em] text-indigo-400 border border-indigo-500/20">
+        New Season {{ this.currentYear }}
+      </span>
+      <h1 class="max-w-3xl text-5xl md:text-7xl font-black tracking-tighter text-white uppercase leading-[0.9]">
+        Elevate Your <span class="text-indigo-500">Lifestyle</span> Essentials.
+      </h1>
+      <p class="mt-6 max-w-xl text-lg font-medium text-slate-400">
+        Quality meets aesthetic. Discover a curated collection designed for the modern individual.
+      </p>
+      <div class="mt-10">
+        <button routerLink="/products" class="rounded-full bg-indigo-600 px-8 py-4 text-sm font-black uppercase tracking-widest text-white hover:bg-indigo-500 transition-all shadow-xl shadow-indigo-600/20 active:scale-95">
+          Explore All Products
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <div class="flex flex-col items-center text-center space-y-2">
+    <h2 class="text-3xl font-black uppercase tracking-tighter text-slate-900">Featured Items</h2>
+    <div class="h-1 w-12 bg-indigo-600 rounded-full"></div>
+  </div>
+
+  <app-product-list></app-product-list>
+</div>

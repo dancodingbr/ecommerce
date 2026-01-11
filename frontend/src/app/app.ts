@@ -1,3 +1,4 @@
+import { CommonModule } from '@angular/common';
 import {
   Component,
   ElementRef,
@@ -11,10 +12,11 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { filter } from 'rxjs/internal/operators/filter';
 import { Auth } from './services/auth';
 import { CartService } from './services/cart-service';
+import { Notification } from './services/notification';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, CommonModule],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
@@ -32,6 +34,9 @@ export class App implements OnInit {
   // Reference to the profile div specifically
   @ViewChild('profileMenu') profileMenu!: ElementRef;
   isMenuOpen = false;
+
+  private notificationService = inject(Notification);
+  notification$ = this.notificationService.message$;
 
   constructor() {
     // This watches for every page change and closes the profile menu
@@ -57,7 +62,7 @@ export class App implements OnInit {
   logout() {
     this.authService.logout();
     this.isMenuOpen = false;
-    this.router.navigate(['/']); // Redirect to /products after logout
+    this.router.navigate(['/login']);
   }
 
   // Closes the menu if a click occurs outside the navbar
