@@ -240,9 +240,13 @@ services:
       # RabbitMQ (Maps to spring.rabbitmq.host)
       SPRING_RABBITMQ_HOST: notification-rabbitmq
       SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USER: guest
+      SPRING_RABBITMQ_PASS: guest
       # Internal Service Communication:
       SERVICES_CART_SERVICE_URL: http://cart-service:8084
       SERVICES_PRODUCT_SERVICE_URL: http://product-service:8083
+      # Resource Server JWT Issuer URI
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://keycloak-server:8080/realms/ecommerce-realm
     depends_on:
       service-registry:
         condition: service_healthy
@@ -259,6 +263,8 @@ services:
       # RabbitMQ (Maps to spring.rabbitmq.host)
       SPRING_RABBITMQ_HOST: notification-rabbitmq
       SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USER: guest
+      SPRING_RABBITMQ_PASS: guest
       # Mail (Maps to spring.mail.host)
       SPRING_MAIL_HOST: notification-mailhog
       SPRING_MAIL_PORT: 1025
