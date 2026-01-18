@@ -45,11 +45,10 @@ The key components of the architecture are:
 * ✅ **TS 6.1:** Set up API Gateway (GraphQL) and route Auth requests.
 * ✅ **US 5.2:** Secure Login (Keycloak integration & JWT generation).
 * ✅ **US 5.1:** Register for a new account.
-* ✅ **TS 1.1:** Configure Product Service (Spring Boot/MongoDB).
 
 ### Sprint 2: Product Discovery & Catalog
 * **Goal:** Enable "Window Shopping". A user should be able to view the full product catalog and click into specific product details, with data served from the Product Microservice (MongoDB).
-* ✅ **TS 1.1:** Configure Product Service & Database.
+* ✅ **TS 1.1:** Configure Product Service & Database (Spring Boot/MongoDB).
 * ✅ **US 1.1:** View Product Catalog (MongoDB retrieval).
 * ✅ **US 1.2:** View Product Details.
 
