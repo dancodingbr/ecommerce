@@ -1,0 +1,45 @@
+# --- Dependencies & Build Artifacts ---
+node_modules/
+vendor/
+.gradle/
+.mvn/
+target/
+bin/
+build/
+dist/
+out/
+*.class
+*.jar
+*.war
+
+# --- IDE & System Files ---
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# --- Logs & Temporary Files ---
+*.log
+logs/
+tmp/
+temp/
+.cache/
+
+# --- Environment & Secrets (CRITICAL) ---
+.env
+.env.*
+*.pem
+*.key
+certs/
+secrets/
+
+# --- Version Control ---
+.git/
+.gitignore
+
+# --- Gemini Specific ---
+# We ignore the report itself so the AI doesn't read its own previous output 
+# as new source code during iterative audits.
+CONSULTANT_REPORT_TEMPLATE.md
