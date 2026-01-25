@@ -4,31 +4,31 @@ services:
     container_name: keycloak-db
     environment:
       POSTGRES_DB: keycloak
-      POSTGRES_USER: keycloak
-      POSTGRES_PASSWORD: keycloak
+      POSTGRES_USER: ${KC_DB_USERNAME}
+      POSTGRES_PASSWORD: ${KC_DB_PASSWORD}
     ports:
       - "5433:5432"
     volumes:
-      - ./docker/keycloak/pgdata:/var/lib/postgresql/data
+      - ./docker/keycloak/keycloak_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U keycloak -d keycloak"]
+      test: ["CMD-SHELL", "pg_isready -U ${KC_DB_USERNAME} -d keycloak"]
       interval: 10s
       timeout: 5s
       retries: 5
-      start_period: 10s
+    restart: unless-stopped
 
   keycloak-server:
     image: quay.io/keycloak/keycloak:26.4
     container_name: keycloak-server
     environment:
       # Keycloak Admin Setup
-      KEYCLOAK_ADMIN: admin
-      KEYCLOAK_ADMIN_PASSWORD: admin
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN_USER}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
       # Keycloak Database Configuration
       KC_DB: postgres
       KC_DB_URL: jdbc:postgresql://keycloak-postgres:5432/keycloak
-      KC_DB_USERNAME: keycloak
-      KC_DB_PASSWORD: keycloak
+      KC_DB_USERNAME: ${KC_DB_USERNAME}
+      KC_DB_PASSWORD: ${KC_DB_PASSWORD}
     ports:
       - "8082:8080"
     depends_on:
@@ -38,16 +38,17 @@ services:
       # Mount the realm file into the container's import directory
       - ./docker/keycloak/realms/:/opt/keycloak/data/import/
     command: [ "start-dev", "--import-realm" ]
+#    command: [ "start", "--hostname=${DOMAIN_NAME}", "--http-port=8082" ]  # Production mode with custom domain
+    restart: unless-stopped
 
   product-mongodb:
     image: mongo:latest
     container_name: product-mongodb
-    restart: always
     ports:
       - "27017:27017"
     environment:
-      MONGO_INITDB_ROOT_USERNAME: admin
-      MONGO_INITDB_ROOT_PASSWORD: password
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD}
       MONGO_INITDB_DATABASE: productdb
     volumes:
       - ./docker/mongodb/mongodb_data:/data/db   # Persist data locally so you don't lose products on restart
@@ -56,6 +57,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5      
+    restart: unless-stopped
 
   cart-redis:
     image: redis:alpine
@@ -69,6 +71,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    restart: unless-stopped
 
   # Optional: GUI for viewing Redis data
   redis-insight:
@@ -80,23 +83,25 @@ services:
       - cart-redis
     volumes:
       - ./docker/redis/redisinsight:/data
+    restart: unless-stopped
 
   order-postgres:
     image: postgres:15-alpine
     container_name: order-postgres
     environment:
       POSTGRES_DB: orderdb
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: ${ORDER_DB_USER}
+      POSTGRES_PASSWORD: ${ORDER_DB_PASSWORD}
     ports:
       - "5432:5432"
     volumes:
-      - ./docker/postgresql/order_data:/var/lib/postgresql/data
+      - ./docker/postgresql/order_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d orderdb"]
+      test: ["CMD-SHELL", "pg_isready -U ${ORDER_DB_USER} -d orderdb"]
       interval: 10s
       timeout: 5s
       retries: 5
+    restart: unless-stopped
 
   # Optional: pgAdmin for managing Order database
   order-pgadmin:
@@ -111,6 +116,7 @@ services:
       - ./docker/pgadmin/servers.json:/pgadmin4/servers.json
     depends_on:
       - order-postgres
+    restart: unless-stopped
 
   notification-rabbitmq:
     image: rabbitmq:3.12-management
@@ -119,13 +125,14 @@ services:
       - "5672:5672"   # Main Messaging Port
       - "15672:15672" # Management Dashboard Port
     environment:
-      RABBITMQ_DEFAULT_USER: guest
-      RABBITMQ_DEFAULT_PASS: guest
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "check_running"]
       interval: 10s
       timeout: 5s
       retries: 5
+    restart: unless-stopped
 
   # Email Testing Tool
   notification-mailhog:
@@ -134,6 +141,7 @@ services:
     ports:
       - "1025:1025" # SMTP Port
       - "8025:8025" # Web UI Port (View emails)
+    restart: unless-stopped
 
   service-registry:
     build: ./service-registry-discovery
@@ -147,6 +155,7 @@ services:
       timeout: 5s    # How long to wait for a response
       retries: 5     # How many times to try before marking as 'unhealthy'
       start_period: 30s # Initial wait time before starting health checks
+    restart: unless-stopped
 
   api-gateway:
     build: ./api-gateway
@@ -164,7 +173,7 @@ services:
       SERVICES_NOTIFICATION_SERVICE_URI: http://notification-service:8086/api/notifications
       SERVICES_AUTH_SERVICE_URI: http://auth-service:8081/api/auth
       # Cors Allowed Origins (for frontend to call the gateway)
-      SPRING_SECURITY_CORS_ALLOWED_ORIGINS: http://frontend:8087,http://localhost:8087
+      SPRING_SECURITY_CORS_ALLOWED_ORIGINS: https://${DOMAIN_NAME}   # Production with custom domain
     healthcheck:
       test: ["CMD-SHELL", "wget -q --spider http://api-gateway:8080/actuator/health || exit 1"]
       interval: 10s
@@ -176,6 +185,7 @@ services:
         condition: service_healthy
       keycloak-server:
         condition: service_started
+    restart: unless-stopped
 
   auth-service:
     build: ./auth-service
@@ -194,6 +204,7 @@ services:
     depends_on:
       - service-registry
       - keycloak-server
+    restart: unless-stopped
 
   product-service:
     build: ./product-service
@@ -202,11 +213,12 @@ services:
       - "8083:8083"
     environment:
       # spring.data.mongodb.uri=mongodb://<user>:<password>@<host>:<port>/<database>
-      SPRING_DATA_MONGODB_URI: mongodb://admin:password@product-mongodb:27017/productdb?authSource=admin
+      SPRING_DATA_MONGODB_URI: mongodb://${MONGO_ROOT_USER}:${MONGO_ROOT_PASSWORD}@product-mongodb:27017/productdb?authSource=admin
       EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://service-registry:8761/eureka
     depends_on:
       - service-registry
       - product-mongodb
+    restart: unless-stopped
 
   cart-service:
     build: ./cart-service
@@ -225,6 +237,7 @@ services:
       - service-registry
       - product-service
       - cart-redis
+    restart: unless-stopped
 
   order-service:
     build: ./order-service
@@ -235,13 +248,13 @@ services:
       EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://service-registry:8761/eureka
       # Database: Maps to spring.datasource.url
       SPRING_DATASOURCE_URL: jdbc:postgresql://order-postgres:5432/orderdb
-      SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_DATASOURCE_USERNAME: ${ORDER_DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${ORDER_DB_PASSWORD}
       # RabbitMQ (Maps to spring.rabbitmq.host)
       SPRING_RABBITMQ_HOST: notification-rabbitmq
       SPRING_RABBITMQ_PORT: 5672
-      SPRING_RABBITMQ_USER: guest
-      SPRING_RABBITMQ_PASS: guest
+      SPRING_RABBITMQ_USER: ${RABBITMQ_USER}
+      SPRING_RABBITMQ_PASS: ${RABBITMQ_PASSWORD}
       # Internal Service Communication:
       SERVICES_CART_SERVICE_URL: http://cart-service:8084
       SERVICES_PRODUCT_SERVICE_URL: http://product-service:8083
@@ -252,6 +265,7 @@ services:
         condition: service_healthy
       order-postgres:
         condition: service_healthy
+    restart: unless-stopped
 
   notification-service:
     build: ./notification-service
@@ -263,19 +277,24 @@ services:
       # RabbitMQ (Maps to spring.rabbitmq.host)
       SPRING_RABBITMQ_HOST: notification-rabbitmq
       SPRING_RABBITMQ_PORT: 5672
-      SPRING_RABBITMQ_USER: guest
-      SPRING_RABBITMQ_PASS: guest
+      SPRING_RABBITMQ_USER: ${RABBITMQ_USER}
+      SPRING_RABBITMQ_PASS: ${RABBITMQ_PASSWORD}
       # Mail (Maps to spring.mail.host)
-      SPRING_MAIL_HOST: notification-mailhog
-      SPRING_MAIL_PORT: 1025
+      SPRING_MAIL_HOST: ${MAIL_SMTP_HOST}
+      SPRING_MAIL_PORT: ${MAIL_SMTP_PORT}
     depends_on:
       service-registry:
         condition: service_healthy
       notification-rabbitmq:
         condition: service_healthy
+    restart: unless-stopped
 
   frontend:
-    build: ./frontend
+    build: 
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        BUILD_CONFIG: development
     container_name: frontend
     ports:
       - "8087:8087"
@@ -284,8 +303,25 @@ services:
         condition: service_healthy
       api-gateway:
         condition: service_healthy
+    restart: unless-stopped
+
+  nginx-reverse-proxy:
+    image: nginx:latest
+    container_name: nginx-reverse-proxy
+    ports:
+      - "80:80"
+#      - "443:443"
+    volumes:
+      - ./docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      # Add volumes for SSL certificates (Certbot will manage this)
+#      - /etc/letsencrypt:/etc/letsencrypt:ro   # Production with SSL
+    depends_on:
+      - api-gateway
+      - frontend
 
 volumes:
+  keycloak_pgdata:
+    driver: local
   mongodb_data:
     driver: local
   redis_data:

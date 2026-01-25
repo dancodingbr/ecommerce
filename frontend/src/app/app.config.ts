@@ -5,6 +5,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { InMemoryCache } from '@apollo/client/core';
 import { provideApollo } from 'apollo-angular';
 import { HttpLink } from 'apollo-angular/http';
+import { environment } from '../environments/environment.development';
 import { routes } from './app.routes';
 import { authInterceptor } from './interceptors/auth-interceptor';
 
@@ -20,7 +21,7 @@ export const appConfig: ApplicationConfig = {
       const httpLink = inject(HttpLink);
       return {
         link: httpLink.create({
-          uri: 'http://localhost:8080/graphql', // Gateway URL
+          uri: `${environment.apiUrl}/graphql`, // Gateway URL
         }),
         cache: new InMemoryCache(),
       };

@@ -18,7 +18,8 @@ RUN --mount=type=cache,target=/root/.npm npm ci
 COPY . .
 
 # Build the Angular application
-RUN npm run build 
+ARG BUILD_CONFIG=development
+RUN npm run build -- --configuration ${BUILD_CONFIG}
 
 # =============================================
 # Stage 2: Prepare Nginx to Serve Static Files

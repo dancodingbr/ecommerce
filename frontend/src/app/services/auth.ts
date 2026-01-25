@@ -4,6 +4,7 @@ import { JwtHelperService } from '@auth0/angular-jwt';
 import { BehaviorSubject } from 'rxjs/internal/BehaviorSubject';
 import { Observable } from 'rxjs/internal/Observable';
 import { tap } from 'rxjs/internal/operators/tap';
+import { environment } from '../../environments/environment';
 import { AuthResponse } from '../interfaces/auth-response';
 import { RegisterRequest } from '../interfaces/register-request';
 
@@ -15,7 +16,7 @@ export class Auth {
   private jwtHelper = new JwtHelperService();
 
   // Point to API Gateway, not directly to Auth Service
-  private apiUrl = 'http://localhost:8080/auth';
+  private apiUrl = `${environment.apiUrl}/auth`;
 
   public currentUser = signal<any>(this.decodeUserFromToken());
 

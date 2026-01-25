@@ -2,10 +2,10 @@
 node_modules
 *.bak
 *.DS_Store
-pgdata
+keycloak_pgdata
 .vscode/
 mongodb_data
 redis_data
 redisinsight
-order_data
+order_pgdata
 .env
