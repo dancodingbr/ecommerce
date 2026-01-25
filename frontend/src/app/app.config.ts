@@ -5,7 +5,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { InMemoryCache } from '@apollo/client/core';
 import { provideApollo } from 'apollo-angular';
 import { HttpLink } from 'apollo-angular/http';
-import { environment } from '../environments/environment.development';
+import { environment } from '../environments/environment';
 import { routes } from './app.routes';
 import { authInterceptor } from './interceptors/auth-interceptor';
 
