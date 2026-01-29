@@ -38,7 +38,6 @@ services:
       # Mount the realm file into the container's import directory
       - ./docker/keycloak/realms/:/opt/keycloak/data/import/
     command: [ "start-dev", "--import-realm" ]
-#    command: [ "start", "--hostname=${DOMAIN_NAME}", "--http-port=8082" ]  # Production mode with custom domain
     restart: unless-stopped
 
   product-mongodb:
@@ -173,7 +172,7 @@ services:
       SERVICES_NOTIFICATION_SERVICE_URI: http://notification-service:8086/api/notifications
       SERVICES_AUTH_SERVICE_URI: http://auth-service:8081/api/auth
       # Cors Allowed Origins (for frontend to call the gateway)
-      SPRING_SECURITY_CORS_ALLOWED_ORIGINS: https://${DOMAIN_NAME}   # Production with custom domain
+      SPRING_SECURITY_CORS_ALLOWED_ORIGINS: ${DOMAIN_NAME}   # Production with custom domain
     healthcheck:
       test: ["CMD-SHELL", "wget -q --spider http://api-gateway:8080/actuator/health || exit 1"]
       interval: 10s
