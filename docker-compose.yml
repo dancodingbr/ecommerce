@@ -22,8 +22,8 @@ services:
     container_name: keycloak-server
     environment:
       # Keycloak Admin Setup
-      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN_USER}
-      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USER}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
       # Keycloak Database Configuration
       KC_DB: postgres
       KC_DB_URL: jdbc:postgresql://keycloak-postgres:5432/keycloak
@@ -66,10 +66,11 @@ services:
     volumes:
       - ./docker/redis/redis_data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
       interval: 10s
       timeout: 5s
       retries: 5
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}"]
     restart: unless-stopped
 
   # Optional: GUI for viewing Redis data
@@ -107,8 +108,8 @@ services:
     image: dpage/pgadmin4
     container_name: order-pgadmin
     environment:
-      PGADMIN_DEFAULT_EMAIL: admin@admin.com
-      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_DEFAULT_EMAIL: ${ORDER_PGADMIN_USER}
+      PGADMIN_DEFAULT_PASSWORD: ${ORDER_PGADMIN_PASSWORD}
     ports:
       - "5050:80"
     volumes:
@@ -191,15 +192,17 @@ services:
     container_name: auth-service
     ports:
       - "8081:8081"
-    env_file:
+#    env_file:
       # Pass the Keycloak client secret from the host machine (.env file) to the container
-      - ./docker/auth/.env
+#      - ./docker/auth/.env
     environment:
       # Eureka: Maps to eureka.client.service-url.defaultZone
       EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://service-registry:8761/eureka
       # Override Keycloak URIs to point to the keycloak container
       KEYCLOAK_TOKEN_URI: http://keycloak-server:8080/realms/ecommerce-realm/protocol/openid-connect/token
       KEYCLOAK_USERS_URI: http://keycloak-server:8080/admin/realms/ecommerce-realm/users
+      # Keycloak Client Secret (from .env file)
+      KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET}
     depends_on:
       - service-registry
       - keycloak-server
@@ -230,6 +233,8 @@ services:
       SPRING_DATA_REDIS_HOST: cart-redis
       # Override Redis Port (Maps to spring.data.redis.port)
       SPRING_DATA_REDIS_PORT: 6379
+      # Override Redis Password (Maps to spring.data.redis.password)
+      SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD}
       # Override Product Service URI (Maps to services.product-service.uri)
       SERVICES_PRODUCT_SERVICE_URI: http://product-service:8083/api/products
     depends_on:
@@ -276,8 +281,8 @@ services:
       # RabbitMQ (Maps to spring.rabbitmq.host)
       SPRING_RABBITMQ_HOST: notification-rabbitmq
       SPRING_RABBITMQ_PORT: 5672
-      SPRING_RABBITMQ_USER: ${RABBITMQ_USER}
-      SPRING_RABBITMQ_PASS: ${RABBITMQ_PASSWORD}
+      SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER}
+      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
       # Mail (Maps to spring.mail.host)
       SPRING_MAIL_HOST: ${MAIL_SMTP_HOST}
       SPRING_MAIL_PORT: ${MAIL_SMTP_PORT}
@@ -317,18 +322,6 @@ services:
     depends_on:
       - api-gateway
       - frontend
-
-volumes:
-  keycloak_pgdata:
-    driver: local
-  mongodb_data:
-    driver: local
-  redis_data:
-    driver: local
-  redisinsight:
-    driver: local
-  order_data:
-    driver: local
 
 # By removing specific network definitions, Docker Compose 
 # creates one default bridge network for all services.
