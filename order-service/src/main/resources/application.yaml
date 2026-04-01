@@ -2,6 +2,8 @@ server:
   port: 8085
 
 spring:
+  config:
+    import: optional:file:.env[.properties]
   application:
     name: order-service
 
@@ -14,8 +16,8 @@ spring:
   # Database Configuration
   datasource:
     url: jdbc:postgresql://localhost:5432/orderdb
-    username: postgres
-    password: postgres
+    username: ${ORDER_DB_USER}
+    password: ${ORDER_DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
 
   # JPA & Hibernate Configuration
@@ -40,8 +42,8 @@ spring:
   rabbitmq:
     host: localhost
     port: 5672
-    username: guest
-    password: guest
+    username: ${RABBITMQ_USER}
+    password: ${RABBITMQ_PASSWORD}
 
 # Service Discovery
 eureka:

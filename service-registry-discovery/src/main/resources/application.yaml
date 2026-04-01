@@ -2,6 +2,8 @@ server:
   port: 8761 # The standard port for Eureka
 
 spring:
+  config:
+    import: optional:file:.env[.properties]
   application:
     name: service-registry-discovery
 
