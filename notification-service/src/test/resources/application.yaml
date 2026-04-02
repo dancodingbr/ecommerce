@@ -1,0 +1,29 @@
+spring:
+  config:
+    import: ""   # suppress .env[.properties] loading in tests
+
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+
+  mail:
+    host: localhost
+    port: 3025
+    username: "no-reply@ecommerce.com"
+    password: ""
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
+
+eureka:
+  client:
+    enabled: false
+
+logging:
+  level:
+    com.ecommerce: DEBUG

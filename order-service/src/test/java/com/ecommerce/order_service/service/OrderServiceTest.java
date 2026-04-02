@@ -1,0 +1,157 @@
+package com.ecommerce.order_service.service;
+
+import com.ecommerce.order_service.client.CartClient;
+import com.ecommerce.order_service.client.ProductClient;
+import com.ecommerce.order_service.dto.CartItemResponse;
+import com.ecommerce.order_service.dto.CartResponse;
+import com.ecommerce.order_service.dto.OrderResponse;
+import com.ecommerce.order_service.dto.ProductResponse;
+import com.ecommerce.order_service.model.Order;
+import com.ecommerce.order_service.model.OrderStatus;
+import com.ecommerce.order_service.publisher.OrderProducer;
+import com.ecommerce.order_service.repository.OrderRepository;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.math.BigDecimal;
+import java.util.Collections;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+class OrderServiceTest {
+
+    @Mock
+    private CartClient cartClient;
+
+    @Mock
+    private ProductClient productClient;
+
+    @Mock
+    private OrderRepository orderRepository;
+
+    @Mock
+    private OrderProducer orderProducer;
+
+    @InjectMocks
+    private OrderService orderService;
+
+    // -----------------------------------------------------------------------
+    // Test 1: happy path — cart has one item, product price found
+    // -----------------------------------------------------------------------
+    @Test
+    void placeOrder_success() {
+        // Arrange
+        String userId = "user-42";
+        String userEmail = "buyer@example.com";
+        String productId = "prod-1";
+
+        CartItemResponse cartItem = new CartItemResponse(productId, "Widget", 2, new BigDecimal("9.99"));
+        CartResponse cart = new CartResponse(userId, List.of(cartItem), new BigDecimal("19.98"));
+
+        ProductResponse product = new ProductResponse(
+                productId, "Widget", "A fine widget",
+                new BigDecimal("9.99"), 100, "WGT-001", "Gadgets");
+
+        when(cartClient.getCartByUserId(userId)).thenReturn(cart);
+        when(productClient.getProductsByIds(anyList())).thenReturn(List.of(product));
+
+        // Save must return the argument with an id set so orderReference can be built
+        when(orderRepository.save(any(Order.class))).thenAnswer(invocation -> {
+            Order o = invocation.getArgument(0);
+            // Simulate DB-generated id
+            java.lang.reflect.Field idField = Order.class.getDeclaredField("id");
+            idField.setAccessible(true);
+            idField.set(o, 1L);
+            return o;
+        });
+
+        // Act
+        OrderResponse response = orderService.placeOrder(userId, userEmail);
+
+        // Assert — return value
+        assertThat(response.orderId()).isEqualTo(1L);
+        assertThat(response.userEmail()).isEqualTo(userEmail);
+        assertThat(response.orderReference()).isNotBlank();
+
+        // Assert — Order entity passed to save()
+        ArgumentCaptor<Order> orderCaptor = ArgumentCaptor.forClass(Order.class);
+        verify(orderRepository).save(orderCaptor.capture());
+        Order saved = orderCaptor.getValue();
+        assertThat(saved.getUserId()).isEqualTo(userId);
+        assertThat(saved.getStatus()).isEqualTo(OrderStatus.PENDING);
+        assertThat(saved.getItems()).hasSize(1);
+        assertThat(saved.getTotal()).isEqualByComparingTo(new BigDecimal("19.98"));
+
+        // Assert — event published with correct email
+        ArgumentCaptor<com.ecommerce.order_service.event.OrderPlacedEvent> eventCaptor =
+                ArgumentCaptor.forClass(com.ecommerce.order_service.event.OrderPlacedEvent.class);
+        verify(orderProducer).sendOrderConfirmation(eventCaptor.capture());
+        assertThat(eventCaptor.getValue().email()).isEqualTo(userEmail);
+        assertThat(eventCaptor.getValue().orderReference()).isEqualTo(response.orderReference());
+    }
+
+    // -----------------------------------------------------------------------
+    // Test 2: empty cart items list → RuntimeException
+    // -----------------------------------------------------------------------
+    @Test
+    void placeOrder_emptyCart_throwsRuntimeException() {
+        String userId = "user-empty";
+        CartResponse emptyCart = new CartResponse(userId, Collections.emptyList(), BigDecimal.ZERO);
+
+        when(cartClient.getCartByUserId(userId)).thenReturn(emptyCart);
+
+        assertThatThrownBy(() -> orderService.placeOrder(userId, "any@example.com"))
+                .isInstanceOf(RuntimeException.class)
+                .hasMessageContaining("Cart is empty");
+    }
+
+    // -----------------------------------------------------------------------
+    // Test 3: null cart items → NullPointerException
+    //
+    // The production guard is `cart.items().isEmpty()`, so a null items list
+    // causes a NullPointerException before the explicit RuntimeException is
+    // reached.  The test verifies that any call with null items blows up
+    // rather than silently processing an order.
+    // -----------------------------------------------------------------------
+    @Test
+    void placeOrder_nullCartItems_throwsRuntimeException() {
+        String userId = "user-null";
+        CartResponse nullItemsCart = new CartResponse(userId, null, BigDecimal.ZERO);
+
+        when(cartClient.getCartByUserId(userId)).thenReturn(nullItemsCart);
+
+        assertThatThrownBy(() -> orderService.placeOrder(userId, "any@example.com"))
+                .isInstanceOf(NullPointerException.class);
+    }
+
+    // -----------------------------------------------------------------------
+    // Test 4: product not returned by ProductClient → RuntimeException
+    // -----------------------------------------------------------------------
+    @Test
+    void placeOrder_missingProductPrice_throwsRuntimeException() {
+        String userId = "user-99";
+        String productId = "prod-missing";
+
+        CartItemResponse cartItem = new CartItemResponse(productId, "Ghost Product", 1, new BigDecimal("5.00"));
+        CartResponse cart = new CartResponse(userId, List.of(cartItem), new BigDecimal("5.00"));
+
+        when(cartClient.getCartByUserId(userId)).thenReturn(cart);
+        // ProductClient returns empty list → no price entry for productId
+        when(productClient.getProductsByIds(anyList())).thenReturn(Collections.emptyList());
+
+        assertThatThrownBy(() -> orderService.placeOrder(userId, "ghost@example.com"))
+                .isInstanceOf(RuntimeException.class)
+                .hasMessageContaining("Price invalid");
+    }
+}
