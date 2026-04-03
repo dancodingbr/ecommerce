@@ -11,8 +11,6 @@ spring:
   mail:
     host: localhost
     port: 3025
-    username: "no-reply@ecommerce.com"
-    password: ""
     properties:
       mail:
         smtp:
