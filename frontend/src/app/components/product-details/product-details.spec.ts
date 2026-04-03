@@ -83,4 +83,9 @@ describe('ProductDetails', () => {
     await component.handleAddToCart();
     expect(notificationSpy.show).toHaveBeenCalledWith('Product added to cart!', 'success');
   });
+
+  it('should not display units available', () => {
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.textContent).not.toContain('units available');
+  });
 });
