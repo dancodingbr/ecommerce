@@ -12,11 +12,11 @@ spring:
     host: localhost
     port: 3025
     username: "no-reply@ecommerce.com"
-    password: ""
+    password: "test-password"
     properties:
       mail:
         smtp:
-          auth: false
+          auth: true
           starttls:
             enable: false
 

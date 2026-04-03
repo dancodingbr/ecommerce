@@ -56,11 +56,6 @@ class CartServiceIntegrationTest {
     @Autowired
     private CartRepository cartRepository;
 
-    // Mock the WebClient.Builder so the service can be wired but product calls
-    // are controlled per-test via the spec mocks below.
-    @MockitoBean
-    private WebClient.Builder webClientBuilder;
-
     @MockitoBean
     @SuppressWarnings("rawtypes")
     private WebClient.RequestHeadersUriSpec requestHeadersUriSpec;
@@ -81,9 +76,6 @@ class CartServiceIntegrationTest {
         cartRepository.deleteAll();
 
         // Wire WebClient chain so addToCart can call the product-service
-        when(webClientBuilder.build()).thenReturn(webClient);
-        // doReturn avoids the wildcard-capture mismatch that when(...).thenReturn(...) produces
-        // for RequestHeadersUriSpec<?>.
         doReturn(requestHeadersUriSpec).when(webClient).get();
         when(requestHeadersUriSpec.uri(anyString(), anyString())).thenReturn(requestHeadersSpec);
         when(requestHeadersSpec.retrieve()).thenReturn(responseSpec);

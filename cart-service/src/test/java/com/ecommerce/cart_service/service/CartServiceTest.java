@@ -26,9 +26,6 @@ class CartServiceTest {
     private CartRepository cartRepository;
 
     @Mock
-    private WebClient.Builder webClientBuilder;
-
-    @Mock
     private WebClient webClient;
 
     @Mock
@@ -46,9 +43,7 @@ class CartServiceTest {
 
     @BeforeEach
     void setUp() {
-        // CartService builds webClient from the builder in its constructor
-        when(webClientBuilder.build()).thenReturn(webClient);
-        cartService = new CartService(cartRepository, webClientBuilder);
+        cartService = new CartService(cartRepository, webClient);
     }
 
     // -------------------------------------------------------------------------

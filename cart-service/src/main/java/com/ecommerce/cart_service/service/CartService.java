@@ -23,9 +23,9 @@ public class CartService {
     @Value("${services.product-service.uri}")
     private String productServiceUri;
 
-    public CartService(CartRepository cartRepository, WebClient.Builder webClientBuilder) {
+    public CartService(CartRepository cartRepository, WebClient webClient) {
         this.cartRepository = cartRepository;
-        this.webClient = webClientBuilder.build();
+        this.webClient = webClient;
     }
 
     public Cart getCart(String userId) {
