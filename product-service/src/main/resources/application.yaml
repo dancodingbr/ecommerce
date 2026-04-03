@@ -2,12 +2,14 @@ server:
   port: 8083
 
 spring:
+  config:
+    import: optional:file:.env[.properties]
   application:
     name: product-service
   data:
     mongodb:
       # Format: mongodb://[username:password@]host[:port]/[database][?options]
-      uri: mongodb://admin:password@localhost:27017/productdb?authSource=admin
+      uri: mongodb://${MONGO_ROOT_USER}:${MONGO_ROOT_PASSWORD}@localhost:27017/productdb?authSource=admin
       auto-index-creation: true # Helps create unique indexes automatically
       database-name: productdb
 

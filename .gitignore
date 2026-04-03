@@ -9,3 +9,41 @@ redis_data
 redisinsight
 order_pgdata
 .env
+
+# Maven build artifacts (all services)
+**/target/
+
+# IntelliJ IDEA
+.idea/
+**/*.iml
+*.iml
+
+# Angular build output & cache
+frontend/dist/
+frontend/.angular/
+
+# Log files
+*.log
+logs/
+
+# Environment secret variants (never commit prod/secret configs)
+application-prod.yaml
+application-prod.yml
+application-secret.yaml
+application-secret.yml
+**/application-prod.yaml
+**/application-secret.yaml
+
+# TLS / key material
+*.pem
+*.key
+*.jks
+*.p12
+*.pfx
+
+# Coverage reports (generated, not source)
+**/coverage/
+
+# Playwright E2E artifacts
+frontend/e2e/playwright-report/
+frontend/e2e/test-results/
