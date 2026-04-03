@@ -150,11 +150,11 @@ services:
       - "8761:8761"
     healthcheck:
       # Actuator returns a 200 OK only when the app is fully ready
-      test: ["CMD-SHELL", "wget -q --spider http://service-registry:8761/actuator/health || exit 1"]
-      interval: 10s   # How often to check
-      timeout: 5s    # How long to wait for a response
-      retries: 5     # How many times to try before marking as 'unhealthy'
-      start_period: 30s # Initial wait time before starting health checks
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8761/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
     restart: unless-stopped
 
   api-gateway:
