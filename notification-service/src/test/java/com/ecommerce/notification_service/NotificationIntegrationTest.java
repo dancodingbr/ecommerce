@@ -49,7 +49,6 @@ class NotificationIntegrationTest {
 
     static {
         greenMail = new GreenMail(new ServerSetup(0, "127.0.0.1", ServerSetup.PROTOCOL_SMTP));
-        greenMail.setUser("no-reply@ecommerce.com", "no-reply@ecommerce.com", "test-password");
         greenMail.start();
     }
 
@@ -83,8 +82,8 @@ class NotificationIntegrationTest {
         registry.add("spring.mail.port",
                 () -> String.valueOf(greenMail.getSmtp().getPort()));
         registry.add("spring.mail.username", () -> "no-reply@ecommerce.com");
-        registry.add("spring.mail.password", () -> "test-password");
-        registry.add("spring.mail.properties.mail.smtp.auth", () -> "true");
+        registry.add("spring.mail.password", () -> "");
+        registry.add("spring.mail.properties.mail.smtp.auth", () -> "false");
         registry.add("spring.mail.properties.mail.smtp.starttls.enable", () -> "false");
     }
 

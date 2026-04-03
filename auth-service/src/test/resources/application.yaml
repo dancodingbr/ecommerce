@@ -3,6 +3,9 @@ spring:
     import: ""
 
 keycloak:
+  token-uri: http://localhost:9999/token
+  users-uri: http://localhost:9999/users
+  client-id: test-client
   client-secret: test-secret
 
 eureka:
