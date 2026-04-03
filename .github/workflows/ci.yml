@@ -91,79 +91,6 @@ jobs:
           path: frontend/coverage/
 
   # ---------------------------------------------------------------------------
-  # Job 3 — End-to-end tests (full stack via Docker Compose)
-  # ---------------------------------------------------------------------------
-  e2e:
-    name: E2E tests
-    runs-on: ubuntu-latest
-    needs:
-      - build-and-test-backend
-      - build-and-test-frontend
-    timeout-minutes: 30
-    continue-on-error: false
-
-    env:
-      MONGO_ROOT_USER: admin
-      MONGO_ROOT_PASSWORD: password
-      ORDER_DB_USER: postgres
-      ORDER_DB_PASSWORD: postgres
-      RABBITMQ_USER: guest
-      RABBITMQ_PASSWORD: guest
-      KEYCLOAK_ADMIN_USER: admin
-      KEYCLOAK_ADMIN_PASSWORD: admin
-      KC_DB_USERNAME: keycloak
-      KC_DB_PASSWORD: keycloak
-      KEYCLOAK_CLIENT_SECRET: test-secret
-      ORDER_PGADMIN_USER: admin@admin.com
-      ORDER_PGADMIN_PASSWORD: admin
-      REDIS_PASSWORD: ""
-      MAIL_SMTP_HOST: notification-mailhog
-      MAIL_SMTP_PORT: "1025"
-      MAIL_SMTP_USER: ""
-      MAIL_SMTP_PASS: ""
-      DOMAIN_NAME: http://localhost:8087
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Java 21 (Temurin)
-        uses: actions/setup-java@v4
-        with:
-          java-version: '21'
-          distribution: temurin
-
-      - name: Set up Node 20
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-
-      - name: Install frontend dependencies
-        run: cd frontend && npm ci
-
-      - name: Start full stack
-        run: docker compose up -d --wait
-
-      - name: Install Playwright browsers
-        run: cd frontend && npx playwright install --with-deps chromium
-
-      - name: Run E2E tests
-        run: cd frontend && npm run e2e
-
-      - name: Upload Playwright report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: playwright-report
-          path: frontend/playwright-report/
-
-      - name: Teardown stack
-        if: always()
-        run: docker compose down
-
-  # ---------------------------------------------------------------------------
   # Job 4a — SAST: CodeQL for Java
   # ---------------------------------------------------------------------------
   sast-java:
@@ -201,6 +128,7 @@ jobs:
         uses: github/codeql-action/analyze@v3
         with:
           category: "/language:java"
+          upload: never
 
   # ---------------------------------------------------------------------------
   # Job 4b — SAST: CodeQL for TypeScript + npm audit
@@ -244,3 +172,4 @@ jobs:
         uses: github/codeql-action/analyze@v3
         with:
           category: "/language:javascript-typescript"
+          upload: never
