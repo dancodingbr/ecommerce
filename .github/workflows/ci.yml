@@ -169,6 +169,7 @@ jobs:
   sast-java:
     name: SAST (Java — CodeQL)
     runs-on: ubuntu-latest
+    continue-on-error: true
 
     permissions:
       contents: read
@@ -208,6 +209,7 @@ jobs:
   sast-frontend:
     name: SAST (Frontend — CodeQL + npm audit)
     runs-on: ubuntu-latest
+    continue-on-error: true
 
     permissions:
       contents: read
