@@ -169,7 +169,6 @@ jobs:
   sast-java:
     name: SAST (Java — CodeQL)
     runs-on: ubuntu-latest
-    continue-on-error: true
 
     permissions:
       contents: read
@@ -202,6 +201,7 @@ jobs:
         uses: github/codeql-action/analyze@v3
         with:
           category: "/language:java"
+          upload: never
 
   # ---------------------------------------------------------------------------
   # Job 4b — SAST: CodeQL for TypeScript + npm audit
@@ -209,7 +209,6 @@ jobs:
   sast-frontend:
     name: SAST (Frontend — CodeQL + npm audit)
     runs-on: ubuntu-latest
-    continue-on-error: true
 
     permissions:
       contents: read
@@ -246,3 +245,4 @@ jobs:
         uses: github/codeql-action/analyze@v3
         with:
           category: "/language:javascript-typescript"
+          upload: never
