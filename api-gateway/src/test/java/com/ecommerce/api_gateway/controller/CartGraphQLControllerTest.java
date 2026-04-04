@@ -86,8 +86,8 @@ class CartGraphQLControllerTest {
         when(cartClient.getCart("u1")).thenReturn(Mono.just(cart));
 
         // ProductClient.getProductById is called by getTotalPrice @SchemaMapping
-        ProductResponse product1 = new ProductResponse("p1", "Product One", null, 5.0, 10, null);
-        ProductResponse product2 = new ProductResponse("p2", "Product Two", null, 4.0, 5, null);
+        ProductResponse product1 = new ProductResponse("p1", "Product One", null, 5.0, 10, null, null);
+        ProductResponse product2 = new ProductResponse("p2", "Product Two", null, 4.0, 5, null, null);
         when(productClient.getProductById("p1")).thenReturn(Mono.just(product1));
         when(productClient.getProductById("p2")).thenReturn(Mono.just(product2));
 

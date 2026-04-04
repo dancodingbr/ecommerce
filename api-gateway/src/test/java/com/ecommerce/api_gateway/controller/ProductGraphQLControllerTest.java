@@ -25,8 +25,8 @@ class ProductGraphQLControllerTest {
 
     @Test
     void products_query_returnsProductList() {
-        ProductResponse product1 = new ProductResponse("1", "Widget A", "A fine widget", 9.99, 100, "Widgets");
-        ProductResponse product2 = new ProductResponse("2", "Widget B", "Another widget", 19.99, 50, "Widgets");
+        ProductResponse product1 = new ProductResponse("1", "Widget A", "A fine widget", 9.99, 100, "Widgets", null);
+        ProductResponse product2 = new ProductResponse("2", "Widget B", "Another widget", 19.99, 50, "Widgets", null);
 
         when(productClient.getAllProducts()).thenReturn(Flux.just(product1, product2));
 
@@ -45,7 +45,7 @@ class ProductGraphQLControllerTest {
 
     @Test
     void productById_query_returnsProduct() {
-        ProductResponse product = new ProductResponse("1", "Widget A", "A fine widget", 9.99, 100, "Widgets");
+        ProductResponse product = new ProductResponse("1", "Widget A", "A fine widget", 9.99, 100, "Widgets", null);
 
         when(productClient.getProductById("1")).thenReturn(Mono.just(product));
 

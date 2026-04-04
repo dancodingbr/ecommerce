@@ -17,11 +17,16 @@
         class="relative aspect-square overflow-hidden rounded-2xl bg-slate-50 flex items-center justify-center cursor-pointer"
         [routerLink]="['/product', product.id]"
       >
-        <span
-          class="text-6xl font-black text-slate-200 transition-transform duration-500 group-hover:scale-110 select-none"
-        >
-          {{ product.name.charAt(0) }}
-        </span>
+        @if (product.imageUrl) {
+          <img [src]="product.imageUrl" [alt]="product.name" [title]="product.name"
+               class="w-full h-full object-contain transition-transform duration-500 group-hover:scale-110" />
+        } @else {
+          <span
+            class="text-6xl font-black text-slate-200 transition-transform duration-500 group-hover:scale-110 select-none"
+          >
+            {{ product.name.charAt(0) }}
+          </span>
+        }
 
         @if (product.stockQuantity < 5 && product.stockQuantity > 0) {
         <span

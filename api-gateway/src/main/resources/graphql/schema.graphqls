@@ -60,6 +60,7 @@ type Product {
     price: Float!
     stockQuantity: Int
     category: String
+    imageUrl: String
 }
 
 input AddToCartInput {

@@ -23,4 +23,5 @@ public class Product {
     private Integer stockQuantity;
     private String skuCode; // Stock Keeping Unit: unique alphanumeric code used to inventory tracking
     private String category;
+    private String imageUrl;
 }
