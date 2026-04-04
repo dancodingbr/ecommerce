@@ -25,6 +25,7 @@ public class DataLoader implements CommandLineRunner {
                     .price(new BigDecimal("999.99"))
                     .stockQuantity(100)
                     .category("Smartphone")
+                    .imageUrl("/product-images/iphone-15.png")
                     .build();
 
             Product product2 = Product.builder()
@@ -33,6 +34,7 @@ public class DataLoader implements CommandLineRunner {
                     .price(new BigDecimal("1999.99"))
                     .stockQuantity(50)
                     .category("Laptop")
+                    .imageUrl("/product-images/macbook-pro-14-m3.png")
                     .build();
 
             Product product3 = Product.builder()
@@ -49,6 +51,7 @@ public class DataLoader implements CommandLineRunner {
                     .price(new BigDecimal("699.99"))
                     .stockQuantity(75)
                     .category("Smartphone")
+                    .imageUrl("/product-images/samsung-galaxy-s24-ultra.png")
                     .build();
 
             productRepository.saveAll(List.of(product1, product2, product3, product4));

@@ -40,7 +40,7 @@ class AdminProductControllerTest {
     }
 
     private ProductResponse sampleResponse(String id) {
-        return new ProductResponse(id, "Widget", "A nice widget", new BigDecimal("9.99"), 10, "SKU-001", "Gadgets");
+        return new ProductResponse(id, "Widget", "A nice widget", new BigDecimal("9.99"), 10, "SKU-001", "Gadgets", null);
     }
 
     // 1. POST /api/admin/products → 201

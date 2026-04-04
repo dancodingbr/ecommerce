@@ -13,6 +13,7 @@ const GET_PRODUCTS = gql`
       price
       description
       stockQuantity
+      imageUrl
     }
   }
 `;
@@ -26,6 +27,7 @@ const GET_PRODUCT_BY_ID = gql`
       price
       stockQuantity
       category
+      imageUrl
     }
   }
 `;

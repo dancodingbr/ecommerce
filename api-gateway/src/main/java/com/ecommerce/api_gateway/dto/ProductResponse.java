@@ -6,6 +6,7 @@ public record ProductResponse(
         String description,
         Double price,
         Integer stockQuantity,
-        String category
+        String category,
+        String imageUrl
 ) {
 }
