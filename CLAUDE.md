@@ -123,8 +123,9 @@ Apply KISS, YAGNI, AHA (prefer over DRY when readability improves), and SOLID to
    - Backend: `./mvnw test` in each modified service directory
    - Frontend unit tests: `cd frontend && npm test -- --watch=false`
    - E2E tests: ensure the full stack is running (`docker compose up -d --wait`), then `cd frontend && npm run e2e`
-4. Commit with a Conventional Commits message.
-5. Push the branch and open a PR: `gh pr create --fill`.
+4. Validate locally with `docker compose up -d --build` and confirm the application is working according to changes done, before committing. Wait for the user validation confirmation. Turn off the application environment with `docker compose down -v`.
+5. Commit with a Conventional Commits message.
+6. Push the branch and open a PR: `gh pr create --fill`.
 
 ## Git & Delivery Workflow
 
