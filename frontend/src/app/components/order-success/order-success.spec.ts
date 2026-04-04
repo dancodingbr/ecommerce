@@ -43,4 +43,9 @@ describe('OrderSuccess', () => {
     // component was created in beforeEach without special state
     expect(component.orderInfo).toBeUndefined();
   });
+
+  it('should not display View Receipt button', () => {
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.textContent).not.toContain('View Receipt');
+  });
 });
