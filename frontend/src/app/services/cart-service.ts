@@ -28,6 +28,7 @@ const REMOVE_ITEM_MUTATION = gql`
         productName
         quantity
         price
+        imageUrl
       }
     }
   }
@@ -43,6 +44,7 @@ const UPDATE_QUANTITY_MUTATION = gql`
         productName
         quantity
         price
+        imageUrl
       }
     }
   }
@@ -59,6 +61,7 @@ const GET_CART_QUERY = gql`
         productName
         quantity
         price
+        imageUrl
       }
     }
   }

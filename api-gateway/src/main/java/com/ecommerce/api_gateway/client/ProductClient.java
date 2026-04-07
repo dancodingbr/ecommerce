@@ -60,4 +60,12 @@ public class ProductClient {
                 .map(ProductResponse::price);
     }
 
+    public Mono<String> getImageUrl(String id) {
+        return webClient.get()
+                .uri(productServiceUri + "/{id}", id)
+                .retrieve()
+                .bodyToMono(ProductResponse.class)
+                .map(ProductResponse::imageUrl);
+    }
+
 }

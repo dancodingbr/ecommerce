@@ -52,6 +52,11 @@ public class CartGraphQLController {
         return productClient.getPrice(item.productId());
     }
 
+    @SchemaMapping(typeName = "CartItem", field = "imageUrl")
+    public Mono<String> getImageUrl(CartItemResponse item) {
+        return productClient.getImageUrl(item.productId());
+    }
+
     @SchemaMapping(typeName = "Cart", field = "totalPrice")
     public Mono<Double> getTotalPrice(CartResponse cart) {
         if (cart.items() == null || cart.items().isEmpty()) {
