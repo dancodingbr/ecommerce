@@ -6,8 +6,13 @@
       <div class="lg:col-span-2 space-y-6">
         @for (item of cart()!.items; track item.productId) {
           <div class="flex items-center gap-6 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
-            <div class="h-20 w-20 flex-shrink-0 rounded-xl bg-slate-100 flex items-center justify-center font-bold text-slate-400">
-              {{ item.productName.charAt(0) }}
+            <div class="h-20 w-20 flex-shrink-0 rounded-xl bg-slate-100 flex items-center justify-center font-bold text-slate-400 overflow-hidden">
+              @if (item.imageUrl) {
+                <img [src]="item.imageUrl" [alt]="item.productName" [title]="item.productName"
+                     class="w-full h-full object-contain" />
+              } @else {
+                {{ item.productName.charAt(0) }}
+              }
             </div>
             <div class="flex flex-1 flex-col">
               <h3 class="font-bold text-slate-800">{{ item.productName }}</h3>

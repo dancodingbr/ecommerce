@@ -80,6 +80,7 @@ type CartItem {
     productName: String # Resolved by Gateway from Product Service
     quantity: Int!
     price: Float        # Resolved by Gateway from Product Service
+    imageUrl: String    # Resolved by Gateway from Product Service
 }
 
 input CheckoutInput {
