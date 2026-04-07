@@ -3,6 +3,7 @@ package com.ecommerce.auth_service.service;
 import com.ecommerce.auth_service.dto.LoginResponse;
 import com.ecommerce.auth_service.dto.RegisterRequest;
 import com.ecommerce.auth_service.dto.RegisterResponse;
+import com.ecommerce.auth_service.dto.UserProfileResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -12,9 +13,11 @@ import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.server.ResponseStatusException;
 import reactor.core.publisher.Mono;
 
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 @Service
 public class AuthService {
@@ -93,6 +96,32 @@ public class AuthService {
                 .retrieve()
                 .bodyToMono(Map.class)
                 .map(response -> (String) response.get("access_token"));
+    }
+
+    public Mono<UserProfileResponse> getUserProfile(String userId) {
+        return getAdminAccessToken()
+                .flatMap(token ->
+                        webClient.get()
+                                .uri(usersUri + "/" + userId)
+                                .header("Authorization", "Bearer " + token)
+                                .retrieve()
+                                .bodyToMono(Map.class)
+                                .map(user -> {
+                                    long ts = ((Number) user.get("createdTimestamp")).longValue();
+                                    String memberSince = Instant.ofEpochMilli(ts)
+                                            .atZone(ZoneId.of("UTC"))
+                                            .toLocalDate()
+                                            .format(DateTimeFormatter.ofPattern("MMM yyyy"));
+                                    return new UserProfileResponse(
+                                            (String) user.get("id"),
+                                            (String) user.get("username"),
+                                            (String) user.get("email"),
+                                            (String) user.get("firstName"),
+                                            (String) user.get("lastName"),
+                                            memberSince
+                                    );
+                                })
+                );
     }
 
     public Mono<LoginResponse> refreshToken(String refreshToken) {

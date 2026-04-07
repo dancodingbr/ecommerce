@@ -3,6 +3,7 @@ package com.ecommerce.order_service.controller;
 import com.ecommerce.order_service.config.SecurityConfig;
 import com.ecommerce.order_service.dto.OrderRequest;
 import com.ecommerce.order_service.dto.OrderResponse;
+import com.ecommerce.order_service.dto.OrderSummaryResponse;
 import com.ecommerce.order_service.service.OrderService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
@@ -21,6 +22,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -74,6 +76,47 @@ class OrderControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestBody))
                 .andExpect(status().isUnauthorized());
+    }
+
+    // -----------------------------------------------------------------------
+    // Test: GET /api/orders/my with valid JWT → 200 with order list
+    // -----------------------------------------------------------------------
+    @Test
+    void getMyOrders_withValidJwt_returns200WithList() throws Exception {
+        OrderSummaryResponse summary = new OrderSummaryResponse(
+                1L, "ORD-2026-0000001", "2026-03-12T10:00:00", "DELIVERED");
+
+        when(orderService.getOrdersByUserId("user-123")).thenReturn(List.of(summary));
+
+        mockMvc.perform(get("/api/orders/my")
+                        .with(jwt().jwt(jwt -> jwt.subject("user-123"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].orderId").value(1L))
+                .andExpect(jsonPath("$[0].orderReference").value("ORD-2026-0000001"))
+                .andExpect(jsonPath("$[0].status").value("DELIVERED"));
+    }
+
+    // -----------------------------------------------------------------------
+    // Test: GET /api/orders/my without JWT → 401
+    // -----------------------------------------------------------------------
+    @Test
+    void getMyOrders_withoutAuthentication_returns401() throws Exception {
+        mockMvc.perform(get("/api/orders/my"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    // -----------------------------------------------------------------------
+    // Test: GET /api/orders/my when user has no orders → 200 with empty list
+    // -----------------------------------------------------------------------
+    @Test
+    void getMyOrders_noOrders_returns200WithEmptyList() throws Exception {
+        when(orderService.getOrdersByUserId("user-empty")).thenReturn(List.of());
+
+        mockMvc.perform(get("/api/orders/my")
+                        .with(jwt().jwt(jwt -> jwt.subject("user-empty"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$").isEmpty());
     }
 
     // -----------------------------------------------------------------------

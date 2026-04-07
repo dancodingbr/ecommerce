@@ -48,6 +48,7 @@ eureka:
 services:
   auth-service:
     uri: http://localhost:8081/api/auth
+    users-uri: http://localhost:8081/auth/users
   product-service:
     uri: http://localhost:8083/api/products
   cart-service:

@@ -5,6 +5,7 @@ import com.ecommerce.auth_service.dto.LoginResponse;
 import com.ecommerce.auth_service.dto.RefreshTokenRequest;
 import com.ecommerce.auth_service.dto.RegisterRequest;
 import com.ecommerce.auth_service.dto.RegisterResponse;
+import com.ecommerce.auth_service.dto.UserProfileResponse;
 import com.ecommerce.auth_service.service.AuthService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -90,5 +91,26 @@ class AuthControllerTest {
                 .expectBody()
                 .jsonPath("$.access_token").isEqualTo("new-access")
                 .jsonPath("$.refresh_token").isEqualTo("new-refresh");
+    }
+
+    // -------------------------------------------------------------------------
+    // GET /auth/users/{userId}
+    // -------------------------------------------------------------------------
+
+    @Test
+    void getUserProfile_success_returns200() {
+        UserProfileResponse profile = new UserProfileResponse(
+                "user-uuid-123", "alice", "alice@example.com", "Alice", "Smith", "Jan 2026");
+
+        when(authService.getUserProfile("user-uuid-123"))
+                .thenReturn(Mono.just(profile));
+
+        webTestClient.get().uri("/auth/users/user-uuid-123")
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.id").isEqualTo("user-uuid-123")
+                .jsonPath("$.username").isEqualTo("alice")
+                .jsonPath("$.memberSince").isEqualTo("Jan 2026");
     }
 }

@@ -2,10 +2,13 @@ package com.ecommerce.api_gateway.client;
 
 import com.ecommerce.api_gateway.dto.CheckoutInput;
 import com.ecommerce.api_gateway.dto.OrderResponse;
+import com.ecommerce.api_gateway.dto.OrderSummaryResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
+
+import java.util.List;
 
 @Component
 public class OrderClient {
@@ -32,5 +35,19 @@ public class OrderClient {
                             .retrieve()
                             .bodyToMono(OrderResponse.class);
                 });
+    }
+
+    public Mono<List<OrderSummaryResponse>> getMyOrders() {
+        return org.springframework.security.core.context.ReactiveSecurityContextHolder.getContext()
+                .map(ctx -> ctx.getAuthentication().getCredentials())
+                .cast(org.springframework.security.oauth2.jwt.Jwt.class)
+                .flatMap(jwt ->
+                        webClient.get()
+                                .uri(orderServiceUri + "/my")
+                                .header("Authorization", "Bearer " + jwt.getTokenValue())
+                                .retrieve()
+                                .bodyToFlux(OrderSummaryResponse.class)
+                                .collectList()
+                );
     }
 }

@@ -7,6 +7,12 @@ type Query {
     # It acts as a gateway to all the data nested within the Dashboard type.
     userDashboard: Dashboard
 
+    # Returns the authenticated user's profile (fetched from Keycloak via auth-service)
+    me: UserProfile
+
+    # Returns the authenticated user's orders sorted by date descending
+    myOrders: [OrderSummary]
+
     """
     PRODUCT QUERIES
     """
@@ -50,6 +56,24 @@ type User {
     id: ID
     username: String!
     email: String
+}
+
+# Full user profile returned by the me query
+type UserProfile {
+    id: ID
+    username: String
+    email: String
+    firstName: String
+    lastName: String
+    memberSince: String
+}
+
+# Order summary for the dashboard orders list
+type OrderSummary {
+    orderId: ID
+    orderReference: String
+    orderDate: String
+    status: String
 }
 
 # The Product Type definition

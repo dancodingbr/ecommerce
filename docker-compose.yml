@@ -172,6 +172,7 @@ services:
       SERVICES_ORDER_SERVICE_URI: http://order-service:8085/api/orders
       SERVICES_NOTIFICATION_SERVICE_URI: http://notification-service:8086/api/notifications
       SERVICES_AUTH_SERVICE_URI: http://auth-service:8081/api/auth
+      SERVICES_AUTH_SERVICE_USERS_URI: http://auth-service:8081/auth/users
       # Cors Allowed Origins (for frontend to call the gateway)
       SPRING_SECURITY_CORS_ALLOWED_ORIGINS: ${DOMAIN_NAME}   # Production with custom domain
     healthcheck:

@@ -1,6 +1,11 @@
 package com.ecommerce.auth_service.controller;
 
-import com.ecommerce.auth_service.dto.*;
+import com.ecommerce.auth_service.dto.LoginRequest;
+import com.ecommerce.auth_service.dto.LoginResponse;
+import com.ecommerce.auth_service.dto.RefreshTokenRequest;
+import com.ecommerce.auth_service.dto.RegisterRequest;
+import com.ecommerce.auth_service.dto.RegisterResponse;
+import com.ecommerce.auth_service.dto.UserProfileResponse;
 import com.ecommerce.auth_service.service.AuthService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -32,6 +37,11 @@ public class AuthController {
     public Mono<ResponseEntity<RegisterResponse>> register(@RequestBody RegisterRequest registerRequest) {
         return authService.registerUser(registerRequest)
                 .map(registerResponse -> ResponseEntity.ok(registerResponse));
+    }
+
+    @GetMapping("/users/{userId}")
+    public Mono<ResponseEntity<UserProfileResponse>> getUserProfile(@PathVariable String userId) {
+        return authService.getUserProfile(userId).map(ResponseEntity::ok);
     }
 
 }

@@ -5,6 +5,7 @@ import com.ecommerce.order_service.client.ProductClient;
 import com.ecommerce.order_service.dto.CartItemResponse;
 import com.ecommerce.order_service.dto.CartResponse;
 import com.ecommerce.order_service.dto.OrderResponse;
+import com.ecommerce.order_service.dto.OrderSummaryResponse;
 import com.ecommerce.order_service.dto.ProductResponse;
 import com.ecommerce.order_service.model.Order;
 import com.ecommerce.order_service.model.OrderStatus;
@@ -18,6 +19,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 
@@ -25,6 +27,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -133,6 +136,45 @@ class OrderServiceTest {
 
         assertThatThrownBy(() -> orderService.placeOrder(userId, "any@example.com"))
                 .isInstanceOf(NullPointerException.class);
+    }
+
+    // -----------------------------------------------------------------------
+    // Test: getOrdersByUserId returns orders sorted by date desc
+    // -----------------------------------------------------------------------
+    @Test
+    void getOrdersByUserId_returnsSummariesSortedByDateDesc() {
+        String userId = "user-42";
+        LocalDateTime newerDate = LocalDateTime.of(2026, 3, 10, 12, 0);
+        LocalDateTime olderDate = LocalDateTime.of(2026, 1, 5, 9, 0);
+
+        Order newer = Order.builder().id(2L).userId(userId).total(BigDecimal.TEN)
+                .status(OrderStatus.PENDING).orderDate(newerDate).items(List.of()).build();
+        Order older = Order.builder().id(1L).userId(userId).total(BigDecimal.ONE)
+                .status(OrderStatus.PENDING).orderDate(olderDate).items(List.of()).build();
+
+        when(orderRepository.findByUserIdOrderByOrderDateDesc(userId))
+                .thenReturn(List.of(newer, older));
+
+        List<OrderSummaryResponse> result = orderService.getOrdersByUserId(userId);
+
+        assertThat(result).hasSize(2);
+        assertThat(result.get(0).orderId()).isEqualTo(2L);
+        assertThat(result.get(0).orderReference()).isEqualTo("ORD-2026-0000002");
+        assertThat(result.get(0).status()).isEqualTo("DELIVERED");
+        assertThat(result.get(1).orderId()).isEqualTo(1L);
+    }
+
+    // -----------------------------------------------------------------------
+    // Test: getOrdersByUserId returns empty list when user has no orders
+    // -----------------------------------------------------------------------
+    @Test
+    void getOrdersByUserId_noOrders_returnsEmptyList() {
+        when(orderRepository.findByUserIdOrderByOrderDateDesc(anyString()))
+                .thenReturn(Collections.emptyList());
+
+        List<OrderSummaryResponse> result = orderService.getOrdersByUserId("user-none");
+
+        assertThat(result).isEmpty();
     }
 
     // -----------------------------------------------------------------------
