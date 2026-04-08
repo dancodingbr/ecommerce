@@ -18,6 +18,12 @@ public class OrderItem {
     @Column(name = "product_id", nullable = false)
     private String productId;
 
+    @Column(name = "product_name")
+    private String productName;
+
+    @Column(name = "image_url")
+    private String imageUrl;
+
     @Column(nullable = false)
     private BigDecimal price;
 
