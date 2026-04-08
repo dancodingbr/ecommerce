@@ -157,7 +157,7 @@ class OrderControllerTest {
     // -----------------------------------------------------------------------
     @Test
     void getOrderDetail_withValidJwt_returns200() throws Exception {
-        OrderItemDetailResponse item = new OrderItemDetailResponse("prod-1", new BigDecimal("9.99"), 2);
+        OrderItemDetailResponse item = new OrderItemDetailResponse("prod-1", "Widget", null, new BigDecimal("9.99"), 2);
         OrderDetailResponse detail = new OrderDetailResponse(
                 1L, "ORD-2026-0000001", "2026-04-07T10:00:00", "DELIVERED",
                 new BigDecimal("19.98"), List.of(item));

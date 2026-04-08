@@ -54,9 +54,14 @@ public class OrderService {
         // 3. Batch: Single network call to fetch all product details
         List<ProductResponse> products = productClient.getProductsByIds(productIds);
 
-        // 4. Create a Map for price lookup
+        // 4. Create Maps for price, name and imageUrl lookup
         Map<String, BigDecimal> priceMap = products.stream()
                 .collect(Collectors.toMap(ProductResponse::id, ProductResponse::price));
+        Map<String, String> nameMap = products.stream()
+                .collect(Collectors.toMap(ProductResponse::id, ProductResponse::name));
+        Map<String, String> imageUrlMap = products.stream()
+                .collect(Collectors.toMap(ProductResponse::id,
+                        p -> p.imageUrl() != null ? p.imageUrl() : ""));
 
         // 5. Build Order and Items
         BigDecimal total = BigDecimal.ZERO;
@@ -70,6 +75,8 @@ public class OrderService {
 
             OrderItem orderItem = new OrderItem();
             orderItem.setProductId(cartItem.productId());
+            orderItem.setProductName(nameMap.get(cartItem.productId()));
+            orderItem.setImageUrl(imageUrlMap.get(cartItem.productId()));
             orderItem.setQuantity(cartItem.quantity());
             orderItem.setPrice(price);
             orderItems.add(orderItem);
@@ -134,7 +141,9 @@ public class OrderService {
         String orderReference = "ORD-" + order.getOrderDate().getYear() + "-" + String.format("%07d", order.getId());
 
         List<OrderItemDetailResponse> items = order.getItems().stream()
-                .map(item -> new OrderItemDetailResponse(item.getProductId(), item.getPrice(), item.getQuantity()))
+                .map(item -> new OrderItemDetailResponse(
+                        item.getProductId(), item.getProductName(), item.getImageUrl(),
+                        item.getPrice(), item.getQuantity()))
                 .toList();
 
         return new OrderDetailResponse(

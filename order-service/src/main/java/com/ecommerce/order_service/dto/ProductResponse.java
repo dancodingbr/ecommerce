@@ -8,7 +8,7 @@ public record ProductResponse(
         String description,
         BigDecimal price,
         Integer stockQuantity,
-        String skuCode,
-        String category
+        String category,
+        String imageUrl
 ) {
 }

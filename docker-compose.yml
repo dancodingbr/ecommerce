@@ -9,7 +9,7 @@ services:
     ports:
       - "5433:5432"
     volumes:
-      - ./docker/keycloak/keycloak_pgdata:/var/lib/postgresql/data
+      - keycloak_pgdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${KC_DB_USERNAME} -d keycloak"]
       interval: 10s
@@ -324,5 +324,8 @@ services:
       - api-gateway
       - frontend
 
-# By removing specific network definitions, Docker Compose 
+# By removing specific network definitions, Docker Compose
 # creates one default bridge network for all services.
+
+volumes:
+  keycloak_pgdata:

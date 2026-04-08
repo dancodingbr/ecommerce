@@ -66,7 +66,7 @@ class OrderServiceTest {
 
         ProductResponse product = new ProductResponse(
                 productId, "Widget", "A fine widget",
-                new BigDecimal("9.99"), 100, "WGT-001", "Gadgets");
+                new BigDecimal("9.99"), 100, "Gadgets", "https://example.com/widget.jpg");
 
         when(cartClient.getCartByUserId(userId)).thenReturn(cart);
         when(productClient.getProductsByIds(anyList())).thenReturn(List.of(product));
@@ -97,6 +97,8 @@ class OrderServiceTest {
         assertThat(saved.getStatus()).isEqualTo(OrderStatus.PENDING);
         assertThat(saved.getItems()).hasSize(1);
         assertThat(saved.getTotal()).isEqualByComparingTo(new BigDecimal("19.98"));
+        assertThat(saved.getItems().get(0).getProductName()).isEqualTo("Widget");
+        assertThat(saved.getItems().get(0).getImageUrl()).isEqualTo("https://example.com/widget.jpg");
 
         // Assert — event published with correct email
         ArgumentCaptor<com.ecommerce.order_service.event.OrderPlacedEvent> eventCaptor =
@@ -209,6 +211,8 @@ class OrderServiceTest {
 
         OrderItem item = new OrderItem();
         item.setProductId("prod-1");
+        item.setProductName("Widget");
+        item.setImageUrl("https://example.com/widget.jpg");
         item.setPrice(new BigDecimal("9.99"));
         item.setQuantity(2);
 
@@ -226,6 +230,8 @@ class OrderServiceTest {
         assertThat(result.total()).isEqualByComparingTo(new BigDecimal("19.98"));
         assertThat(result.items()).hasSize(1);
         assertThat(result.items().get(0).productId()).isEqualTo("prod-1");
+        assertThat(result.items().get(0).productName()).isEqualTo("Widget");
+        assertThat(result.items().get(0).imageUrl()).isEqualTo("https://example.com/widget.jpg");
         assertThat(result.items().get(0).quantity()).isEqualTo(2);
     }
 

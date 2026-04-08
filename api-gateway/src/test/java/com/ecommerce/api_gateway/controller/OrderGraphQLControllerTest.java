@@ -73,7 +73,8 @@ class OrderGraphQLControllerTest {
 
     @Test
     void orderDetail_query_resolvesProductNameAndImageUrl() {
-        OrderLineItemResponse item = new OrderLineItemResponse("prod-1", 9.99, 2);
+        // productName/imageUrl are null — gateway must call ProductClient
+        OrderLineItemResponse item = new OrderLineItemResponse("prod-1", null, null, 9.99, 2);
         OrderDetailResponse detail = new OrderDetailResponse(
                 1L, "ORD-2026-0000001", "2026-04-07T10:00:00", "DELIVERED", 19.98, List.of(item));
 
@@ -102,8 +103,32 @@ class OrderGraphQLControllerTest {
     }
 
     @Test
+    void orderDetail_query_usesSnapshotWhenProductNamePresent() {
+        // productName/imageUrl already snapshotted — ProductClient should NOT be called
+        OrderLineItemResponse item = new OrderLineItemResponse("prod-1", "Snapshotted Widget", "https://cdn/img.jpg", 9.99, 1);
+        OrderDetailResponse detail = new OrderDetailResponse(
+                3L, "ORD-2026-0000003", "2026-04-07T10:00:00", "DELIVERED", 9.99, List.of(item));
+
+        when(orderClient.getOrderDetail(3L)).thenReturn(Mono.just(detail));
+
+        graphQlTester.document("""
+                query {
+                    orderDetail(orderId: "3") {
+                        items {
+                            productName
+                            imageUrl
+                        }
+                    }
+                }
+                """)
+                .execute()
+                .path("orderDetail.items[0].productName").entity(String.class).isEqualTo("Snapshotted Widget")
+                .path("orderDetail.items[0].imageUrl").entity(String.class).isEqualTo("https://cdn/img.jpg");
+    }
+
+    @Test
     void orderDetail_query_productNotFound_returnsNullFieldsWithoutError() {
-        OrderLineItemResponse item = new OrderLineItemResponse("prod-deleted", 9.99, 1);
+        OrderLineItemResponse item = new OrderLineItemResponse("prod-deleted", null, null, 9.99, 1);
         OrderDetailResponse detail = new OrderDetailResponse(
                 2L, "ORD-2026-0000002", "2026-04-07T10:00:00", "DELIVERED", 9.99, List.of(item));
 

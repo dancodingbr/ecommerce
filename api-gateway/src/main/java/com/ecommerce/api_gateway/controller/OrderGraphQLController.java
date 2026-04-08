@@ -41,11 +41,17 @@ public class OrderGraphQLController {
 
     @SchemaMapping(typeName = "OrderLineItem", field = "productName")
     public Mono<String> getProductName(OrderLineItemResponse item) {
+        if (item.productName() != null && !item.productName().isBlank()) {
+            return Mono.just(item.productName());
+        }
         return productClient.getProductName(item.productId());
     }
 
     @SchemaMapping(typeName = "OrderLineItem", field = "imageUrl")
     public Mono<String> getImageUrl(OrderLineItemResponse item) {
+        if (item.imageUrl() != null && !item.imageUrl().isBlank()) {
+            return Mono.just(item.imageUrl());
+        }
         return productClient.getImageUrl(item.productId());
     }
 
