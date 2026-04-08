@@ -3,6 +3,8 @@ package com.ecommerce.api_gateway.controller;
 import com.ecommerce.api_gateway.client.OrderClient;
 import com.ecommerce.api_gateway.client.ProductClient;
 import com.ecommerce.api_gateway.dto.CheckoutInput;
+import com.ecommerce.api_gateway.dto.OrderDetailResponse;
+import com.ecommerce.api_gateway.dto.OrderLineItemResponse;
 import com.ecommerce.api_gateway.dto.OrderResponse;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,7 +14,10 @@ import org.springframework.graphql.test.tester.GraphQlTester;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import reactor.core.publisher.Mono;
 
+import java.util.List;
+
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
 @GraphQlTest(OrderGraphQLController.class)
@@ -64,5 +69,64 @@ class OrderGraphQLControllerTest {
                 .execute()
                 .path("checkout")
                 .valueIsNull();
+    }
+
+    @Test
+    void orderDetail_query_resolvesProductNameAndImageUrl() {
+        OrderLineItemResponse item = new OrderLineItemResponse("prod-1", 9.99, 2);
+        OrderDetailResponse detail = new OrderDetailResponse(
+                1L, "ORD-2026-0000001", "2026-04-07T10:00:00", "DELIVERED", 19.98, List.of(item));
+
+        when(orderClient.getOrderDetail(1L)).thenReturn(Mono.just(detail));
+        when(productClient.getProductName("prod-1")).thenReturn(Mono.just("Widget"));
+        when(productClient.getImageUrl("prod-1")).thenReturn(Mono.just("https://example.com/widget.jpg"));
+
+        graphQlTester.document("""
+                query {
+                    orderDetail(orderId: "1") {
+                        orderId
+                        orderReference
+                        items {
+                            productId
+                            productName
+                            imageUrl
+                            quantity
+                        }
+                    }
+                }
+                """)
+                .execute()
+                .path("orderDetail.orderReference").entity(String.class).isEqualTo("ORD-2026-0000001")
+                .path("orderDetail.items[0].productName").entity(String.class).isEqualTo("Widget")
+                .path("orderDetail.items[0].imageUrl").entity(String.class).isEqualTo("https://example.com/widget.jpg");
+    }
+
+    @Test
+    void orderDetail_query_productNotFound_returnsNullFieldsWithoutError() {
+        OrderLineItemResponse item = new OrderLineItemResponse("prod-deleted", 9.99, 1);
+        OrderDetailResponse detail = new OrderDetailResponse(
+                2L, "ORD-2026-0000002", "2026-04-07T10:00:00", "DELIVERED", 9.99, List.of(item));
+
+        when(orderClient.getOrderDetail(2L)).thenReturn(Mono.just(detail));
+        when(productClient.getProductName(anyString())).thenReturn(Mono.empty());
+        when(productClient.getImageUrl(anyString())).thenReturn(Mono.empty());
+
+        graphQlTester.document("""
+                query {
+                    orderDetail(orderId: "2") {
+                        items {
+                            productId
+                            productName
+                            imageUrl
+                        }
+                    }
+                }
+                """)
+                .execute()
+                .errors().satisfy(errors -> {
+                    assert errors.isEmpty() : "Expected no GraphQL errors when product is not found";
+                })
+                .path("orderDetail.items[0].productName").valueIsNull()
+                .path("orderDetail.items[0].imageUrl").valueIsNull();
     }
 }
