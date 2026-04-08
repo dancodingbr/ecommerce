@@ -13,6 +13,9 @@ type Query {
     # Returns the authenticated user's orders sorted by date descending
     myOrders: [OrderSummary]
 
+    # Returns full detail of a single order (authenticated user must own it)
+    orderDetail(orderId: ID!): OrderDetail
+
     """
     PRODUCT QUERIES
     """
@@ -74,6 +77,24 @@ type OrderSummary {
     orderReference: String
     orderDate: String
     status: String
+}
+
+# Full order detail including line items
+type OrderDetail {
+    orderId: ID
+    orderReference: String
+    orderDate: String
+    status: String
+    total: Float
+    items: [OrderLineItem]
+}
+
+type OrderLineItem {
+    productId: String
+    productName: String
+    imageUrl: String
+    price: Float
+    quantity: Int
 }
 
 # The Product Type definition

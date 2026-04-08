@@ -1,6 +1,8 @@
 package com.ecommerce.order_service.controller;
 
 import com.ecommerce.order_service.config.SecurityConfig;
+import com.ecommerce.order_service.dto.OrderDetailResponse;
+import com.ecommerce.order_service.dto.OrderItemDetailResponse;
 import com.ecommerce.order_service.dto.OrderRequest;
 import com.ecommerce.order_service.dto.OrderResponse;
 import com.ecommerce.order_service.dto.OrderSummaryResponse;
@@ -16,6 +18,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import jakarta.servlet.ServletException;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -147,5 +150,35 @@ class OrderControllerTest {
                 .cause()
                 .isInstanceOf(RuntimeException.class)
                 .hasMessage("Cart is empty for user: user-123");
+    }
+
+    // -----------------------------------------------------------------------
+    // Test: GET /api/orders/{orderId} with valid JWT → 200 with OrderDetailResponse
+    // -----------------------------------------------------------------------
+    @Test
+    void getOrderDetail_withValidJwt_returns200() throws Exception {
+        OrderItemDetailResponse item = new OrderItemDetailResponse("prod-1", new BigDecimal("9.99"), 2);
+        OrderDetailResponse detail = new OrderDetailResponse(
+                1L, "ORD-2026-0000001", "2026-04-07T10:00:00", "DELIVERED",
+                new BigDecimal("19.98"), List.of(item));
+
+        when(orderService.getOrderDetail(1L, "user-123")).thenReturn(detail);
+
+        mockMvc.perform(get("/api/orders/1")
+                        .with(jwt().jwt(jwt -> jwt.subject("user-123"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.orderId").value(1L))
+                .andExpect(jsonPath("$.orderReference").value("ORD-2026-0000001"))
+                .andExpect(jsonPath("$.items[0].productId").value("prod-1"))
+                .andExpect(jsonPath("$.items[0].quantity").value(2));
+    }
+
+    // -----------------------------------------------------------------------
+    // Test: GET /api/orders/{orderId} without JWT → 401
+    // -----------------------------------------------------------------------
+    @Test
+    void getOrderDetail_withoutAuthentication_returns401() throws Exception {
+        mockMvc.perform(get("/api/orders/1"))
+                .andExpect(status().isUnauthorized());
     }
 }

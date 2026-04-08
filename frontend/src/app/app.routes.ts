@@ -9,6 +9,7 @@ export const routes: Routes = [
     { path: 'cart', loadComponent: () => import('./components/cart/cart').then(m => m.Cart), canActivate: [authGuard] },
     { path: 'checkout', loadComponent: () => import('./components/checkout/checkout').then(m => m.Checkout), canActivate: [authGuard] },
     { path: 'order-success', loadComponent: () => import('./components/order-success/order-success').then(m => m.OrderSuccess), canActivate: [authGuard] },
+    { path: 'orders/:orderId', loadComponent: () => import('./components/order-detail/order-detail').then(m => m.OrderDetailComponent), canActivate: [authGuard] },
     { path: 'login', loadComponent: () => import('./components/login/login').then(m => m.Login) },
     { path: 'register', loadComponent: () => import('./components/register/register').then(m => m.Register) },
     { path: '**', redirectTo: '' }

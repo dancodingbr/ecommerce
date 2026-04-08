@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZonelessChangeDetection } from '@angular/core';
-import { provideRouter, Router } from '@angular/router';
+import { provideRouter, Router, RouterLink } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { UserDashboard } from './user-dashboard';
 import { Auth } from '../../services/auth';

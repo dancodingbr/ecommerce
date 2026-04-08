@@ -4,6 +4,8 @@ import com.ecommerce.order_service.client.CartClient;
 import com.ecommerce.order_service.client.ProductClient;
 import com.ecommerce.order_service.dto.CartItemResponse;
 import com.ecommerce.order_service.dto.CartResponse;
+import com.ecommerce.order_service.dto.OrderDetailResponse;
+import com.ecommerce.order_service.dto.OrderItemDetailResponse;
 import com.ecommerce.order_service.dto.OrderResponse;
 import com.ecommerce.order_service.dto.OrderSummaryResponse;
 import com.ecommerce.order_service.dto.ProductResponse;
@@ -119,6 +121,30 @@ public class OrderService {
                         "DELIVERED"
                 ))
                 .toList();
+    }
+
+    public OrderDetailResponse getOrderDetail(Long orderId, String userId) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new RuntimeException("Order not found: " + orderId));
+
+        if (!order.getUserId().equals(userId)) {
+            throw new RuntimeException("Access denied for order: " + orderId);
+        }
+
+        String orderReference = "ORD-" + order.getOrderDate().getYear() + "-" + String.format("%07d", order.getId());
+
+        List<OrderItemDetailResponse> items = order.getItems().stream()
+                .map(item -> new OrderItemDetailResponse(item.getProductId(), item.getPrice(), item.getQuantity()))
+                .toList();
+
+        return new OrderDetailResponse(
+                order.getId(),
+                orderReference,
+                order.getOrderDate().toString(),
+                "DELIVERED",
+                order.getTotal(),
+                items
+        );
     }
 
 }

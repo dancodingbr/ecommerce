@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Auth } from '../../services/auth';
 import { OrderService } from '../../services/order-service';
 import { UserProfileService } from '../../services/user-profile.service';
@@ -8,7 +8,7 @@ import { OrderSummary } from '../../interfaces/order-summary';
 
 @Component({
   selector: 'app-user-dashboard',
-  imports: [DatePipe],
+  imports: [DatePipe, RouterLink],
   templateUrl: './user-dashboard.html',
   styleUrl: './user-dashboard.scss',
 })
