@@ -49,7 +49,8 @@ public class ProductClient {
                 .uri(productServiceUri + "/{id}", id)
                 .retrieve()
                 .bodyToMono(ProductResponse.class)
-                .map(ProductResponse::name);
+                .map(ProductResponse::name)
+                .onErrorResume(e -> Mono.empty());
     }
 
     public Mono<Double> getPrice(String id) {
@@ -57,7 +58,8 @@ public class ProductClient {
                 .uri(productServiceUri + "/{id}", id)
                 .retrieve()
                 .bodyToMono(ProductResponse.class)
-                .map(ProductResponse::price);
+                .map(ProductResponse::price)
+                .onErrorResume(e -> Mono.empty());
     }
 
     public Mono<String> getImageUrl(String id) {
@@ -65,7 +67,8 @@ public class ProductClient {
                 .uri(productServiceUri + "/{id}", id)
                 .retrieve()
                 .bodyToMono(ProductResponse.class)
-                .map(ProductResponse::imageUrl);
+                .map(ProductResponse::imageUrl)
+                .onErrorResume(e -> Mono.empty());
     }
 
 }
