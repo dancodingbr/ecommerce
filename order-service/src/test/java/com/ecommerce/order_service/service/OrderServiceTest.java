@@ -4,10 +4,12 @@ import com.ecommerce.order_service.client.CartClient;
 import com.ecommerce.order_service.client.ProductClient;
 import com.ecommerce.order_service.dto.CartItemResponse;
 import com.ecommerce.order_service.dto.CartResponse;
+import com.ecommerce.order_service.dto.OrderDetailResponse;
 import com.ecommerce.order_service.dto.OrderResponse;
 import com.ecommerce.order_service.dto.OrderSummaryResponse;
 import com.ecommerce.order_service.dto.ProductResponse;
 import com.ecommerce.order_service.model.Order;
+import com.ecommerce.order_service.model.OrderItem;
 import com.ecommerce.order_service.model.OrderStatus;
 import com.ecommerce.order_service.publisher.OrderProducer;
 import com.ecommerce.order_service.repository.OrderRepository;
@@ -195,5 +197,62 @@ class OrderServiceTest {
         assertThatThrownBy(() -> orderService.placeOrder(userId, "ghost@example.com"))
                 .isInstanceOf(RuntimeException.class)
                 .hasMessageContaining("Price invalid");
+    }
+
+    // -----------------------------------------------------------------------
+    // Test: getOrderDetail returns full order with items for the owner
+    // -----------------------------------------------------------------------
+    @Test
+    void getOrderDetail_success_returnsMappedDetail() {
+        String userId = "user-42";
+        LocalDateTime date = LocalDateTime.of(2026, 4, 7, 10, 0);
+
+        OrderItem item = new OrderItem();
+        item.setProductId("prod-1");
+        item.setPrice(new BigDecimal("9.99"));
+        item.setQuantity(2);
+
+        Order order = Order.builder().id(1L).userId(userId).total(new BigDecimal("19.98"))
+                .status(OrderStatus.PENDING).orderDate(date).items(new java.util.ArrayList<>()).build();
+        order.addOrderItem(item);
+
+        when(orderRepository.findById(1L)).thenReturn(java.util.Optional.of(order));
+
+        OrderDetailResponse result = orderService.getOrderDetail(1L, userId);
+
+        assertThat(result.orderId()).isEqualTo(1L);
+        assertThat(result.orderReference()).isEqualTo("ORD-2026-0000001");
+        assertThat(result.status()).isEqualTo("DELIVERED");
+        assertThat(result.total()).isEqualByComparingTo(new BigDecimal("19.98"));
+        assertThat(result.items()).hasSize(1);
+        assertThat(result.items().get(0).productId()).isEqualTo("prod-1");
+        assertThat(result.items().get(0).quantity()).isEqualTo(2);
+    }
+
+    // -----------------------------------------------------------------------
+    // Test: getOrderDetail throws when order not found
+    // -----------------------------------------------------------------------
+    @Test
+    void getOrderDetail_notFound_throwsRuntimeException() {
+        when(orderRepository.findById(999L)).thenReturn(java.util.Optional.empty());
+
+        assertThatThrownBy(() -> orderService.getOrderDetail(999L, "user-42"))
+                .isInstanceOf(RuntimeException.class)
+                .hasMessageContaining("Order not found");
+    }
+
+    // -----------------------------------------------------------------------
+    // Test: getOrderDetail throws when order belongs to a different user
+    // -----------------------------------------------------------------------
+    @Test
+    void getOrderDetail_wrongUser_throwsRuntimeException() {
+        Order order = Order.builder().id(1L).userId("user-other").total(BigDecimal.TEN)
+                .status(OrderStatus.PENDING).orderDate(LocalDateTime.now()).items(new java.util.ArrayList<>()).build();
+
+        when(orderRepository.findById(1L)).thenReturn(java.util.Optional.of(order));
+
+        assertThatThrownBy(() -> orderService.getOrderDetail(1L, "user-42"))
+                .isInstanceOf(RuntimeException.class)
+                .hasMessageContaining("Access denied");
     }
 }

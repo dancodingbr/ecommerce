@@ -137,15 +137,14 @@ class AuthServiceTest {
     void getUserProfile_success_returnsMappedResponse() {
         // Keycloak admin token response
         Map<String, Object> adminTokenMap = Map.of("access_token", "admin-tok");
-        // Keycloak user representation response (createdTimestamp = 2026-01-15T00:00:00Z in epoch ms)
-        Map<String, Object> keycloakUser = Map.of(
-                "id", "user-uuid-123",
-                "username", "alice",
-                "email", "alice@example.com",
-                "firstName", "Alice",
-                "lastName", "Smith",
-                "createdTimestamp", 1752624000000L  // some timestamp
-        );
+        // Keycloak user representation — createdTimestamp ~2026-07-15 in epoch ms
+        Map<String, Object> keycloakUser = new java.util.HashMap<>();
+        keycloakUser.put("id", "user-uuid-123");
+        keycloakUser.put("username", "alice");
+        keycloakUser.put("email", "alice@example.com");
+        keycloakUser.put("firstName", "Alice");
+        keycloakUser.put("lastName", "Smith");
+        keycloakUser.put("createdTimestamp", 1752624000000L);
 
         // Stub admin token POST
         when(webClient.post()).thenReturn(requestBodyUriSpec);
@@ -175,5 +174,50 @@ class AuthServiceTest {
         assertThat(result.firstName()).isEqualTo("Alice");
         assertThat(result.lastName()).isEqualTo("Smith");
         assertThat(result.memberSince()).isNotBlank();
+    }
+
+    @Test
+    void getUserProfile_nullCreatedTimestamp_returnsMemberSinceEmpty() {
+        Map<String, Object> adminTokenMap = Map.of("access_token", "admin-tok");
+        Map<String, Object> keycloakUser = new java.util.HashMap<>();
+        keycloakUser.put("id", "user-uuid-456");
+        keycloakUser.put("username", "bob");
+        keycloakUser.put("email", "bob@example.com");
+        keycloakUser.put("firstName", "Bob");
+        keycloakUser.put("lastName", "Jones");
+        keycloakUser.put("createdTimestamp", null); // null timestamp
+
+        when(webClient.post()).thenReturn(requestBodyUriSpec);
+        when(requestBodyUriSpec.uri(anyString())).thenReturn(requestBodySpec);
+        when(requestBodySpec.contentType(any())).thenReturn(requestBodySpec);
+        doReturn(requestHeadersSpec).when(requestBodySpec).body(any());
+        doReturn(requestHeadersUriSpec).when(webClient).get();
+        doReturn(requestHeadersSpec).when(requestHeadersUriSpec).uri(anyString());
+        when(requestHeadersSpec.header(anyString(), anyString())).thenReturn(requestHeadersSpec);
+        doReturn(responseSpec).when(requestHeadersSpec).retrieve();
+        when(responseSpec.bodyToMono(Map.class))
+                .thenReturn(Mono.just(adminTokenMap))
+                .thenReturn(Mono.just(keycloakUser));
+
+        UserProfileResponse result = authService.getUserProfile("user-uuid-456").block();
+
+        assertThat(result).isNotNull();
+        assertThat(result.memberSince()).isEmpty();
+    }
+
+    @Test
+    void getUserProfile_onError_returnsEmptyProfileGracefully() {
+        when(webClient.post()).thenReturn(requestBodyUriSpec);
+        when(requestBodyUriSpec.uri(anyString())).thenReturn(requestBodySpec);
+        when(requestBodySpec.contentType(any())).thenReturn(requestBodySpec);
+        doReturn(requestHeadersSpec).when(requestBodySpec).body(any());
+        doReturn(responseSpec).when(requestHeadersSpec).retrieve();
+        when(responseSpec.bodyToMono(Map.class)).thenReturn(Mono.error(new RuntimeException("403 Forbidden")));
+
+        UserProfileResponse result = authService.getUserProfile("user-uuid-789").block();
+
+        assertThat(result).isNotNull();
+        assertThat(result.id()).isEqualTo("user-uuid-789");
+        assertThat(result.memberSince()).isEmpty();
     }
 }

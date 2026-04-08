@@ -1,5 +1,6 @@
 package com.ecommerce.order_service.controller;
 
+import com.ecommerce.order_service.dto.OrderDetailResponse;
 import com.ecommerce.order_service.dto.OrderRequest;
 import com.ecommerce.order_service.dto.OrderResponse;
 import com.ecommerce.order_service.dto.OrderSummaryResponse;
@@ -30,6 +31,11 @@ public class OrderController {
     @GetMapping("/my")
     public List<OrderSummaryResponse> getMyOrders(@AuthenticationPrincipal Jwt jwt) {
         return orderService.getOrdersByUserId(jwt.getSubject());
+    }
+
+    @GetMapping("/{orderId}")
+    public OrderDetailResponse getOrderDetail(@PathVariable Long orderId, @AuthenticationPrincipal Jwt jwt) {
+        return orderService.getOrderDetail(orderId, jwt.getSubject());
     }
 
 }

@@ -107,11 +107,14 @@ public class AuthService {
                                 .retrieve()
                                 .bodyToMono(Map.class)
                                 .map(user -> {
-                                    long ts = ((Number) user.get("createdTimestamp")).longValue();
-                                    String memberSince = Instant.ofEpochMilli(ts)
-                                            .atZone(ZoneId.of("UTC"))
-                                            .toLocalDate()
-                                            .format(DateTimeFormatter.ofPattern("MMM yyyy"));
+                                    String memberSince = "";
+                                    Object ts = user.get("createdTimestamp");
+                                    if (ts != null) {
+                                        memberSince = Instant.ofEpochMilli(((Number) ts).longValue())
+                                                .atZone(ZoneId.of("UTC"))
+                                                .toLocalDate()
+                                                .format(DateTimeFormatter.ofPattern("MMM yyyy"));
+                                    }
                                     return new UserProfileResponse(
                                             (String) user.get("id"),
                                             (String) user.get("username"),
@@ -121,7 +124,10 @@ public class AuthService {
                                             memberSince
                                     );
                                 })
-                );
+                )
+                .onErrorResume(e -> Mono.just(new UserProfileResponse(
+                        userId, null, null, null, null, ""
+                )));
     }
 
     public Mono<LoginResponse> refreshToken(String refreshToken) {

@@ -1,6 +1,7 @@
 package com.ecommerce.api_gateway.client;
 
 import com.ecommerce.api_gateway.dto.CheckoutInput;
+import com.ecommerce.api_gateway.dto.OrderDetailResponse;
 import com.ecommerce.api_gateway.dto.OrderResponse;
 import com.ecommerce.api_gateway.dto.OrderSummaryResponse;
 import org.springframework.beans.factory.annotation.Value;
@@ -48,6 +49,19 @@ public class OrderClient {
                                 .retrieve()
                                 .bodyToFlux(OrderSummaryResponse.class)
                                 .collectList()
+                );
+    }
+
+    public Mono<OrderDetailResponse> getOrderDetail(Long orderId) {
+        return org.springframework.security.core.context.ReactiveSecurityContextHolder.getContext()
+                .map(ctx -> ctx.getAuthentication().getCredentials())
+                .cast(org.springframework.security.oauth2.jwt.Jwt.class)
+                .flatMap(jwt ->
+                        webClient.get()
+                                .uri(orderServiceUri + "/" + orderId)
+                                .header("Authorization", "Bearer " + jwt.getTokenValue())
+                                .retrieve()
+                                .bodyToMono(OrderDetailResponse.class)
                 );
     }
 }
