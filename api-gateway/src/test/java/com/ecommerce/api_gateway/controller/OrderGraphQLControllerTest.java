@@ -1,6 +1,7 @@
 package com.ecommerce.api_gateway.controller;
 
 import com.ecommerce.api_gateway.client.OrderClient;
+import com.ecommerce.api_gateway.client.ProductClient;
 import com.ecommerce.api_gateway.dto.CheckoutInput;
 import com.ecommerce.api_gateway.dto.OrderResponse;
 import org.junit.jupiter.api.Test;
@@ -23,6 +24,9 @@ class OrderGraphQLControllerTest {
 
     @MockitoBean
     OrderClient orderClient;
+
+    @MockitoBean
+    ProductClient productClient;
 
     @Test
     void checkout_mutation_success() {
