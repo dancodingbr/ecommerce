@@ -38,7 +38,7 @@
           <span class="text-xs font-bold uppercase tracking-widest text-slate-500"
             >Member Since</span
           >
-          <span class="text-xs font-bold">Jan 2024</span>
+          <span class="text-xs font-bold">{{ memberSince() }}</span>
         </div>
       </div>
     </div>
@@ -48,27 +48,40 @@
         Recent Orders
       </h3>
 
-      <div class="space-y-4">
-        <div
-          class="flex items-center justify-between p-4 rounded-2xl border border-slate-100 hover:bg-slate-50 transition-colors"
-        >
-          <div class="flex items-center gap-4">
-            <div
-              class="h-10 w-10 rounded-lg bg-slate-100 flex items-center justify-center font-bold text-slate-400"
-            >
-              #1
-            </div>
-            <div>
-              <p class="font-bold text-slate-900">Order #39420</p>
-              <p class="text-xs text-slate-500">Placed on March 12, 2024</p>
-            </div>
-          </div>
-          <span
-            class="rounded-full bg-green-100 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-green-700"
-            >Delivered</span
-          >
+      @if (isLoadingOrders()) {
+        <div class="flex items-center justify-center py-12">
+          <p class="text-sm text-slate-400 font-medium">Loading orders...</p>
         </div>
-      </div>
+      } @else if (orders().length === 0) {
+        <div class="flex flex-col items-center justify-center py-12 gap-2">
+          <p class="text-sm font-bold text-slate-400 uppercase tracking-widest">No orders yet</p>
+          <p class="text-xs text-slate-400">Your placed orders will appear here.</p>
+        </div>
+      } @else {
+        <div class="space-y-4">
+          @for (order of orders(); track order.orderId; let i = $index) {
+            <div
+              class="flex items-center justify-between p-4 rounded-2xl border border-slate-100 hover:bg-slate-50 transition-colors"
+            >
+              <div class="flex items-center gap-4">
+                <div
+                  class="h-10 w-10 rounded-lg bg-slate-100 flex items-center justify-center font-bold text-slate-400"
+                >
+                  #{{ i + 1 }}
+                </div>
+                <div>
+                  <p class="font-bold text-slate-900">{{ order.orderReference }}</p>
+                  <p class="text-xs text-slate-500">Placed on {{ order.orderDate | date: 'MMMM d, y' }}</p>
+                </div>
+              </div>
+              <span
+                class="rounded-full bg-green-100 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-green-700"
+                >{{ order.status }}</span
+              >
+            </div>
+          }
+        </div>
+      }
     </div>
   </div>
 </div>

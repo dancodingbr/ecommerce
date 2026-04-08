@@ -5,6 +5,7 @@ import com.ecommerce.order_service.client.ProductClient;
 import com.ecommerce.order_service.dto.CartItemResponse;
 import com.ecommerce.order_service.dto.CartResponse;
 import com.ecommerce.order_service.dto.OrderResponse;
+import com.ecommerce.order_service.dto.OrderSummaryResponse;
 import com.ecommerce.order_service.dto.ProductResponse;
 import com.ecommerce.order_service.event.OrderPlacedEvent;
 import com.ecommerce.order_service.model.Order;
@@ -107,6 +108,17 @@ public class OrderService {
                 orderReference,
                 userEmail
         );
+    }
+
+    public List<OrderSummaryResponse> getOrdersByUserId(String userId) {
+        return orderRepository.findByUserIdOrderByOrderDateDesc(userId).stream()
+                .map(order -> new OrderSummaryResponse(
+                        order.getId(),
+                        "ORD-" + order.getOrderDate().getYear() + "-" + String.format("%07d", order.getId()),
+                        order.getOrderDate().toString(),
+                        "DELIVERED"
+                ))
+                .toList();
     }
 
 }

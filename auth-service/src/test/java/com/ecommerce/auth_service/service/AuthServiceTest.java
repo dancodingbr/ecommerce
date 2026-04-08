@@ -3,6 +3,7 @@ package com.ecommerce.auth_service.service;
 import com.ecommerce.auth_service.dto.LoginResponse;
 import com.ecommerce.auth_service.dto.RegisterRequest;
 import com.ecommerce.auth_service.dto.RegisterResponse;
+import com.ecommerce.auth_service.dto.UserProfileResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -42,6 +43,9 @@ class AuthServiceTest {
 
     @Mock
     private WebClient.RequestBodySpec requestBodySpec;
+
+    @Mock
+    private WebClient.RequestHeadersUriSpec requestHeadersUriSpec;
 
     @Mock
     private WebClient.RequestHeadersSpec requestHeadersSpec;
@@ -127,5 +131,49 @@ class AuthServiceTest {
 
         assertThat(result).isNotNull();
         assertThat(result.accessToken()).isEqualTo("new-access");
+    }
+
+    @Test
+    void getUserProfile_success_returnsMappedResponse() {
+        // Keycloak admin token response
+        Map<String, Object> adminTokenMap = Map.of("access_token", "admin-tok");
+        // Keycloak user representation response (createdTimestamp = 2026-01-15T00:00:00Z in epoch ms)
+        Map<String, Object> keycloakUser = Map.of(
+                "id", "user-uuid-123",
+                "username", "alice",
+                "email", "alice@example.com",
+                "firstName", "Alice",
+                "lastName", "Smith",
+                "createdTimestamp", 1752624000000L  // some timestamp
+        );
+
+        // Stub admin token POST
+        when(webClient.post()).thenReturn(requestBodyUriSpec);
+        when(requestBodyUriSpec.uri(anyString())).thenReturn(requestBodySpec);
+        when(requestBodySpec.contentType(any())).thenReturn(requestBodySpec);
+        doReturn(requestHeadersSpec).when(requestBodySpec).body(any());
+
+        // Stub GET user profile
+        doReturn(requestHeadersUriSpec).when(webClient).get();
+        doReturn(requestHeadersSpec).when(requestHeadersUriSpec).uri(anyString());
+        when(requestHeadersSpec.header(anyString(), anyString())).thenReturn(requestHeadersSpec);
+
+        // Both paths end up on the same requestHeadersSpec mock → retrieve → responseSpec
+        doReturn(responseSpec).when(requestHeadersSpec).retrieve();
+
+        // First bodyToMono call = admin token; second = user profile from Keycloak
+        when(responseSpec.bodyToMono(Map.class))
+                .thenReturn(Mono.just(adminTokenMap))
+                .thenReturn(Mono.just(keycloakUser));
+
+        UserProfileResponse result = authService.getUserProfile("user-uuid-123").block();
+
+        assertThat(result).isNotNull();
+        assertThat(result.id()).isEqualTo("user-uuid-123");
+        assertThat(result.username()).isEqualTo("alice");
+        assertThat(result.email()).isEqualTo("alice@example.com");
+        assertThat(result.firstName()).isEqualTo("Alice");
+        assertThat(result.lastName()).isEqualTo("Smith");
+        assertThat(result.memberSince()).isNotBlank();
     }
 }
