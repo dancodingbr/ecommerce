@@ -3,12 +3,14 @@ package com.ecommerce.product_service.util;
 import com.ecommerce.product_service.model.Product;
 import com.ecommerce.product_service.repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.util.List;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class DataLoader implements CommandLineRunner {
@@ -55,9 +57,9 @@ public class DataLoader implements CommandLineRunner {
                     .build();
 
             productRepository.saveAll(List.of(product1, product2, product3, product4));
-            System.out.println("✅ Database seeded with initial product data!");
+            log.info("Database seeded with initial product data");
         } else {
-            System.out.println("ℹ️ Database already contains data. Skipping seed.");
+            log.info("Database already contains data, skipping seed");
         }
     }
 }
