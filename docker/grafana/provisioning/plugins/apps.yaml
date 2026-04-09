@@ -1,0 +1,7 @@
+apiVersion: 1
+
+apps:
+  - type: grafana-lokiexplore-app
+    disabled: false
+  - type: grafana-exploretraces-app
+    disabled: false
