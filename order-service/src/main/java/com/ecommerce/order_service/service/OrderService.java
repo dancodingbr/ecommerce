@@ -16,6 +16,7 @@ import com.ecommerce.order_service.model.OrderStatus;
 import com.ecommerce.order_service.publisher.OrderProducer;
 import com.ecommerce.order_service.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +28,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class OrderService {
@@ -101,7 +103,7 @@ public class OrderService {
             cartClient.clearCart(userId);
         } catch (Exception e) {
             // Log the error but don't fail the order if the cart clearing fails
-            System.err.println("Failed to clear cart for user " + userId + ": " + e.getMessage());
+            log.warn("Failed to clear cart for user {}: {}", userId, e.getMessage());
         }
 
         String orderReference = "ORD-" + LocalDate.now().getYear() + "-" + String.format("%07d", savedOrder.getId());
