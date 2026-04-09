@@ -43,6 +43,12 @@ API Gateway (8080)  ← Spring Cloud Gateway + GraphQL
        └── Order Service (8085)      → PostgreSQL → RabbitMQ → Notification Service (8086)
 
 Service Registry / Eureka (8761)  ← all services self-register here
+
+Observability Stack (LGTM):
+  All services → Prometheus (9090)          ← metrics via /actuator/prometheus
+  All services → Tempo (4318 OTLP HTTP)     ← distributed traces via Micrometer Tracing
+  All services stdout → Grafana Alloy → Loki (3100)  ← structured JSON logs
+  Grafana (3000)  ← unified dashboard: metrics + logs + traces
 ```
 
 **Data flow by user journey:**
@@ -70,6 +76,10 @@ Service Registry / Eureka (8761)  ← all services self-register here
 | Redis Insight | 5540 |
 | RabbitMQ Management | 15672 |
 | MailHog UI | 8025 |
+| Grafana | 3000 |
+| Prometheus | 9090 |
+| Loki | 3100 |
+| Tempo | 3200 |
 
 ## Key Technical Decisions
 
@@ -82,6 +92,7 @@ Service Registry / Eureka (8761)  ← all services self-register here
 - **RabbitMQ decouples Order→Notification** — Order Service publishes an event after persisting the order; Notification Service is the only consumer.
 - **MailHog** is the SMTP server for development email — check http://localhost:8025 to view sent emails.
 - **Docker multi-stage builds** — Java services: Maven build → Alpine JRE; Frontend: Node 20 build → Nginx unprivileged.
+- **Observability (LGTM stack)** — all services expose `/actuator/prometheus` (Micrometer), send OTLP traces to Tempo on port 4318, and emit JSON logs (logstash-logback-encoder) collected by Grafana Alloy → Loki. Grafana at http://localhost:3000 provides the unified dashboard with log↔trace correlation via `traceId`.
 
 ## Project Structure
 
@@ -95,7 +106,7 @@ ecommerce/
 ├── order-service/        # Order persistence (PostgreSQL) + RabbitMQ producer
 ├── notification-service/ # Email consumer (RabbitMQ) via MailHog
 ├── frontend/             # Angular 20 SPA + TailwindCSS
-├── docker/               # Keycloak realm config, DB data volumes, Nginx config
+├── docker/               # Keycloak realm config, DB data volumes, Nginx config, observability configs
 ├── docker-compose.yml    # Full platform orchestration
 └── .env                  # Keycloak, DB credentials, RabbitMQ, mail config
 ```
@@ -124,7 +135,7 @@ Apply KISS, YAGNI, AHA (prefer over DRY when readability improves), and SOLID to
    - Frontend unit tests: `cd frontend && npm test -- --watch=false`
    - E2E tests: ensure the full stack is running (`docker compose up -d --wait`), then `cd frontend && npm run e2e`
 4. Validate locally with `docker compose up -d --build` and confirm the application is working according to changes done, before committing. Wait for the user validation confirmation. Turn off the application environment with `docker compose down -v`.
-5. Commit with a Conventional Commits message.
+5. Commit with a Conventional Commits message, and then ask if it can proceed to push and open a PR.
 6. Push the branch and open a PR: `gh pr create --fill`.
 
 ## Git & Delivery Workflow
