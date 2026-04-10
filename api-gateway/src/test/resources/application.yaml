@@ -1,0 +1,29 @@
+spring:
+  config:
+    import: ""
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.micrometer.tracing.opentelemetry.autoconfigure.OpenTelemetryTracingAutoConfiguration
+      - org.springframework.boot.micrometer.tracing.opentelemetry.autoconfigure.otlp.OtlpTracingAutoConfiguration
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8082/realms/ecommerce-realm
+
+eureka:
+  client:
+    enabled: false
+
+services:
+  auth-service:
+    uri: http://localhost:8081/api/auth
+    users-uri: http://localhost:8081/auth/users
+  product-service:
+    uri: http://localhost:8083/api/products
+  cart-service:
+    uri: http://localhost:8084/api/cart
+  order-service:
+    uri: http://localhost:8085/api/orders
+  notification-service:
+    uri: http://localhost:8086/api/notifications

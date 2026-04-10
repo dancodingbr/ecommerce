@@ -1,0 +1,15 @@
+spring:
+  config:
+    import: ""
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.micrometer.tracing.opentelemetry.autoconfigure.OpenTelemetryTracingAutoConfiguration
+      - org.springframework.boot.micrometer.tracing.opentelemetry.autoconfigure.otlp.OtlpTracingAutoConfiguration
+
+eureka:
+  client:
+    enabled: false
+
+services:
+  product-service:
+    uri: http://localhost:8083/api/products

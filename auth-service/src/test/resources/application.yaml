@@ -1,6 +1,10 @@
 spring:
   config:
     import: ""
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.micrometer.tracing.opentelemetry.autoconfigure.OpenTelemetryTracingAutoConfiguration
+      - org.springframework.boot.micrometer.tracing.opentelemetry.autoconfigure.otlp.OtlpTracingAutoConfiguration
 
 keycloak:
   token-uri: http://localhost:9999/token
