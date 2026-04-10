@@ -341,6 +341,14 @@ services:
       - "--storage.tsdb.path=/prometheus"
       - "--storage.tsdb.retention.time=7d"
       - "--web.enable-lifecycle"
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1G
+        reservations:
+          cpus: "0.05"
+          memory: 128M
     restart: unless-stopped
 
   loki:
@@ -352,6 +360,14 @@ services:
       - ./docker/loki/loki-config.yml:/etc/loki/config.yml:ro
       - loki_data:/loki
     command: -config.file=/etc/loki/config.yml
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+        reservations:
+          cpus: "0.05"
+          memory: 64M
     restart: unless-stopped
 
   alloy:
@@ -366,6 +382,14 @@ services:
       - /etc/alloy/config.alloy
     depends_on:
       - loki
+    deploy:
+      resources:
+        limits:
+          cpus: "0.3"
+          memory: 256M
+        reservations:
+          cpus: "0.05"
+          memory: 32M
     restart: unless-stopped
 
   tempo:
@@ -379,6 +403,14 @@ services:
       - ./docker/tempo/tempo-config.yml:/etc/tempo.yml:ro
       - tempo_data:/var/tempo
     command: -config.file=/etc/tempo.yml
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+        reservations:
+          cpus: "0.05"
+          memory: 64M
     restart: unless-stopped
 
   grafana:
@@ -398,6 +430,14 @@ services:
       - prometheus
       - loki
       - tempo
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+        reservations:
+          cpus: "0.05"
+          memory: 64M
     restart: unless-stopped
 
 # By removing specific network definitions, Docker Compose

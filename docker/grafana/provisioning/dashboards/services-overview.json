@@ -3,7 +3,7 @@
   "uid": "ecommerce-overview",
   "schemaVersion": 39,
   "version": 1,
-  "refresh": "15s",
+  "refresh": "1m",
   "time": { "from": "now-1h", "to": "now" },
   "tags": ["ecommerce"],
   "templating": {
