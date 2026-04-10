@@ -1,6 +1,10 @@
 spring:
   config:
     import: ""   # suppress .env[.properties] loading in tests
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.micrometer.tracing.opentelemetry.autoconfigure.OpenTelemetryTracingAutoConfiguration
+      - org.springframework.boot.micrometer.tracing.opentelemetry.autoconfigure.otlp.OtlpTracingAutoConfiguration
 
   rabbitmq:
     host: localhost
