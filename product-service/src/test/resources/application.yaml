@@ -5,6 +5,9 @@ spring:
     exclude:
       - org.springframework.boot.micrometer.tracing.opentelemetry.autoconfigure.OpenTelemetryTracingAutoConfiguration
       - org.springframework.boot.micrometer.tracing.opentelemetry.autoconfigure.otlp.OtlpTracingAutoConfiguration
+  data:
+    mongodb:
+      database-name: productdb
 
 eureka:
   client:
