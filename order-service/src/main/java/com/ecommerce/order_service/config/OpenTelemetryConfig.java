@@ -1,0 +1,28 @@
+package com.ecommerce.order_service.config;
+
+import io.opentelemetry.api.OpenTelemetry;
+import io.opentelemetry.context.propagation.ContextPropagators;
+import io.opentelemetry.sdk.OpenTelemetrySdk;
+import io.opentelemetry.sdk.trace.SdkTracerProvider;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration(proxyBeanMethods = false)
+public class OpenTelemetryConfig {
+
+    @Bean
+    @ConditionalOnMissingBean
+    OpenTelemetry openTelemetry(ObjectProvider<SdkTracerProvider> tracerProvider,
+                                ObjectProvider<ContextPropagators> propagators) {
+        SdkTracerProvider sdkTracerProvider = tracerProvider.getIfAvailable();
+        if (sdkTracerProvider == null) {
+            return OpenTelemetry.noop();
+        }
+        return OpenTelemetrySdk.builder()
+                .setTracerProvider(sdkTracerProvider)
+                .setPropagators(propagators.getIfAvailable(ContextPropagators::noop))
+                .buildAndRegisterGlobal();
+    }
+}
