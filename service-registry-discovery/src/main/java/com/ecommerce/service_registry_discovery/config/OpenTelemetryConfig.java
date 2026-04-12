@@ -3,6 +3,7 @@ package com.ecommerce.service_registry_discovery.config;
 import io.opentelemetry.api.OpenTelemetry;
 import io.opentelemetry.context.propagation.ContextPropagators;
 import io.opentelemetry.sdk.OpenTelemetrySdk;
+import io.opentelemetry.sdk.resources.Resource;
 import io.opentelemetry.sdk.trace.SdkTracerProvider;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -11,6 +12,12 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration(proxyBeanMethods = false)
 public class OpenTelemetryConfig {
+
+    @Bean
+    @ConditionalOnMissingBean
+    Resource otelResource() {
+        return Resource.getDefault();
+    }
 
     @Bean
     @ConditionalOnMissingBean
