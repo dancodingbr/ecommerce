@@ -175,6 +175,9 @@ services:
       SERVICES_AUTH_SERVICE_USERS_URI: http://auth-service:8081/auth/users
       # Cors Allowed Origins (for frontend to call the gateway)
       SPRING_SECURITY_CORS_ALLOWED_ORIGINS: ${DOMAIN_NAME}   # Production with custom domain
+      SPRING_DATA_REDIS_HOST: cart-redis
+      SPRING_DATA_REDIS_PORT: 6379
+      SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD}
     healthcheck:
       test: ["CMD-SHELL", "wget -q --spider http://localhost:8080/actuator/health || exit 1"]
       interval: 10s
@@ -186,6 +189,8 @@ services:
         condition: service_healthy
       keycloak-server:
         condition: service_started
+      cart-redis:
+        condition: service_healthy
     restart: unless-stopped
 
   auth-service:

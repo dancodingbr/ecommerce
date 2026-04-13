@@ -24,6 +24,18 @@ spring:
     graphiql:
       enabled: true  # This enables the browser-based IDE at /graphiql
 
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: ${REDIS_PASSWORD:}
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+          max-wait: 2000ms
+
   cloud:
     gateway:
       globalcors:
