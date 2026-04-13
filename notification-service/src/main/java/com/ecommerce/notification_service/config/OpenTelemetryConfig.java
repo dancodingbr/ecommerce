@@ -4,6 +4,10 @@ import io.opentelemetry.api.OpenTelemetry;
 import io.opentelemetry.context.propagation.ContextPropagators;
 import io.opentelemetry.sdk.OpenTelemetrySdk;
 import io.opentelemetry.sdk.resources.Resource;
+
+import io.opentelemetry.api.common.Attributes;
+import io.opentelemetry.api.common.AttributeKey;
+import org.springframework.core.env.Environment;
 import io.opentelemetry.sdk.trace.SdkTracerProvider;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -15,8 +19,11 @@ public class OpenTelemetryConfig {
 
     @Bean
     @ConditionalOnMissingBean
-    Resource otelResource() {
-        return Resource.getDefault();
+    Resource otelResource(Environment environment) {
+        String serviceName = environment.getProperty("spring.application.name", "unknown-service");
+        return Resource.getDefault().merge(
+                Resource.create(Attributes.of(AttributeKey.stringKey("service.name"), serviceName))
+        );
     }
 
     @Bean

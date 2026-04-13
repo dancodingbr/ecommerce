@@ -85,6 +85,8 @@ management:
   tracing:
     sampling:
       probability: 1.0
-  otlp:
+  opentelemetry:
     tracing:
-      endpoint: http://tempo:4318/v1/traces
+      export:
+        otlp:
+          endpoint: http://tempo:4318/v1/traces

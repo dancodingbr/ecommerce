@@ -341,6 +341,7 @@ services:
       - "--storage.tsdb.path=/prometheus"
       - "--storage.tsdb.retention.time=7d"
       - "--web.enable-lifecycle"
+      - "--web.enable-remote-write-receiver"
     deploy:
       resources:
         limits:
@@ -414,18 +415,19 @@ services:
     restart: unless-stopped
 
   grafana:
-    image: grafana/grafana:11.6.1
+    image: grafana/grafana:11.6.14
     container_name: grafana
     ports:
       - "3000:3000"
     volumes:
+      - ./docker/grafana/grafana.ini:/etc/grafana/grafana.ini:ro
       - ./docker/grafana/provisioning:/etc/grafana/provisioning:ro
       - grafana_data:/var/lib/grafana
     environment:
       - GF_AUTH_ANONYMOUS_ENABLED=true
       - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
       - GF_AUTH_DISABLE_LOGIN_FORM=true
-      - GF_INSTALL_PLUGINS=
+      - GF_INSTALL_PLUGINS=grafana-lokiexplore-app,grafana-exploretraces-app
     depends_on:
       - prometheus
       - loki
