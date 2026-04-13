@@ -111,3 +111,5 @@ The entire platform can be built and run for development purposes using the main
     *   **pgAdmin:** [http://localhost:5050](http://localhost:5050)
     *   **RabbitMQ Management:** [http://localhost:15672](http://localhost:15672)
     *   **MailHog (Email Viewer):** [http://localhost:8025](http://localhost:8025)
+    *   **Grafana (Metrics, Logs & Traces):** [http://localhost:3000](http://localhost:3000)
+    *   **Prometheus:** [http://localhost:9090](http://localhost:9090)
