@@ -119,8 +119,7 @@ class RateLimiterIntegrationTest {
 
         /** Single test route pointing to WireMock — avoids lb:// Eureka dependency. */
         @Bean
-        @Primary
-        RouteLocator testRouteLocator(RouteLocatorBuilder builder,
+        RouteLocator routes(RouteLocatorBuilder builder,
                                       KeyResolver keyResolver,
                                       @Qualifier("standardRateLimiter") RedisRateLimiter standardRateLimiter) {
             return builder.routes()
