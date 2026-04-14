@@ -112,6 +112,7 @@ class RateLimiterIntegrationTest {
          * Requires spring.main.allow-bean-definition-overriding=true.
          */
         @Bean
+        @Primary
         RedisRateLimiter standardRateLimiter() {
             return new RedisRateLimiter(1, 1);
         }
