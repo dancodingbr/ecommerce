@@ -4,9 +4,12 @@ import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.data.redis.connection.ReactiveRedisConnectionFactory;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.cloud.gateway.filter.ratelimit.KeyResolver;
@@ -72,8 +75,21 @@ class RateLimiterIntegrationTest {
                 () -> "http://localhost:0/realms/test");
     }
 
+    @LocalServerPort
+    int port;
+
     @Autowired
+    ReactiveRedisConnectionFactory connectionFactory;
+
     WebTestClient webTestClient;
+
+    @BeforeEach
+    void setUp() {
+        connectionFactory.getReactiveConnection().serverCommands().flushAll().block();
+        webTestClient = WebTestClient.bindToServer()
+                .baseUrl("http://localhost:" + port)
+                .build();
+    }
 
     @Test
     void rateLimiter_firstRequest_succeeds() {
@@ -119,8 +135,7 @@ class RateLimiterIntegrationTest {
 
         /** Single test route pointing to WireMock — avoids lb:// Eureka dependency. */
         @Bean
-        @Primary
-        RouteLocator testRouteLocator(RouteLocatorBuilder builder,
+        RouteLocator routes(RouteLocatorBuilder builder,
                                       KeyResolver keyResolver,
                                       @Qualifier("standardRateLimiter") RedisRateLimiter standardRateLimiter) {
             return builder.routes()
