@@ -1,5 +1,6 @@
 package com.ecommerce.api_gateway.config;
 
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.cloud.gateway.filter.ratelimit.KeyResolver;
 import org.springframework.cloud.gateway.filter.ratelimit.RedisRateLimiter;
 import org.springframework.cloud.gateway.route.RouteLocator;
@@ -15,8 +16,8 @@ public class RoutesConfig {
     private final RedisRateLimiter standardRateLimiter;
 
     public RoutesConfig(KeyResolver keyResolver,
-                        RedisRateLimiter authRateLimiter,
-                        RedisRateLimiter standardRateLimiter) {
+                        @Qualifier("authRateLimiter") RedisRateLimiter authRateLimiter,
+                        @Qualifier("standardRateLimiter") RedisRateLimiter standardRateLimiter) {
         this.keyResolver = keyResolver;
         this.authRateLimiter = authRateLimiter;
         this.standardRateLimiter = standardRateLimiter;
