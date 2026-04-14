@@ -6,6 +6,7 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.cloud.gateway.filter.ratelimit.KeyResolver;
@@ -105,10 +106,13 @@ class RateLimiterIntegrationTest {
                     .build();
         }
 
-        /** Override standard limiter with 1 req/s so the test can trigger 429 immediately. */
+        /**
+         * Overrides the production standardRateLimiter bean (by name) with a 1 req/s limit
+         * so the test can trigger 429 on the second request.
+         * Requires spring.main.allow-bean-definition-overriding=true.
+         */
         @Bean
-        @Primary
-        RedisRateLimiter testStandardRateLimiter() {
+        RedisRateLimiter standardRateLimiter() {
             return new RedisRateLimiter(1, 1);
         }
 
@@ -117,13 +121,13 @@ class RateLimiterIntegrationTest {
         @Primary
         RouteLocator testRouteLocator(RouteLocatorBuilder builder,
                                       KeyResolver keyResolver,
-                                      RedisRateLimiter testStandardRateLimiter) {
+                                      @Qualifier("standardRateLimiter") RedisRateLimiter standardRateLimiter) {
             return builder.routes()
                     .route("test_products_route", r -> r
                             .path("/api/products/**")
                             .filters(f -> f
                                     .requestRateLimiter(c -> {
-                                        c.setRateLimiter(testStandardRateLimiter);
+                                        c.setRateLimiter(standardRateLimiter);
                                         c.setKeyResolver(keyResolver);
                                     }))
                             .uri("http://localhost:" + wireMock.port()))
