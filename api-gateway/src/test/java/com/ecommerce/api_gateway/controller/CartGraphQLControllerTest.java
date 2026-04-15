@@ -12,6 +12,7 @@ import org.springframework.boot.graphql.test.autoconfigure.GraphQlTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.graphql.test.tester.GraphQlTester;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.math.BigDecimal;
@@ -85,11 +86,10 @@ class CartGraphQLControllerTest {
 
         when(cartClient.getCart("u1")).thenReturn(Mono.just(cart));
 
-        // ProductClient.getProductById is called by getTotalPrice @SchemaMapping
+        // ProductClient.getProductsByIds is called once with all IDs (batch, no N+1)
         ProductResponse product1 = new ProductResponse("p1", "Product One", null, 5.0, 10, null, null);
         ProductResponse product2 = new ProductResponse("p2", "Product Two", null, 4.0, 5, null, null);
-        when(productClient.getProductById("p1")).thenReturn(Mono.just(product1));
-        when(productClient.getProductById("p2")).thenReturn(Mono.just(product2));
+        when(productClient.getProductsByIds(List.of("p1", "p2"))).thenReturn(Flux.just(product1, product2));
 
         // getTotalPrice: item1 = 2 * 5.0 = 10.0, item2 = 3 * 4.0 = 12.0 → total = 22.0
         graphQlTester.document("{ cart(userId: \"u1\") { userId totalPrice } }")

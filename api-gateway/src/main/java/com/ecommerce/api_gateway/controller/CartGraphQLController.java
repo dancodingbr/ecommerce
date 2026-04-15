@@ -5,14 +5,17 @@ import com.ecommerce.api_gateway.client.ProductClient;
 import com.ecommerce.api_gateway.dto.AddToCartInput;
 import com.ecommerce.api_gateway.dto.CartItemResponse;
 import com.ecommerce.api_gateway.dto.CartResponse;
+import com.ecommerce.api_gateway.dto.ProductResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.MutationMapping;
 import org.springframework.graphql.data.method.annotation.QueryMapping;
 import org.springframework.graphql.data.method.annotation.SchemaMapping;
 import org.springframework.stereotype.Controller;
-import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+
+import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequiredArgsConstructor
@@ -63,11 +66,18 @@ public class CartGraphQLController {
             return Mono.just(0.0);
         }
 
-        // 💡 We stream through each item and call the product service to get the price
-        return Flux.fromIterable(cart.items())
-                .flatMap(item -> productClient.getProductById(item.productId())
-                        .map(product -> product.price().doubleValue() * item.quantity()))
-                .reduce(0.0, Double::sum);
+        List<String> ids = cart.items().stream()
+                .map(CartItemResponse::productId)
+                .toList();
+
+        return productClient.getProductsByIds(ids)
+                .collectMap(ProductResponse::id)
+                .map(productsById -> cart.items().stream()
+                        .mapToDouble(item -> {
+                            ProductResponse p = productsById.get(item.productId());
+                            return p != null ? p.price().doubleValue() * item.quantity() : 0.0;
+                        })
+                        .sum());
     }
 
 }
