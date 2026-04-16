@@ -11,7 +11,7 @@
                 <img [src]="item.imageUrl" [alt]="item.productName" [title]="item.productName"
                      class="w-full h-full object-contain" />
               } @else {
-                {{ item.productName.charAt(0) }}
+                {{ item.productName ? item.productName.charAt(0) : '?' }}
               }
             </div>
             <div class="flex flex-1 flex-col">
