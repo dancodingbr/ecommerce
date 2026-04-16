@@ -131,6 +131,7 @@ Apply KISS, YAGNI, AHA (prefer over DRY when readability improves), and SOLID to
 1. Before starting the implementation of a new task, create a new branch for these changes.
 2. Implement the task using TDD (Red → Green → Refactor).
 3. Run the full local test suite and confirm all tests pass:
+   - **Docker check:** Before running integration or E2E tests, verify the Docker daemon is running (`docker info`). If it is not running, ask the user to start Docker Desktop manually before proceeding.
    - Backend: `./mvnw test` in each modified service directory
    - Frontend unit tests: `cd frontend && npm test -- --watch=false`
    - E2E tests: ensure the full stack is running (`docker compose up -d --wait`), then `cd frontend && npm run e2e`

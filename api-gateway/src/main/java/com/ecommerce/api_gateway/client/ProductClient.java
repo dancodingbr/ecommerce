@@ -7,6 +7,8 @@ import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import org.springframework.web.util.UriComponentsBuilder;
+
 import java.util.List;
 
 @Component
@@ -47,11 +49,11 @@ public class ProductClient {
     }
 
     public Flux<ProductResponse> getProductsByIds(List<String> ids) {
+        String uri = UriComponentsBuilder.fromUriString(productServiceUri + "/batch")
+                .queryParam("ids", ids)
+                .toUriString();
         return webClient.get()
-                .uri(uriBuilder -> uriBuilder
-                        .path(productServiceUri + "/batch")
-                        .queryParam("ids", ids)
-                        .build())
+                .uri(uri)
                 .retrieve()
                 .bodyToFlux(ProductResponse.class);
     }

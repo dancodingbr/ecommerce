@@ -494,6 +494,34 @@
       },
       "notBefore": 0,
       "groups": []
+    },
+    {
+      "id": "aa11c2db-829f-46f6-a58d-a69b72306c93",
+      "username": "bart",
+      "email": "bart@simpson.com",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Bart",
+      "lastName": "Simpson",
+      "realmRoles": [
+        "default-roles-dev-realm"
+      ],
+      "credentials": [
+        {
+          "id": "bart-pwd-cred-001",
+          "type": "password",
+          "userLabel": "My password",
+          "createdDate": 1700000000000,
+          "secretData": "{\"value\": \"6pDwmU8KSkMS5C5cIkNtnVMp/3OWV9GdUfcSdQ5FbHo=\", \"salt\": \"3JiaM/ATWJ6pfLuSQiWQCg==\", \"additionalParameters\": {}}",
+          "credentialData": "{\"hashIterations\": 27500, \"algorithm\": \"pbkdf2-sha256\", \"additionalParameters\": {}}"
+        }
+      ],
+      "totp": false,
+      "disableableCredentialTypes": [],
+      "requiredActions": [],
+      "notBefore": 0,
+      "groups": [],
+      "createdTimestamp": 1700000000000
     }
   ],
   "scopeMappings": [
@@ -732,7 +760,7 @@
       "consentRequired": false,
       "standardFlowEnabled": false,
       "implicitFlowEnabled": false,
-      "directAccessGrantsEnabled": false,
+      "directAccessGrantsEnabled": true,
       "serviceAccountsEnabled": true,
       "publicClient": false,
       "frontchannelLogout": true,
