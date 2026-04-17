@@ -7,6 +7,7 @@ import com.ecommerce.api_gateway.dto.OrderDetailResponse;
 import com.ecommerce.api_gateway.dto.OrderLineItemResponse;
 import com.ecommerce.api_gateway.dto.OrderResponse;
 import com.ecommerce.api_gateway.dto.OrderSummaryResponse;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.MutationMapping;
@@ -25,7 +26,7 @@ public class OrderGraphQLController {
     private final ProductClient productClient;
 
     @MutationMapping
-    public Mono<OrderResponse> checkout(@Argument CheckoutInput input) {
+    public Mono<OrderResponse> checkout(@Valid @Argument CheckoutInput input) {
         return orderClient.checkout(input);
     }
 

@@ -1,4 +1,6 @@
 package com.ecommerce.auth_service.dto;
 
-public record RefreshTokenRequest(String refreshToken) {
+import jakarta.validation.constraints.NotBlank;
+
+public record RefreshTokenRequest(@NotBlank String refreshToken) {
 }

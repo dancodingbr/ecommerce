@@ -71,6 +71,40 @@ class CartControllerTest {
     }
 
     // -------------------------------------------------------------------------
+    // POST /api/cart/{userId}/items — validation
+    // -------------------------------------------------------------------------
+
+    @Test
+    void addToCart_withBlankProductId_returns400() throws Exception {
+        CartItemRequest request = new CartItemRequest("", 1);
+
+        mockMvc.perform(post("/api/cart/user-1/items")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void addToCart_withZeroQuantity_returns400() throws Exception {
+        CartItemRequest request = new CartItemRequest("prod-1", 0);
+
+        mockMvc.perform(post("/api/cart/user-1/items")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void addToCart_withNegativeQuantity_returns400() throws Exception {
+        CartItemRequest request = new CartItemRequest("prod-1", -5);
+
+        mockMvc.perform(post("/api/cart/user-1/items")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest());
+    }
+
+    // -------------------------------------------------------------------------
     // DELETE /api/cart/{userId}/items/{productId}
     // -------------------------------------------------------------------------
 

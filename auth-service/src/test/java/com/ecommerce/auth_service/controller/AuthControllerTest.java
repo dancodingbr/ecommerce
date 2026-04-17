@@ -60,12 +60,12 @@ class AuthControllerTest {
         RegisterResponse registerResponse = new RegisterResponse("User created successfully.");
 
         when(authService.registerUser(new RegisterRequest(
-                "alice", "pass123", "alice@example.com", "Alice", "Smith")))
+                "alice", "pass1234", "alice@example.com", "Alice", "Smith")))
                 .thenReturn(Mono.just(registerResponse));
 
         webTestClient.post().uri("/auth/register")
                 .contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(new RegisterRequest("alice", "pass123", "alice@example.com", "Alice", "Smith"))
+                .bodyValue(new RegisterRequest("alice", "pass1234", "alice@example.com", "Alice", "Smith"))
                 .exchange()
                 .expectStatus().isOk()
                 .expectBody()
@@ -91,6 +91,72 @@ class AuthControllerTest {
                 .expectBody()
                 .jsonPath("$.access_token").isEqualTo("new-access")
                 .jsonPath("$.refresh_token").isEqualTo("new-refresh");
+    }
+
+    // -------------------------------------------------------------------------
+    // POST /auth/login — validation
+    // -------------------------------------------------------------------------
+
+    @Test
+    void login_withBlankUsername_returns400() {
+        webTestClient.post().uri("/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(new LoginRequest("", "secret"))
+                .exchange()
+                .expectStatus().isBadRequest();
+    }
+
+    @Test
+    void login_withBlankPassword_returns400() {
+        webTestClient.post().uri("/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(new LoginRequest("alice", ""))
+                .exchange()
+                .expectStatus().isBadRequest();
+    }
+
+    // -------------------------------------------------------------------------
+    // POST /auth/register — validation
+    // -------------------------------------------------------------------------
+
+    @Test
+    void register_withBlankUsername_returns400() {
+        webTestClient.post().uri("/auth/register")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(new RegisterRequest("", "password1", "alice@example.com", "Alice", "Smith"))
+                .exchange()
+                .expectStatus().isBadRequest();
+    }
+
+    @Test
+    void register_withInvalidEmail_returns400() {
+        webTestClient.post().uri("/auth/register")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(new RegisterRequest("alice", "password1", "not-an-email", "Alice", "Smith"))
+                .exchange()
+                .expectStatus().isBadRequest();
+    }
+
+    @Test
+    void register_withPasswordTooShort_returns400() {
+        webTestClient.post().uri("/auth/register")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(new RegisterRequest("alice", "short", "alice@example.com", "Alice", "Smith"))
+                .exchange()
+                .expectStatus().isBadRequest();
+    }
+
+    // -------------------------------------------------------------------------
+    // POST /auth/refresh — validation
+    // -------------------------------------------------------------------------
+
+    @Test
+    void refresh_withBlankToken_returns400() {
+        webTestClient.post().uri("/auth/refresh")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(new RefreshTokenRequest(""))
+                .exchange()
+                .expectStatus().isBadRequest();
     }
 
     // -------------------------------------------------------------------------

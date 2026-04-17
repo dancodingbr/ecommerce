@@ -87,6 +87,67 @@ class AdminProductControllerTest {
                 .andExpect(status().isOk());
     }
 
+    // 6. POST /api/admin/products with invalid input → 400
+    @Test
+    void createProduct_withBlankName_returns400() throws Exception {
+        ProductRequest invalid = new ProductRequest("", "A widget", new BigDecimal("9.99"), 10, "SKU-001", "Gadgets");
+
+        mockMvc.perform(post("/api/admin/products")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(invalid)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void createProduct_withNullPrice_returns400() throws Exception {
+        ProductRequest invalid = new ProductRequest("Widget", "A widget", null, 10, "SKU-001", "Gadgets");
+
+        mockMvc.perform(post("/api/admin/products")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(invalid)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void createProduct_withZeroPrice_returns400() throws Exception {
+        ProductRequest invalid = new ProductRequest("Widget", "A widget", BigDecimal.ZERO, 10, "SKU-001", "Gadgets");
+
+        mockMvc.perform(post("/api/admin/products")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(invalid)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void createProduct_withNegativeStock_returns400() throws Exception {
+        ProductRequest invalid = new ProductRequest("Widget", "A widget", new BigDecimal("9.99"), -1, "SKU-001", "Gadgets");
+
+        mockMvc.perform(post("/api/admin/products")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(invalid)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void updateProduct_withBlankSkuCode_returns400() throws Exception {
+        ProductRequest invalid = new ProductRequest("Widget", "A widget", new BigDecimal("9.99"), 10, "", "Gadgets");
+
+        mockMvc.perform(put("/api/admin/products/123")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(invalid)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void updateProduct_withBlankCategory_returns400() throws Exception {
+        ProductRequest invalid = new ProductRequest("Widget", "A widget", new BigDecimal("9.99"), 10, "SKU-001", "");
+
+        mockMvc.perform(put("/api/admin/products/123")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(invalid)))
+                .andExpect(status().isBadRequest());
+    }
+
     // 5. GET /api/admin/products/{id} → 200 with product body
     @Test
     void getProductById_admin_returns200() throws Exception {
