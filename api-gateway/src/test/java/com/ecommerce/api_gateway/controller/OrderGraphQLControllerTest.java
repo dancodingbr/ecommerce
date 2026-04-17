@@ -9,9 +9,14 @@ import com.ecommerce.api_gateway.dto.OrderResponse;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.graphql.test.autoconfigure.GraphQlTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.graphql.test.tester.GraphQlTester;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
@@ -21,7 +26,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
 @GraphQlTest(OrderGraphQLController.class)
-@Import(TestSecurityConfig.class)
+@Import({TestSecurityConfig.class, OrderGraphQLControllerTest.ValidatorConfig.class})
 class OrderGraphQLControllerTest {
 
     @Autowired
@@ -50,6 +55,27 @@ class OrderGraphQLControllerTest {
                 .execute()
                 .path("checkout.orderReference").entity(String.class).isEqualTo("ORD-REF-001")
                 .path("checkout.userEmail").entity(String.class).isEqualTo("customer@example.com");
+    }
+
+    // -------------------------------------------------------------------------
+    // checkout — validation
+    // -------------------------------------------------------------------------
+
+    @Test
+    void checkout_withBlankUserId_returnsValidationError() {
+        OrderResponse response = new OrderResponse(42L, "ORD-REF-001", "customer@example.com");
+        when(orderClient.checkout(any(CheckoutInput.class))).thenReturn(Mono.just(response));
+
+        graphQlTester.document("""
+                mutation {
+                    checkout(input: { userId: "" }) {
+                        orderReference
+                    }
+                }
+                """)
+                .execute()
+                .errors()
+                .satisfy(errors -> assertThat(errors).isNotEmpty());
     }
 
     @Test
@@ -153,5 +179,13 @@ class OrderGraphQLControllerTest {
                 })
                 .path("orderDetail.items[0].productName").valueIsNull()
                 .path("orderDetail.items[0].imageUrl").valueIsNull();
+    }
+
+    @TestConfiguration
+    static class ValidatorConfig {
+        @Bean
+        LocalValidatorFactoryBean validator() {
+            return new LocalValidatorFactoryBean();
+        }
     }
 }

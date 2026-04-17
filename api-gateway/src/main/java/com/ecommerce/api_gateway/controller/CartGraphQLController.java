@@ -6,6 +6,7 @@ import com.ecommerce.api_gateway.dto.AddToCartInput;
 import com.ecommerce.api_gateway.dto.CartItemResponse;
 import com.ecommerce.api_gateway.dto.CartResponse;
 import com.ecommerce.api_gateway.dto.ProductResponse;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.MutationMapping;
@@ -26,7 +27,7 @@ public class CartGraphQLController {
     private final ProductClient productClient;
 
     @MutationMapping
-    public Mono<CartResponse> addToCart(@Argument AddToCartInput input) {
+    public Mono<CartResponse> addToCart(@Valid @Argument AddToCartInput input) {
         return cartClient.addToCart(input);
     }
 

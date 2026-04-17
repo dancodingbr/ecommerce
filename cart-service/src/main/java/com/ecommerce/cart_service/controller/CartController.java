@@ -3,6 +3,7 @@ package com.ecommerce.cart_service.controller;
 import com.ecommerce.cart_service.dto.CartItemRequest;
 import com.ecommerce.cart_service.model.Cart;
 import com.ecommerce.cart_service.service.CartService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,7 +25,7 @@ public class CartController {
 
     @PostMapping("/{userId}/items")
     @ResponseStatus(HttpStatus.CREATED)
-    public Cart addItemToCart(@PathVariable String userId, @RequestBody CartItemRequest cartItemRequest) {
+    public Cart addItemToCart(@PathVariable String userId, @Valid @RequestBody CartItemRequest cartItemRequest) {
         return cartService.addToCart(userId, cartItemRequest.productId(), cartItemRequest.quantity());
     }
 
