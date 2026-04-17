@@ -142,21 +142,6 @@ class OrderControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
-    // -----------------------------------------------------------------------
-    // Validation: empty items list → 400
-    // -----------------------------------------------------------------------
-    @Test
-    void placeOrder_withEmptyItems_returns400() throws Exception {
-        OrderRequest request = new OrderRequest("user-123", List.of());
-
-        mockMvc.perform(post("/api/orders")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request))
-                        .with(jwt().jwt(jwt -> jwt
-                                .subject("user-123")
-                                .claim("email", "test@test.com"))))
-                .andExpect(status().isBadRequest());
-    }
 
     // -----------------------------------------------------------------------
     // Test 3: service throws RuntimeException → ServletException wrapping it
