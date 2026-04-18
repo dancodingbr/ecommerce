@@ -6,6 +6,9 @@ spring:
     import: optional:file:.env[.properties]
   application:
     name: product-service
+  mvc:
+    problemdetails:
+      enabled: true
   data:
     mongodb:
       # Format: mongodb://[username:password@]host[:port]/[database][?options]
