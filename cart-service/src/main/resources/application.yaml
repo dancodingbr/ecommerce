@@ -6,6 +6,9 @@ spring:
     import: optional:file:.env[.properties]
   application:
     name: cart-service
+  mvc:
+    problemdetails:
+      enabled: true
   data:
     redis:
       host: localhost

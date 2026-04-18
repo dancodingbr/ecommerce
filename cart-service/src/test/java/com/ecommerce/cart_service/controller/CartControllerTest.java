@@ -9,9 +9,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.server.ResponseStatusException;
 
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
@@ -71,17 +73,23 @@ class CartControllerTest {
     }
 
     // -------------------------------------------------------------------------
-    // POST /api/cart/{userId}/items — validation
+    // POST /api/cart/{userId}/items — validation → 400 ProblemDetail
     // -------------------------------------------------------------------------
 
     @Test
-    void addToCart_withBlankProductId_returns400() throws Exception {
+    void addToCart_withBlankProductId_returnsProblemDetail() throws Exception {
         CartItemRequest request = new CartItemRequest("", 1);
 
         mockMvc.perform(post("/api/cart/user-1/items")
                         .contentType(MediaType.APPLICATION_JSON)
+                        .accept(MediaType.APPLICATION_PROBLEM_JSON)
                         .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.title").value("Bad Request"))
+                .andExpect(jsonPath("$.errors").isArray())
+                .andExpect(jsonPath("$.errors[0].field").value("productId"));
     }
 
     @Test
@@ -102,6 +110,26 @@ class CartControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest());
+    }
+
+    // -------------------------------------------------------------------------
+    // POST /api/cart/{userId}/items — product not found → 404 ProblemDetail
+    // -------------------------------------------------------------------------
+
+    @Test
+    void addToCart_productNotFound_returns404ProblemDetail() throws Exception {
+        CartItemRequest request = new CartItemRequest("nonexistent", 1);
+        when(cartService.addToCart("user-1", "nonexistent", 1))
+                .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found in Catalog"));
+
+        mockMvc.perform(post("/api/cart/user-1/items")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .accept(MediaType.APPLICATION_PROBLEM_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.detail").value("Product not found in Catalog"));
     }
 
     // -------------------------------------------------------------------------
