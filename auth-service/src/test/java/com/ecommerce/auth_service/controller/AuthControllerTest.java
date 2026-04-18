@@ -11,11 +11,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webflux.test.autoconfigure.WebFluxTest;
 import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.reactive.server.WebTestClient;
+import org.springframework.web.server.ResponseStatusException;
 import reactor.core.publisher.Mono;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
@@ -94,16 +97,23 @@ class AuthControllerTest {
     }
 
     // -------------------------------------------------------------------------
-    // POST /auth/login — validation
+    // POST /auth/login — validation → 400 ProblemDetail
     // -------------------------------------------------------------------------
 
     @Test
-    void login_withBlankUsername_returns400() {
+    void login_withBlankUsername_returnsProblemDetail() {
         webTestClient.post().uri("/auth/login")
                 .contentType(MediaType.APPLICATION_JSON)
+                .accept(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyValue(new LoginRequest("", "secret"))
                 .exchange()
-                .expectStatus().isBadRequest();
+                .expectStatus().isBadRequest()
+                .expectHeader().contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .expectBody()
+                .jsonPath("$.status").isEqualTo(400)
+                .jsonPath("$.title").isEqualTo("Bad Request")
+                .jsonPath("$.errors").isArray()
+                .jsonPath("$.errors[0].field").isEqualTo("username");
     }
 
     @Test
@@ -144,6 +154,27 @@ class AuthControllerTest {
                 .bodyValue(new RegisterRequest("alice", "short", "alice@example.com", "Alice", "Smith"))
                 .exchange()
                 .expectStatus().isBadRequest();
+    }
+
+    // -------------------------------------------------------------------------
+    // POST /auth/register — conflict → 409 ProblemDetail
+    // -------------------------------------------------------------------------
+
+    @Test
+    void register_conflict_returns409ProblemDetail() {
+        when(authService.registerUser(any()))
+                .thenReturn(Mono.error(new ResponseStatusException(HttpStatus.CONFLICT, "Username already exists.")));
+
+        webTestClient.post().uri("/auth/register")
+                .contentType(MediaType.APPLICATION_JSON)
+                .accept(MediaType.APPLICATION_PROBLEM_JSON)
+                .bodyValue(new RegisterRequest("alice", "pass1234", "alice@example.com", "Alice", "Smith"))
+                .exchange()
+                .expectStatus().isEqualTo(409)
+                .expectHeader().contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .expectBody()
+                .jsonPath("$.status").isEqualTo(409)
+                .jsonPath("$.detail").isEqualTo("Username already exists.");
     }
 
     // -------------------------------------------------------------------------
