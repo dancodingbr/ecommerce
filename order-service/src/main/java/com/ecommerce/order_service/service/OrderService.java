@@ -10,6 +10,9 @@ import com.ecommerce.order_service.dto.OrderResponse;
 import com.ecommerce.order_service.dto.OrderSummaryResponse;
 import com.ecommerce.order_service.dto.ProductResponse;
 import com.ecommerce.order_service.event.OrderPlacedEvent;
+import com.ecommerce.order_service.exception.BusinessException;
+import com.ecommerce.order_service.exception.OrderAccessDeniedException;
+import com.ecommerce.order_service.exception.OrderNotFoundException;
 import com.ecommerce.order_service.model.Order;
 import com.ecommerce.order_service.model.OrderItem;
 import com.ecommerce.order_service.model.OrderStatus;
@@ -44,7 +47,7 @@ public class OrderService {
         CartResponse cart = cartClient.getCartByUserId(userId);
 
         if (cart == null || cart.items().isEmpty()) {
-            throw new RuntimeException("Cart is empty for user: " + userId);
+            throw new BusinessException("Cart is empty for user: " + userId);
         }
 
         // 2. Collect all unique Product IDs from the cart
@@ -71,7 +74,7 @@ public class OrderService {
 
         for (var cartItem : cart.items()) {
             BigDecimal price = priceMap.get(cartItem.productId());
-            if (price == null) throw new RuntimeException("Price invalid. Product ID: " + cartItem.productId());
+            if (price == null) throw new BusinessException("Price invalid. Product ID: " + cartItem.productId());
 
             total = total.add(price.multiply(BigDecimal.valueOf(cartItem.quantity())));
 
@@ -134,10 +137,10 @@ public class OrderService {
 
     public OrderDetailResponse getOrderDetail(Long orderId, String userId) {
         Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new RuntimeException("Order not found: " + orderId));
+                .orElseThrow(() -> new OrderNotFoundException(orderId));
 
         if (!order.getUserId().equals(userId)) {
-            throw new RuntimeException("Access denied for order: " + orderId);
+            throw new OrderAccessDeniedException(orderId);
         }
 
         String orderReference = "ORD-" + order.getOrderDate().getYear() + "-" + String.format("%07d", order.getId());
