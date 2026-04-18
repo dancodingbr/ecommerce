@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -43,16 +44,35 @@ class ProductControllerTest {
                 .andExpect(jsonPath("$.price").value(9.99));
     }
 
-    // 2. GET /api/products/{id} → 404 when service throws ProductNotFoundException
+    // 2. GET /api/products/{id} → 404 ProblemDetail when service throws ProductNotFoundException
     @Test
-    void getProductById_notFound_returns404() throws Exception {
+    void getProductById_notFound_returns404ProblemDetail() throws Exception {
         when(productService.getProductById("999")).thenThrow(new ProductNotFoundException("999"));
 
-        mockMvc.perform(get("/api/products/999"))
-                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/products/999")
+                        .accept(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.title").value("Not Found"))
+                .andExpect(jsonPath("$.detail").value("Product with ID 999 not found"));
     }
 
-    // 3. GET /api/products → 200 with array of 2 products
+    // 3. GET /api/products/{id} → 500 ProblemDetail with safe message on unexpected exception
+    @Test
+    void getProductById_unexpectedException_returns500ProblemDetail() throws Exception {
+        when(productService.getProductById("boom")).thenThrow(new RuntimeException("DB connection lost"));
+
+        mockMvc.perform(get("/api/products/boom")
+                        .accept(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(status().isInternalServerError())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(500))
+                .andExpect(jsonPath("$.title").value("Internal Server Error"))
+                .andExpect(jsonPath("$.detail").value("An unexpected error occurred. Please try again later."));
+    }
+
+    // 4. GET /api/products → 200 with array of 2 products
     @Test
     void getAllAvailableProducts_returns200() throws Exception {
         when(productService.getAllAvailableProducts())
@@ -65,7 +85,7 @@ class ProductControllerTest {
                 .andExpect(jsonPath("$[1].id").value("p2"));
     }
 
-    // 4. GET /api/products/batch?ids=1,2 → 200 with matching products
+    // 5. GET /api/products/batch?ids=1,2 → 200 with matching products
     @Test
     void getProductsByIds_returns200() throws Exception {
         when(productService.findAllByIds(List.of("1", "2")))

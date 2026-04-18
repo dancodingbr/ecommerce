@@ -131,13 +131,17 @@ Apply KISS, YAGNI, AHA (prefer over DRY when readability improves), and SOLID to
 1. Before starting the implementation of a new task, create a new branch for these changes.
 2. Implement the task using TDD (Red → Green → Refactor).
 3. Run the full local test suite and confirm all tests pass:
-   - **Docker check:** Before running integration or E2E tests, verify the Docker daemon is running (`docker info`). If it is not running, ask the user to start Docker Desktop manually before proceeding.
+   - **Docker check:** Before running integration or E2E tests, verify the Docker daemon is running (`docker info`). If it is not running, start Docker Desktop (or ask the user to start it manually, if needed) and wait for it to be ready before proceeding — never skip this step.
    - Backend: `./mvnw test` in each modified service directory
    - Frontend unit tests: `cd frontend && npm test -- --watch=false`
    - E2E tests: ensure the full stack is running (`docker compose up -d --wait`), then `cd frontend && npm run e2e`
-4. Validate locally with `docker compose up -d --build` and confirm the application is working according to changes done, before committing. Wait for the user validation confirmation. Turn off the application environment with `docker compose down -v`.
-5. Commit with a Conventional Commits message, and then ask if it can proceed to push and open a PR.
-6. Push the branch and open a PR: `gh pr create --fill`.
+4. Run E2E tests against the built stack before asking for user validation:
+   - Build and start the full stack: `docker compose up -d --build --wait`
+   - Run: `cd frontend && npm run e2e`
+   - All E2E tests must pass before proceeding to user validation.
+5. Validate locally and confirm the application is working according to changes done. Wait for the user validation confirmation. Turn off the application environment with `docker compose down -v`.
+6. Commit with a Conventional Commits message, and then ask if it can proceed to push and open a PR.
+7. Push the branch and open a PR: `gh pr create --fill`.
 
 ## Git & Delivery Workflow
 

@@ -8,6 +8,9 @@ import com.ecommerce.order_service.dto.OrderDetailResponse;
 import com.ecommerce.order_service.dto.OrderResponse;
 import com.ecommerce.order_service.dto.OrderSummaryResponse;
 import com.ecommerce.order_service.dto.ProductResponse;
+import com.ecommerce.order_service.exception.BusinessException;
+import com.ecommerce.order_service.exception.OrderAccessDeniedException;
+import com.ecommerce.order_service.exception.OrderNotFoundException;
 import com.ecommerce.order_service.model.Order;
 import com.ecommerce.order_service.model.OrderItem;
 import com.ecommerce.order_service.model.OrderStatus;
@@ -112,14 +115,14 @@ class OrderServiceTest {
     // Test 2: empty cart items list → RuntimeException
     // -----------------------------------------------------------------------
     @Test
-    void placeOrder_emptyCart_throwsRuntimeException() {
+    void placeOrder_emptyCart_throwsBusinessException() {
         String userId = "user-empty";
         CartResponse emptyCart = new CartResponse(userId, Collections.emptyList(), BigDecimal.ZERO);
 
         when(cartClient.getCartByUserId(userId)).thenReturn(emptyCart);
 
         assertThatThrownBy(() -> orderService.placeOrder(userId, "any@example.com"))
-                .isInstanceOf(RuntimeException.class)
+                .isInstanceOf(BusinessException.class)
                 .hasMessageContaining("Cart is empty");
     }
 
@@ -185,7 +188,7 @@ class OrderServiceTest {
     // Test 4: product not returned by ProductClient → RuntimeException
     // -----------------------------------------------------------------------
     @Test
-    void placeOrder_missingProductPrice_throwsRuntimeException() {
+    void placeOrder_missingProductPrice_throwsBusinessException() {
         String userId = "user-99";
         String productId = "prod-missing";
 
@@ -197,7 +200,7 @@ class OrderServiceTest {
         when(productClient.getProductsByIds(anyList())).thenReturn(Collections.emptyList());
 
         assertThatThrownBy(() -> orderService.placeOrder(userId, "ghost@example.com"))
-                .isInstanceOf(RuntimeException.class)
+                .isInstanceOf(BusinessException.class)
                 .hasMessageContaining("Price invalid");
     }
 
@@ -239,11 +242,11 @@ class OrderServiceTest {
     // Test: getOrderDetail throws when order not found
     // -----------------------------------------------------------------------
     @Test
-    void getOrderDetail_notFound_throwsRuntimeException() {
+    void getOrderDetail_notFound_throwsOrderNotFoundException() {
         when(orderRepository.findById(999L)).thenReturn(java.util.Optional.empty());
 
         assertThatThrownBy(() -> orderService.getOrderDetail(999L, "user-42"))
-                .isInstanceOf(RuntimeException.class)
+                .isInstanceOf(OrderNotFoundException.class)
                 .hasMessageContaining("Order not found");
     }
 
@@ -251,14 +254,14 @@ class OrderServiceTest {
     // Test: getOrderDetail throws when order belongs to a different user
     // -----------------------------------------------------------------------
     @Test
-    void getOrderDetail_wrongUser_throwsRuntimeException() {
+    void getOrderDetail_wrongUser_throwsOrderAccessDeniedException() {
         Order order = Order.builder().id(1L).userId("user-other").total(BigDecimal.TEN)
                 .status(OrderStatus.PENDING).orderDate(LocalDateTime.now()).items(new java.util.ArrayList<>()).build();
 
         when(orderRepository.findById(1L)).thenReturn(java.util.Optional.of(order));
 
         assertThatThrownBy(() -> orderService.getOrderDetail(1L, "user-42"))
-                .isInstanceOf(RuntimeException.class)
+                .isInstanceOf(OrderAccessDeniedException.class)
                 .hasMessageContaining("Access denied");
     }
 }

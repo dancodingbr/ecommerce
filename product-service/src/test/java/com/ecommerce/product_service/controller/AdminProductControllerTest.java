@@ -78,7 +78,7 @@ class AdminProductControllerTest {
                 .andExpect(jsonPath("$[1].id").value("p2"));
     }
 
-    // 4. DELETE /api/admin/products/{id} → 200 (controller has no @ResponseStatus(NO_CONTENT))
+    // 4. DELETE /api/admin/products/{id} → 200
     @Test
     void deleteProduct_returns200() throws Exception {
         doNothing().when(productService).deleteProduct("123");
@@ -87,15 +87,33 @@ class AdminProductControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // 6. POST /api/admin/products with invalid input → 400
+    // 5. GET /api/admin/products/{id} → 200 with product body
     @Test
-    void createProduct_withBlankName_returns400() throws Exception {
+    void getProductById_admin_returns200() throws Exception {
+        when(productService.getProductById("123")).thenReturn(sampleResponse("123"));
+
+        mockMvc.perform(get("/api/admin/products/123"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value("123"))
+                .andExpect(jsonPath("$.name").value("Widget"));
+    }
+
+    // 6. Validation: blank name → 400 ProblemDetail with field errors
+    @Test
+    void createProduct_withBlankName_returnsProblemDetail() throws Exception {
         ProductRequest invalid = new ProductRequest("", "A widget", new BigDecimal("9.99"), 10, "SKU-001", "Gadgets");
 
         mockMvc.perform(post("/api/admin/products")
                         .contentType(MediaType.APPLICATION_JSON)
+                        .accept(MediaType.APPLICATION_PROBLEM_JSON)
                         .content(objectMapper.writeValueAsString(invalid)))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.title").value("Bad Request"))
+                .andExpect(jsonPath("$.errors").isArray())
+                .andExpect(jsonPath("$.errors[0].field").exists())
+                .andExpect(jsonPath("$.errors[0].message").exists());
     }
 
     @Test
@@ -146,16 +164,5 @@ class AdminProductControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(invalid)))
                 .andExpect(status().isBadRequest());
-    }
-
-    // 5. GET /api/admin/products/{id} → 200 with product body
-    @Test
-    void getProductById_admin_returns200() throws Exception {
-        when(productService.getProductById("123")).thenReturn(sampleResponse("123"));
-
-        mockMvc.perform(get("/api/admin/products/123"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value("123"))
-                .andExpect(jsonPath("$.name").value("Widget"));
     }
 }

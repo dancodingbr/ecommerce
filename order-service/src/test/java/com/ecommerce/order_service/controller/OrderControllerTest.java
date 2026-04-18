@@ -7,6 +7,8 @@ import com.ecommerce.order_service.dto.OrderItemRequest;
 import com.ecommerce.order_service.dto.OrderRequest;
 import com.ecommerce.order_service.dto.OrderResponse;
 import com.ecommerce.order_service.dto.OrderSummaryResponse;
+import com.ecommerce.order_service.exception.OrderAccessDeniedException;
+import com.ecommerce.order_service.exception.OrderNotFoundException;
 import com.ecommerce.order_service.service.OrderService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
@@ -17,17 +19,16 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import jakarta.servlet.ServletException;
-
 import java.math.BigDecimal;
 import java.util.List;
 
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -126,31 +127,30 @@ class OrderControllerTest {
     }
 
     // -----------------------------------------------------------------------
-    // Validation: null userId → 400
+    // Validation: null userId → 400 ProblemDetail with field errors
     // -----------------------------------------------------------------------
     @Test
-    void placeOrder_withNullUserId_returns400() throws Exception {
+    void placeOrder_withNullUserId_returnsProblemDetail() throws Exception {
         OrderItemRequest item = new OrderItemRequest("prod-1", 2, new BigDecimal("9.99"));
         OrderRequest request = new OrderRequest(null, List.of(item));
 
         mockMvc.perform(post("/api/orders")
                         .contentType(MediaType.APPLICATION_JSON)
+                        .accept(MediaType.APPLICATION_PROBLEM_JSON)
                         .content(objectMapper.writeValueAsString(request))
                         .with(jwt().jwt(jwt -> jwt
                                 .subject("user-123")
                                 .claim("email", "test@test.com"))))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.title").value("Bad Request"))
+                .andExpect(jsonPath("$.errors[0].field").value("userId"))
+                .andExpect(jsonPath("$.errors[0].message").value("Customer id is required"));
     }
 
-
     // -----------------------------------------------------------------------
-    // Test 3: service throws RuntimeException → ServletException wrapping it
-    //
-    // When there is no @ControllerAdvice, Spring MVC re-wraps unhandled
-    // RuntimeExceptions in a ServletException and MockMvc propagates that
-    // exception out of perform() rather than converting it to a 500 response.
-    // The correct assertion is therefore to verify the propagated exception
-    // contains the original RuntimeException as its cause.
+    // Service throws RuntimeException → 500 ProblemDetail with safe message
     // -----------------------------------------------------------------------
     @Test
     void placeOrder_whenServiceThrows_returns500() throws Exception {
@@ -159,19 +159,19 @@ class OrderControllerTest {
 
         OrderItemRequest item = new OrderItemRequest("prod-1", 2, new BigDecimal("9.99"));
         OrderRequest request = new OrderRequest("user-123", List.of(item));
-        String requestBody = objectMapper.writeValueAsString(request);
 
-        assertThatThrownBy(() ->
-                mockMvc.perform(post("/api/orders")
+        mockMvc.perform(post("/api/orders")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(requestBody)
+                        .accept(MediaType.APPLICATION_PROBLEM_JSON)
+                        .content(objectMapper.writeValueAsString(request))
                         .with(jwt().jwt(jwt -> jwt
                                 .subject("user-123")
-                                .claim("email", "test@test.com")))))
-                .isInstanceOf(ServletException.class)
-                .cause()
-                .isInstanceOf(RuntimeException.class)
-                .hasMessage("Cart is empty for user: user-123");
+                                .claim("email", "test@test.com"))))
+                .andExpect(status().isInternalServerError())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(500))
+                .andExpect(jsonPath("$.title").value("Internal Server Error"))
+                .andExpect(jsonPath("$.detail").value("An unexpected error occurred. Please try again later."));
     }
 
     // -----------------------------------------------------------------------
@@ -202,5 +202,41 @@ class OrderControllerTest {
     void getOrderDetail_withoutAuthentication_returns401() throws Exception {
         mockMvc.perform(get("/api/orders/1"))
                 .andExpect(status().isUnauthorized());
+    }
+
+    // -----------------------------------------------------------------------
+    // Test: GET /api/orders/{orderId} when order not found → 404 ProblemDetail
+    // -----------------------------------------------------------------------
+    @Test
+    void getOrderDetail_notFound_returns404ProblemDetail() throws Exception {
+        when(orderService.getOrderDetail(eq(999L), anyString()))
+                .thenThrow(new OrderNotFoundException(999L));
+
+        mockMvc.perform(get("/api/orders/999")
+                        .accept(MediaType.APPLICATION_PROBLEM_JSON)
+                        .with(jwt().jwt(jwt -> jwt.subject("user-123"))))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.title").value("Not Found"))
+                .andExpect(jsonPath("$.detail").value("Order not found: 999"));
+    }
+
+    // -----------------------------------------------------------------------
+    // Test: GET /api/orders/{orderId} by wrong user → 403 ProblemDetail
+    // -----------------------------------------------------------------------
+    @Test
+    void getOrderDetail_wrongUser_returns403ProblemDetail() throws Exception {
+        when(orderService.getOrderDetail(eq(1L), anyString()))
+                .thenThrow(new OrderAccessDeniedException(1L));
+
+        mockMvc.perform(get("/api/orders/1")
+                        .accept(MediaType.APPLICATION_PROBLEM_JSON)
+                        .with(jwt().jwt(jwt -> jwt.subject("user-123"))))
+                .andExpect(status().isForbidden())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(403))
+                .andExpect(jsonPath("$.title").value("Forbidden"))
+                .andExpect(jsonPath("$.detail").value("Access denied for order: 1"));
     }
 }

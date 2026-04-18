@@ -20,6 +20,10 @@ spring:
     password: ${ORDER_DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
 
+  mvc:
+    problemdetails:
+      enabled: true
+
   # JPA & Hibernate Configuration
   jpa:
     hibernate:
