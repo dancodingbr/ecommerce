@@ -9,13 +9,18 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.cloud.client.circuitbreaker.CircuitBreaker;
+import org.springframework.cloud.client.circuitbreaker.CircuitBreakerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.server.ResponseStatusException;
 import reactor.core.publisher.Mono;
 
 import java.math.BigDecimal;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
@@ -28,12 +33,16 @@ class CartServiceTest {
     @Mock
     private WebClient webClient;
 
-    @Mock
-    @SuppressWarnings("rawtypes")
-    private WebClient.RequestHeadersUriSpec requestHeadersUriSpec;
+    @Mock @SuppressWarnings("rawtypes")
+    private CircuitBreakerFactory cbFactory;
 
     @Mock
-    @SuppressWarnings("rawtypes")
+    private CircuitBreaker productCb;
+
+    @Mock @SuppressWarnings("rawtypes")
+    private WebClient.RequestHeadersUriSpec requestHeadersUriSpec;
+
+    @Mock @SuppressWarnings("rawtypes")
     private WebClient.RequestHeadersSpec requestHeadersSpec;
 
     @Mock
@@ -43,7 +52,8 @@ class CartServiceTest {
 
     @BeforeEach
     void setUp() {
-        cartService = new CartService(cartRepository, webClient);
+        when(cbFactory.create("product-service")).thenReturn(productCb);
+        cartService = new CartService(cartRepository, webClient, cbFactory);
     }
 
     // -------------------------------------------------------------------------
@@ -90,6 +100,12 @@ class CartServiceTest {
         when(responseSpec.onStatus(any(), any())).thenReturn(responseSpec);
         when(responseSpec.bodyToMono(ProductResponse.class)).thenReturn(Mono.just(mockProduct));
 
+        // Circuit breaker delegates to the supplier
+        when(productCb.run(any(), any())).thenAnswer(inv -> {
+            java.util.function.Supplier<?> supplier = inv.getArgument(0);
+            return supplier.get();
+        });
+
         when(cartRepository.findById("user-1")).thenReturn(Optional.empty());
 
         Cart savedCart = new Cart("user-1");
@@ -115,6 +131,11 @@ class CartServiceTest {
         when(responseSpec.onStatus(any(), any())).thenReturn(responseSpec);
         when(responseSpec.bodyToMono(ProductResponse.class)).thenReturn(Mono.just(mockProduct));
 
+        when(productCb.run(any(), any())).thenAnswer(inv -> {
+            java.util.function.Supplier<?> supplier = inv.getArgument(0);
+            return supplier.get();
+        });
+
         Cart existingCart = new Cart("user-1");
         existingCart.getItems().add(new CartItem("prod-1", 2));
         when(cartRepository.findById("user-1")).thenReturn(Optional.of(existingCart));
@@ -131,6 +152,21 @@ class CartServiceTest {
         verify(cartRepository).save(argThat(cart ->
                 cart.getItems().get(0).getQuantity() == 5
         ));
+    }
+
+    @SuppressWarnings("unchecked")
+    @Test
+    void addToCart_whenProductServiceUnavailable_throwsServiceUnavailable() {
+        // Circuit breaker is open — fallback is invoked
+        when(productCb.run(any(), any())).thenAnswer(inv -> {
+            java.util.function.Function<Throwable, ?> fallback = inv.getArgument(1);
+            return fallback.apply(new RuntimeException("circuit open"));
+        });
+
+        assertThatThrownBy(() -> cartService.addToCart("user-1", "prod-1", 1))
+                .isInstanceOf(ResponseStatusException.class)
+                .satisfies(ex -> assertThat(((ResponseStatusException) ex).getStatusCode())
+                        .isEqualTo(HttpStatus.SERVICE_UNAVAILABLE));
     }
 
     // -------------------------------------------------------------------------

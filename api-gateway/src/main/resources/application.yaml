@@ -104,6 +104,37 @@ springdoc:
       - name: "Notification Service"
         url: "/api/notification/v3/api-docs"
 
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+    instances:
+      product-service:
+        base-config: default
+      cart-service:
+        base-config: default
+      order-service:
+        base-config: default
+      auth-service:
+        base-config: default
+  timelimiter:
+    configs:
+      default:
+        timeout-duration: 10s
+    instances:
+      product-service:
+        base-config: default
+      cart-service:
+        base-config: default
+      order-service:
+        base-config: default
+      auth-service:
+        base-config: default
+
 logging:
   level:
     org.springframework.cloud.gateway: TRACE

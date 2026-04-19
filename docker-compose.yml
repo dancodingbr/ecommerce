@@ -263,8 +263,8 @@ services:
       # RabbitMQ (Maps to spring.rabbitmq.host)
       SPRING_RABBITMQ_HOST: notification-rabbitmq
       SPRING_RABBITMQ_PORT: 5672
-      SPRING_RABBITMQ_USER: ${RABBITMQ_USER}
-      SPRING_RABBITMQ_PASS: ${RABBITMQ_PASSWORD}
+      SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER}
+      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
       # Internal Service Communication:
       SERVICES_CART_SERVICE_URL: http://cart-service:8084
       SERVICES_PRODUCT_SERVICE_URL: http://product-service:8083

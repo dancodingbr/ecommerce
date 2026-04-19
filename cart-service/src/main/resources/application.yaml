@@ -25,6 +25,15 @@ services:
   product-service:
     uri: http://localhost:8083/api/products
 
+resilience4j:
+  circuitbreaker:
+    instances:
+      product-service:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+
 eureka:
   client:
     service-url:
