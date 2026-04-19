@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
-@FeignClient(name = "product-service", url = "${services.product-service.url}")
+@FeignClient(name = "product-service", url = "${services.product-service.url}", fallback = ProductClientFallback.class)
 public interface ProductClient {
 
     // 💡 Fetch all products at once using a list of IDs

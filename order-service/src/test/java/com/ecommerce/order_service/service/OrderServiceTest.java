@@ -33,6 +33,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -263,5 +264,51 @@ class OrderServiceTest {
         assertThatThrownBy(() -> orderService.getOrderDetail(1L, "user-42"))
                 .isInstanceOf(OrderAccessDeniedException.class)
                 .hasMessageContaining("Access denied");
+    }
+
+    // -----------------------------------------------------------------------
+    // Test: cart-service unavailable → exception propagates (fallback throws)
+    // -----------------------------------------------------------------------
+    @Test
+    void placeOrder_whenCartServiceThrows_propagatesException() {
+        when(cartClient.getCartByUserId("user-down"))
+                .thenThrow(new RuntimeException("cart-service unavailable"));
+
+        assertThatThrownBy(() -> orderService.placeOrder("user-down", "any@example.com"))
+                .isInstanceOf(RuntimeException.class)
+                .hasMessageContaining("cart-service unavailable");
+    }
+
+    // -----------------------------------------------------------------------
+    // Test: clearCart fails after order saved → order still completes
+    // -----------------------------------------------------------------------
+    @Test
+    void placeOrder_whenClearCartFails_orderIsStillCompleted() throws Exception {
+        String userId = "user-clear-fails";
+        String productId = "prod-1";
+
+        CartItemResponse cartItem = new CartItemResponse(productId, "Widget", 2, new BigDecimal("9.99"));
+        CartResponse cart = new CartResponse(userId, List.of(cartItem), new BigDecimal("19.98"));
+        ProductResponse product = new ProductResponse(
+                productId, "Widget", "desc", new BigDecimal("9.99"), 50, "Cat", "http://img.jpg");
+
+        when(cartClient.getCartByUserId(userId)).thenReturn(cart);
+        when(productClient.getProductsByIds(anyList())).thenReturn(List.of(product));
+        doThrow(new RuntimeException("cart-service unavailable")).when(cartClient).clearCart(userId);
+
+        when(orderRepository.save(any(Order.class))).thenAnswer(invocation -> {
+            Order o = invocation.getArgument(0);
+            java.lang.reflect.Field idField = Order.class.getDeclaredField("id");
+            idField.setAccessible(true);
+            idField.set(o, 99L);
+            return o;
+        });
+
+        OrderResponse response = orderService.placeOrder(userId, "user@example.com");
+
+        assertThat(response).isNotNull();
+        assertThat(response.orderId()).isEqualTo(99L);
+        verify(orderRepository).save(any(Order.class));
+        verify(orderProducer).sendOrderConfirmation(any());
     }
 }

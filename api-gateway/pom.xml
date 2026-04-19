@@ -152,6 +152,12 @@
 			<artifactId>commons-pool2</artifactId>
 		</dependency>
 
+		<!-- Circuit Breaker: Reactor Resilience4j adapter -->
+		<dependency>
+			<groupId>org.springframework.cloud</groupId>
+			<artifactId>spring-cloud-starter-circuitbreaker-reactor-resilience4j</artifactId>
+		</dependency>
+
 		<!-- Test: WireMock for mocking downstream HTTP services -->
 		<dependency>
 			<groupId>org.springframework.cloud</groupId>
