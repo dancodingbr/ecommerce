@@ -37,9 +37,15 @@ export class Register implements OnInit {
         },
         error: (err: any) => {
           const fieldErrors: { field: string; message: string }[] = err.error?.errors ?? [];
-          const message = fieldErrors.length > 0
-            ? fieldErrors.map(e => `${e.field}: ${e.message}`).join(', ')
-            : (err.error?.detail ?? 'Registration failed. Please try again.');
+          let detail: string | null;
+          if (fieldErrors.length > 0) {
+            detail = fieldErrors.map(e => `The ${e.field} ${e.message}.`).join(' ');
+          } else {
+            detail = err.error?.detail ?? null;
+          }
+          const message = detail
+            ? `Registration failed. Please try again. Details: ${detail}`
+            : 'Registration failed. Please try again.';
           this.notificationService.show(message, 'error');
         },
       });

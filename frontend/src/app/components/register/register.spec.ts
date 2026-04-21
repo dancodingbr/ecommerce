@@ -73,7 +73,7 @@ describe('Register', () => {
       throwError(() => ({
         error: {
           detail: 'Validation failed',
-          errors: [{ field: 'password', message: 'size must be between 8 and 100' }],
+          errors: [{ field: 'password', message: 'size must be between 8 and 64' }],
         },
       }))
     );
@@ -85,7 +85,7 @@ describe('Register', () => {
       password: 'secret123',
     });
     component.onRegister();
-    expect(notificationSpy.show).toHaveBeenCalledWith('password: size must be between 8 and 100', 'error');
+    expect(notificationSpy.show).toHaveBeenCalledWith('Registration failed. Please try again. Details: The password size must be between 8 and 64.', 'error');
   });
 
   it('should fall back to detail message when no field errors are present', () => {
@@ -100,7 +100,7 @@ describe('Register', () => {
       password: 'secret123',
     });
     component.onRegister();
-    expect(notificationSpy.show).toHaveBeenCalledWith('Username already exists.', 'error');
+    expect(notificationSpy.show).toHaveBeenCalledWith('Registration failed. Please try again. Details: Username already exists.', 'error');
   });
 
   it('should fall back to generic message when error has no detail or errors', () => {
