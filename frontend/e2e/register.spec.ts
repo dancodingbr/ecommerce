@@ -31,17 +31,6 @@ test.describe('Registration', () => {
     await expect(page.locator('button[type="submit"]')).toBeDisabled();
   });
 
-  test('Create Account button stays disabled when password is shorter than 8 characters', async ({ page }) => {
-    const user = uniqueUser();
-    await page.goto('/register');
-    await page.fill('input[placeholder="John"]', user.firstName);
-    await page.fill('input[placeholder="Doe"]', user.lastName);
-    await page.fill('input[placeholder="johndoe123"]', user.username);
-    await page.fill('input[type="email"]', user.email);
-    await page.fill('input[type="password"]', 'short');
-    await expect(page.locator('button[type="submit"]')).toBeDisabled();
-  });
-
   test('Create Account button enables once all required fields are filled', async ({ page }) => {
     const user = uniqueUser();
     await page.goto('/register');

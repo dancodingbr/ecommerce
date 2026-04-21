@@ -24,7 +24,7 @@ export class Register implements OnInit {
       lastName: ['', Validators.required],
       username: ['', Validators.required], // Used as login ID
       email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.minLength(8)]],
+      password: ['', Validators.required],
     });
   }
 

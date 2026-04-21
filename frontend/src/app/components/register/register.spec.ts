@@ -118,11 +118,4 @@ describe('Register', () => {
     expect(notificationSpy.show).toHaveBeenCalledWith('Registration failed. Please try again.', 'error');
   });
 
-  it('should require password to be at least 8 characters', () => {
-    component.registerForm.get('password')!.setValue('short');
-    expect(component.registerForm.get('password')!.valid).toBeFalse();
-
-    component.registerForm.get('password')!.setValue('longenough');
-    expect(component.registerForm.get('password')!.valid).toBeTrue();
-  });
 });
