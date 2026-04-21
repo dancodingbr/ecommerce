@@ -488,6 +488,7 @@
           "uma_protection"
         ],
         "realm-management": [
+          "manage-users",
           "view-users",
           "query-users"
         ]

@@ -68,9 +68,14 @@ describe('Register', () => {
     expect(authSpy.register).toHaveBeenCalled();
   });
 
-  it('should show error notification when registration fails', () => {
+  it('should show field-level validation errors from RFC 9457 errors array', () => {
     authSpy.register.and.returnValue(
-      throwError(() => ({ error: { message: 'Username taken' }, statusText: 'Conflict' }))
+      throwError(() => ({
+        error: {
+          detail: 'Validation failed',
+          errors: [{ field: 'password', message: 'size must be between 8 and 64' }],
+        },
+      }))
     );
     component.registerForm.setValue({
       firstName: 'Jane',
@@ -80,6 +85,37 @@ describe('Register', () => {
       password: 'secret123',
     });
     component.onRegister();
-    expect(notificationSpy.show).toHaveBeenCalled();
+    expect(notificationSpy.show).toHaveBeenCalledWith('Registration failed. Please try again. Details: The password size must be between 8 and 64.', 'error');
   });
+
+  it('should fall back to detail message when no field errors are present', () => {
+    authSpy.register.and.returnValue(
+      throwError(() => ({ error: { detail: 'Username already exists.' } }))
+    );
+    component.registerForm.setValue({
+      firstName: 'Jane',
+      lastName: 'Doe',
+      username: 'jane',
+      email: 'jane@example.com',
+      password: 'secret123',
+    });
+    component.onRegister();
+    expect(notificationSpy.show).toHaveBeenCalledWith('Registration failed. Please try again. Details: Username already exists.', 'error');
+  });
+
+  it('should fall back to generic message when error has no detail or errors', () => {
+    authSpy.register.and.returnValue(
+      throwError(() => ({ error: {} }))
+    );
+    component.registerForm.setValue({
+      firstName: 'Jane',
+      lastName: 'Doe',
+      username: 'jane',
+      email: 'jane@example.com',
+      password: 'secret123',
+    });
+    component.onRegister();
+    expect(notificationSpy.show).toHaveBeenCalledWith('Registration failed. Please try again.', 'error');
+  });
+
 });
