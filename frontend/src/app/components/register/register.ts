@@ -24,7 +24,7 @@ export class Register implements OnInit {
       lastName: ['', Validators.required],
       username: ['', Validators.required], // Used as login ID
       email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.minLength(6)]],
+      password: ['', [Validators.required, Validators.minLength(8)]],
     });
   }
 
@@ -36,9 +36,11 @@ export class Register implements OnInit {
           this.router.navigate(['/login'], { queryParams: { registered: 'true' } });
         },
         error: (err: any) => {
-          const backendMessage = err.error?.message || err.statusText;
-          const fullMessage = `Registration failed. Please try again. Details: ${backendMessage}`;
-          this.notificationService.show(fullMessage, 'error');
+          const fieldErrors: { field: string; message: string }[] = err.error?.errors ?? [];
+          const message = fieldErrors.length > 0
+            ? fieldErrors.map(e => `${e.field}: ${e.message}`).join(', ')
+            : (err.error?.detail ?? 'Registration failed. Please try again.');
+          this.notificationService.show(message, 'error');
         },
       });
     }
