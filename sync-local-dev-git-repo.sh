@@ -10,14 +10,10 @@ git fetch --prune origin
 git checkout main
 git reset --hard origin/main
 
-# 3. Delete local branches already merged/deleted on remote
+# 3. Delete all local branches except main
 echo ""
-echo "=== Pruning stale local branches ==="
-git branch -vv \
-  | grep ': gone]' \
-  | awk '{print $1}' \
-  | xargs -r git branch -d 2>/dev/null \
-  || true
+echo "=== Pruning local branches (keeping only main) ==="
+git branch | grep -v '^\* main$' | xargs -r git branch -D
 
 echo ""
 echo "=== Done. Local repo is in sync with origin/main ==="
