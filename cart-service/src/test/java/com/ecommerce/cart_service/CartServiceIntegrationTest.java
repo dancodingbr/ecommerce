@@ -1,7 +1,6 @@
 package com.ecommerce.cart_service;
 
 import com.ecommerce.cart_service.dto.ProductResponse;
-import com.ecommerce.cart_service.model.Cart;
 import com.ecommerce.cart_service.repository.CartRepository;
 import com.ecommerce.cart_service.service.CartService;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,6 +15,7 @@ import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import reactor.core.publisher.Mono;
+import reactor.test.StepVerifier;
 
 import java.math.BigDecimal;
 
@@ -38,15 +38,12 @@ class CartServiceIntegrationTest {
     static void redisProperties(DynamicPropertyRegistry registry) {
         registry.add("spring.data.redis.host", redis::getHost);
         registry.add("spring.data.redis.port", () -> redis.getMappedPort(6379));
-        // Prevent loading .env file so tests remain self-contained
         registry.add("spring.config.import", () -> "");
-        // Provide placeholder values for required @Value fields
         registry.add("services.product-service.uri", () -> "http://localhost:9999/api/products");
         registry.add("keycloak.token-uri", () -> "http://localhost:9999/token");
         registry.add("keycloak.users-uri", () -> "http://localhost:9999/users");
         registry.add("keycloak.client-id", () -> "test-client");
         registry.add("keycloak.client-secret", () -> "test-secret");
-        // Disable Eureka registration during tests
         registry.add("eureka.client.enabled", () -> "false");
     }
 
@@ -72,10 +69,8 @@ class CartServiceIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        // Clear Redis between tests
         cartRepository.deleteAll();
 
-        // Wire WebClient chain so addToCart can call the product-service
         doReturn(requestHeadersUriSpec).when(webClient).get();
         when(requestHeadersUriSpec.uri(anyString(), anyString())).thenReturn(requestHeadersSpec);
         when(requestHeadersSpec.retrieve()).thenReturn(responseSpec);
@@ -90,14 +85,16 @@ class CartServiceIntegrationTest {
 
     @Test
     void addAndRetrieveCart_success() {
-        cartService.addToCart("user-it-1", "prod-1", 2);
+        cartService.addToCart("user-it-1", "prod-1", 2).block();
 
-        Cart retrieved = cartService.getCart("user-it-1");
-
-        assertThat(retrieved.getUserId()).isEqualTo("user-it-1");
-        assertThat(retrieved.getItems()).hasSize(1);
-        assertThat(retrieved.getItems().get(0).getProductId()).isEqualTo("prod-1");
-        assertThat(retrieved.getItems().get(0).getQuantity()).isEqualTo(2);
+        StepVerifier.create(cartService.getCart("user-it-1"))
+                .assertNext(cart -> {
+                    assertThat(cart.getUserId()).isEqualTo("user-it-1");
+                    assertThat(cart.getItems()).hasSize(1);
+                    assertThat(cart.getItems().get(0).getProductId()).isEqualTo("prod-1");
+                    assertThat(cart.getItems().get(0).getQuantity()).isEqualTo(2);
+                })
+                .verifyComplete();
     }
 
     // -------------------------------------------------------------------------
@@ -106,12 +103,12 @@ class CartServiceIntegrationTest {
 
     @Test
     void removeItem_persistsCorrectly() {
-        cartService.addToCart("user-it-2", "prod-1", 3);
+        cartService.addToCart("user-it-2", "prod-1", 3).block();
+        cartService.removeItem("user-it-2", "prod-1").block();
 
-        cartService.removeItem("user-it-2", "prod-1");
-
-        Cart cart = cartService.getCart("user-it-2");
-        assertThat(cart.getItems()).isEmpty();
+        StepVerifier.create(cartService.getCart("user-it-2"))
+                .assertNext(cart -> assertThat(cart.getItems()).isEmpty())
+                .verifyComplete();
     }
 
     // -------------------------------------------------------------------------
@@ -120,14 +117,13 @@ class CartServiceIntegrationTest {
 
     @Test
     void clearCart_removesFromRedis() {
-        cartService.addToCart("user-it-3", "prod-1", 1);
+        cartService.addToCart("user-it-3", "prod-1", 1).block();
+        cartService.clearCart("user-it-3").block();
 
-        cartService.clearCart("user-it-3");
+        StepVerifier.create(cartService.getCart("user-it-3"))
+                .assertNext(cart -> assertThat(cart.getItems()).isEmpty())
+                .verifyComplete();
 
-        // getCart returns a new empty cart when nothing is found in Redis
-        Cart cart = cartService.getCart("user-it-3");
-        assertThat(cart.getItems()).isEmpty();
-        // Confirm the key is gone from the repository
         assertThat(cartRepository.findById("user-it-3")).isEmpty();
     }
 }

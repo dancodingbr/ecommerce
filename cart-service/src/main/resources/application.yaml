@@ -6,7 +6,7 @@ spring:
     import: optional:file:.env[.properties]
   application:
     name: cart-service
-  mvc:
+  webflux:
     problemdetails:
       enabled: true
   data:
