@@ -1,34 +1,31 @@
 package com.ecommerce.cart_service.controller;
 
 import com.ecommerce.cart_service.dto.CartItemRequest;
+import com.ecommerce.cart_service.exception.GlobalExceptionHandler;
 import com.ecommerce.cart_service.model.Cart;
 import com.ecommerce.cart_service.model.CartItem;
 import com.ecommerce.cart_service.service.CartService;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.boot.webflux.test.autoconfigure.WebFluxTest;
+import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.reactive.server.WebTestClient;
 import org.springframework.web.server.ResponseStatusException;
+import reactor.core.publisher.Mono;
 
-import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WebMvcTest(CartController.class)
-@AutoConfigureMockMvc(addFilters = false)
+@WebFluxTest(CartController.class)
+@AutoConfigureWebTestClient
+@Import(GlobalExceptionHandler.class)
 class CartControllerTest {
 
     @Autowired
-    private MockMvc mockMvc;
-
-    @Autowired
-    private ObjectMapper objectMapper;
+    private WebTestClient webTestClient;
 
     @MockitoBean
     private CartService cartService;
@@ -38,17 +35,19 @@ class CartControllerTest {
     // -------------------------------------------------------------------------
 
     @Test
-    void getCart_returns200() throws Exception {
+    void getCart_returns200() {
         Cart cart = new Cart("user-1");
         cart.getItems().add(new CartItem("prod-1", 2));
 
-        when(cartService.getCart("user-1")).thenReturn(cart);
+        when(cartService.getCart("user-1")).thenReturn(Mono.just(cart));
 
-        mockMvc.perform(get("/api/cart/user-1"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.userId").value("user-1"))
-                .andExpect(jsonPath("$.items[0].productId").value("prod-1"))
-                .andExpect(jsonPath("$.items[0].quantity").value(2));
+        webTestClient.get().uri("/api/cart/user-1")
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.userId").isEqualTo("user-1")
+                .jsonPath("$.items[0].productId").isEqualTo("prod-1")
+                .jsonPath("$.items[0].quantity").isEqualTo(2);
     }
 
     // -------------------------------------------------------------------------
@@ -56,20 +55,22 @@ class CartControllerTest {
     // -------------------------------------------------------------------------
 
     @Test
-    void addToCart_returns201() throws Exception {
+    void addToCart_returns201() {
         CartItemRequest request = new CartItemRequest("prod-1", 3);
 
         Cart cart = new Cart("user-1");
         cart.getItems().add(new CartItem("prod-1", 3));
 
-        when(cartService.addToCart("user-1", "prod-1", 3)).thenReturn(cart);
+        when(cartService.addToCart("user-1", "prod-1", 3)).thenReturn(Mono.just(cart));
 
-        mockMvc.perform(post("/api/cart/user-1/items")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.items[0].productId").value("prod-1"))
-                .andExpect(jsonPath("$.items[0].quantity").value(3));
+        webTestClient.post().uri("/api/cart/user-1/items")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(request)
+                .exchange()
+                .expectStatus().isCreated()
+                .expectBody()
+                .jsonPath("$.items[0].productId").isEqualTo("prod-1")
+                .jsonPath("$.items[0].quantity").isEqualTo(3);
     }
 
     // -------------------------------------------------------------------------
@@ -77,39 +78,43 @@ class CartControllerTest {
     // -------------------------------------------------------------------------
 
     @Test
-    void addToCart_withBlankProductId_returnsProblemDetail() throws Exception {
+    void addToCart_withBlankProductId_returnsProblemDetail() {
         CartItemRequest request = new CartItemRequest("", 1);
 
-        mockMvc.perform(post("/api/cart/user-1/items")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .accept(MediaType.APPLICATION_PROBLEM_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isBadRequest())
-                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
-                .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.title").value("Bad Request"))
-                .andExpect(jsonPath("$.errors").isArray())
-                .andExpect(jsonPath("$.errors[0].field").value("productId"));
+        webTestClient.post().uri("/api/cart/user-1/items")
+                .contentType(MediaType.APPLICATION_JSON)
+                .accept(MediaType.APPLICATION_PROBLEM_JSON)
+                .bodyValue(request)
+                .exchange()
+                .expectStatus().isBadRequest()
+                .expectHeader().contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .expectBody()
+                .jsonPath("$.status").isEqualTo(400)
+                .jsonPath("$.title").isEqualTo("Bad Request")
+                .jsonPath("$.errors").isArray()
+                .jsonPath("$.errors[0].field").isEqualTo("productId");
     }
 
     @Test
-    void addToCart_withZeroQuantity_returns400() throws Exception {
+    void addToCart_withZeroQuantity_returns400() {
         CartItemRequest request = new CartItemRequest("prod-1", 0);
 
-        mockMvc.perform(post("/api/cart/user-1/items")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isBadRequest());
+        webTestClient.post().uri("/api/cart/user-1/items")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(request)
+                .exchange()
+                .expectStatus().isBadRequest();
     }
 
     @Test
-    void addToCart_withNegativeQuantity_returns400() throws Exception {
+    void addToCart_withNegativeQuantity_returns400() {
         CartItemRequest request = new CartItemRequest("prod-1", -5);
 
-        mockMvc.perform(post("/api/cart/user-1/items")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isBadRequest());
+        webTestClient.post().uri("/api/cart/user-1/items")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(request)
+                .exchange()
+                .expectStatus().isBadRequest();
     }
 
     // -------------------------------------------------------------------------
@@ -117,19 +122,21 @@ class CartControllerTest {
     // -------------------------------------------------------------------------
 
     @Test
-    void addToCart_productNotFound_returns404ProblemDetail() throws Exception {
+    void addToCart_productNotFound_returns404ProblemDetail() {
         CartItemRequest request = new CartItemRequest("nonexistent", 1);
         when(cartService.addToCart("user-1", "nonexistent", 1))
-                .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found in Catalog"));
+                .thenReturn(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found in Catalog")));
 
-        mockMvc.perform(post("/api/cart/user-1/items")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .accept(MediaType.APPLICATION_PROBLEM_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isNotFound())
-                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
-                .andExpect(jsonPath("$.status").value(404))
-                .andExpect(jsonPath("$.detail").value("Product not found in Catalog"));
+        webTestClient.post().uri("/api/cart/user-1/items")
+                .contentType(MediaType.APPLICATION_JSON)
+                .accept(MediaType.APPLICATION_PROBLEM_JSON)
+                .bodyValue(request)
+                .exchange()
+                .expectStatus().isNotFound()
+                .expectHeader().contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .expectBody()
+                .jsonPath("$.status").isEqualTo(404)
+                .jsonPath("$.detail").isEqualTo("Product not found in Catalog");
     }
 
     // -------------------------------------------------------------------------
@@ -137,15 +144,17 @@ class CartControllerTest {
     // -------------------------------------------------------------------------
 
     @Test
-    void removeItem_returns200() throws Exception {
+    void removeItem_returns200() {
         Cart cart = new Cart("user-1");
 
-        when(cartService.removeItem("user-1", "prod-1")).thenReturn(cart);
+        when(cartService.removeItem("user-1", "prod-1")).thenReturn(Mono.just(cart));
 
-        mockMvc.perform(delete("/api/cart/user-1/items/prod-1"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.userId").value("user-1"))
-                .andExpect(jsonPath("$.items").isEmpty());
+        webTestClient.delete().uri("/api/cart/user-1/items/prod-1")
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.userId").isEqualTo("user-1")
+                .jsonPath("$.items").isEmpty();
     }
 
     // -------------------------------------------------------------------------
@@ -153,11 +162,12 @@ class CartControllerTest {
     // -------------------------------------------------------------------------
 
     @Test
-    void clearCart_returns204() throws Exception {
-        doNothing().when(cartService).clearCart("user-1");
+    void clearCart_returns204() {
+        when(cartService.clearCart("user-1")).thenReturn(Mono.empty());
 
-        mockMvc.perform(delete("/api/cart/user-1"))
-                .andExpect(status().isNoContent());
+        webTestClient.delete().uri("/api/cart/user-1")
+                .exchange()
+                .expectStatus().isNoContent();
     }
 
     // -------------------------------------------------------------------------
@@ -165,15 +175,16 @@ class CartControllerTest {
     // -------------------------------------------------------------------------
 
     @Test
-    void updateQuantity_returns200() throws Exception {
+    void updateQuantity_returns200() {
         Cart cart = new Cart("user-1");
         cart.getItems().add(new CartItem("prod-1", 10));
 
-        when(cartService.updateQuantity("user-1", "prod-1", 10)).thenReturn(cart);
+        when(cartService.updateQuantity("user-1", "prod-1", 10)).thenReturn(Mono.just(cart));
 
-        mockMvc.perform(patch("/api/cart/user-1/items/prod-1")
-                        .param("quantity", "10"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.items[0].quantity").value(10));
+        webTestClient.patch().uri("/api/cart/user-1/items/prod-1?quantity=10")
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.items[0].quantity").isEqualTo(10);
     }
 }

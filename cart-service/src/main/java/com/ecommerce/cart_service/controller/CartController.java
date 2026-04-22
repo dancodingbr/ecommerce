@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import reactor.core.publisher.Mono;
 
 @RestController
 @RequestMapping("/api/cart")
@@ -17,34 +18,32 @@ public class CartController {
     private final CartService cartService;
 
     @GetMapping("/{userId}")
-    @ResponseStatus(HttpStatus.OK)
-    public ResponseEntity<Cart> getCart(@PathVariable String userId) {
-        Cart cart = cartService.getCart(userId);
-        return ResponseEntity.ok(cart);
+    public Mono<ResponseEntity<Cart>> getCart(@PathVariable String userId) {
+        return cartService.getCart(userId).map(ResponseEntity::ok);
     }
 
     @PostMapping("/{userId}/items")
     @ResponseStatus(HttpStatus.CREATED)
-    public Cart addItemToCart(@PathVariable String userId, @Valid @RequestBody CartItemRequest cartItemRequest) {
+    public Mono<Cart> addItemToCart(@PathVariable String userId, @Valid @RequestBody CartItemRequest cartItemRequest) {
         return cartService.addToCart(userId, cartItemRequest.productId(), cartItemRequest.quantity());
     }
 
     @DeleteMapping("/{userId}/items/{productId}")
-    public ResponseEntity<Cart> removeItem(@PathVariable String userId, @PathVariable String productId) {
-        return ResponseEntity.ok(cartService.removeItem(userId, productId));
+    public Mono<ResponseEntity<Cart>> removeItem(@PathVariable String userId, @PathVariable String productId) {
+        return cartService.removeItem(userId, productId).map(ResponseEntity::ok);
     }
 
     @DeleteMapping("/{userId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void clearCart(@PathVariable String userId) {
-        cartService.clearCart(userId);
+    public Mono<Void> clearCart(@PathVariable String userId) {
+        return cartService.clearCart(userId);
     }
 
     @PatchMapping("/{userId}/items/{productId}")
-    public ResponseEntity<Cart> updateQuantity(
+    public Mono<ResponseEntity<Cart>> updateQuantity(
             @PathVariable String userId,
             @PathVariable String productId,
             @RequestParam int quantity) {
-        return ResponseEntity.ok(cartService.updateQuantity(userId, productId, quantity));
+        return cartService.updateQuantity(userId, productId, quantity).map(ResponseEntity::ok);
     }
 }
