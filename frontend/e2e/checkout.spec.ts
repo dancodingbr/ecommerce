@@ -67,6 +67,60 @@ test.describe('Checkout — Phase 2: Checkout', () => {
     await expect(page.locator('button:has-text("Checkout")')).not.toBeVisible();
   });
 
+  test('checkout mutation sends a UUID as idempotencyKey', async ({ page }) => {
+    await addFirstProductToCart(page);
+    await page.goto('/checkout');
+
+    let capturedKey: string | undefined;
+    await page.route('**/graphql', async (route, request) => {
+      const body = request.postDataJSON();
+      if (body?.operationName === 'Checkout') {
+        capturedKey = body.variables?.input?.idempotencyKey;
+      }
+      await route.continue();
+    });
+
+    await page.waitForSelector('button:has-text("Confirm Purchase")', { timeout: 8000 });
+    await page.click('button:has-text("Confirm Purchase")');
+    await page.waitForURL(/order-success/, { timeout: 20000 });
+
+    expect(capturedKey).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+  });
+
+  test('same idempotency key returns the same order reference', async ({ page }) => {
+    await addFirstProductToCart(page);
+    await page.goto('/checkout');
+
+    let capturedKey: string | undefined;
+    await page.route('**/graphql', async (route, request) => {
+      const body = request.postDataJSON();
+      if (body?.operationName === 'Checkout') {
+        capturedKey ??= body.variables?.input?.idempotencyKey;
+      }
+      await route.continue();
+    });
+
+    await page.waitForSelector('button:has-text("Confirm Purchase")', { timeout: 8000 });
+    await page.click('button:has-text("Confirm Purchase")');
+    await page.waitForURL(/order-success/, { timeout: 20000 });
+    const firstOrderRef = await page.locator('span.font-mono').textContent();
+
+    // Second checkout: inject the same key so the service deduplicates
+    await addFirstProductToCart(page);
+    await page.goto('/checkout');
+    await page.evaluate(
+      (key) => sessionStorage.setItem('checkout_idempotency_key', key!),
+      capturedKey
+    );
+
+    await page.waitForSelector('button:has-text("Confirm Purchase")', { timeout: 8000 });
+    await page.click('button:has-text("Confirm Purchase")');
+    await page.waitForURL(/order-success/, { timeout: 20000 });
+    const secondOrderRef = await page.locator('span.font-mono').textContent();
+
+    expect(secondOrderRef).toBe(firstOrderRef);
+  });
+
 });
 
 // Phase 3: Post-Purchase

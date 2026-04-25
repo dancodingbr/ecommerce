@@ -87,7 +87,7 @@ class OrderClientCircuitBreakerTest {
         when(circuitBreaker.run(any(Mono.class), any()))
                 .thenReturn(Mono.error(new RuntimeException("circuit open")));
 
-        CheckoutInput input = new CheckoutInput("user-1");
+        CheckoutInput input = new CheckoutInput("user-1", "idem-key-test");
         StepVerifier.create(
                 orderClient.checkout(input)
                         .contextWrite(ReactiveSecurityContextHolder.withSecurityContext(securityContext()))

@@ -51,16 +51,16 @@ const ORDER_DETAIL_QUERY = gql`
 export class OrderService {
   private apollo = inject(Apollo);
 
-  // Track loading state globally or locally
   readonly isCheckoutProcessing = signal(false);
 
-  checkout(userId: string): Observable<OrderResponse> {
+  checkout(userId: string, idempotencyKey: string): Observable<OrderResponse> {
     return this.apollo
       .mutate<{ checkout: OrderResponse }>({
         mutation: CHECKOUT_MUTATION,
         variables: {
           input: {
-            userId: userId,
+            userId,
+            idempotencyKey,
           }
         },
       })

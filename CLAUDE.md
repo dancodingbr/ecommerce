@@ -120,6 +120,16 @@ Apply KISS, YAGNI, AHA (prefer over DRY when readability improves), and SOLID to
 ## Testing
 
 - No task is "Done" without a 100% pass rate on all new logic.
+- **E2E tests are first-class citizens:** When planning any feature that touches user-facing flows, always include automated Playwright E2E tests as part of the plan. Write the actual test code in the plan (not prose descriptions). Manual smoke testing during user validation is supplementary only — it does not replace automated E2E coverage.
+
+## Debugging & Troubleshooting Protocol
+
+When a runtime bug is reported (e.g., "it fails when I click X"):
+
+1. **Collect concrete evidence first — before hypothesizing.** Identify the closest observable artifact to the failure (logs, request/response payloads, stack traces, test output) and gather it before forming any theory.
+2. **Cap the investigation at 2 hypotheses.** If two hypotheses do not produce a confirmed fix, stop reasoning and request more evidence (step 1). Do not continue guessing.
+3. **Prefer defensive coding at write-time.** Any assumption about the runtime environment (API availability, external state, third-party behavior) must be validated or guarded at the time of writing — not fixed reactively after a bug report.
+4. **Distinguish environment differences early.** When the same code behaves differently in two environments (CI vs local, test vs browser, dev vs prod), treat the environment delta as the first investigable variable, not the code.
 
 ## Quality Gates
 

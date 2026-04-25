@@ -30,6 +30,8 @@ describe('Checkout', () => {
   };
 
   beforeEach(async () => {
+    sessionStorage.clear();
+
     const cartState = signal<CartResponse | null>(mockCart);
 
     cartServiceMock = {
@@ -65,13 +67,38 @@ describe('Checkout', () => {
     fixture.detectChanges();
   });
 
+  afterEach(() => {
+    sessionStorage.clear();
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should call orderService.checkout when placeOrder() is called', () => {
+  it('should call orderService.checkout with userId and a generated idempotencyKey', () => {
     component.placeOrder();
-    expect(orderServiceMock.checkout).toHaveBeenCalledWith('user-1');
+    expect(orderServiceMock.checkout).toHaveBeenCalledWith('user-1', jasmine.any(String));
+    const [, key] = orderServiceMock.checkout.calls.mostRecent().args;
+    expect(key.length).toBeGreaterThan(0);
+  });
+
+  it('should use the same idempotencyKey on retry (key preserved in sessionStorage)', () => {
+    // First attempt FAILS — key is not cleared from sessionStorage
+    orderServiceMock.checkout.and.returnValue(throwError(() => new Error('network error')));
+    component.placeOrder();
+    const [, firstKey] = orderServiceMock.checkout.calls.mostRecent().args;
+
+    // Second attempt (retry) — should use the same key
+    orderServiceMock.checkout.and.returnValue(of(mockOrder));
+    component.placeOrder();
+    const [, secondKey] = orderServiceMock.checkout.calls.mostRecent().args;
+
+    expect(secondKey).toBe(firstKey);
+  });
+
+  it('should clear idempotencyKey from sessionStorage after a successful order', () => {
+    component.placeOrder();
+    expect(sessionStorage.getItem('checkout_idempotency_key')).toBeNull();
   });
 
   it('should show error notification when checkout fails', () => {

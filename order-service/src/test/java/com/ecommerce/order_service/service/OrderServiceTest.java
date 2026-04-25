@@ -22,11 +22,13 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -34,6 +36,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -60,10 +63,10 @@ class OrderServiceTest {
     // -----------------------------------------------------------------------
     @Test
     void placeOrder_success() {
-        // Arrange
         String userId = "user-42";
         String userEmail = "buyer@example.com";
         String productId = "prod-1";
+        String idempotencyKey = "idem-key-test";
 
         CartItemResponse cartItem = new CartItemResponse(productId, "Widget", 2, new BigDecimal("9.99"));
         CartResponse cart = new CartResponse(userId, List.of(cartItem), new BigDecimal("19.98"));
@@ -72,28 +75,24 @@ class OrderServiceTest {
                 productId, "Widget", "A fine widget",
                 new BigDecimal("9.99"), 100, "Gadgets", "https://example.com/widget.jpg");
 
+        when(orderRepository.findByIdempotencyKey(idempotencyKey)).thenReturn(Optional.empty());
         when(cartClient.getCartByUserId(userId)).thenReturn(cart);
         when(productClient.getProductsByIds(anyList())).thenReturn(List.of(product));
 
-        // Save must return the argument with an id set so orderReference can be built
         when(orderRepository.save(any(Order.class))).thenAnswer(invocation -> {
             Order o = invocation.getArgument(0);
-            // Simulate DB-generated id
             java.lang.reflect.Field idField = Order.class.getDeclaredField("id");
             idField.setAccessible(true);
             idField.set(o, 1L);
             return o;
         });
 
-        // Act
-        OrderResponse response = orderService.placeOrder(userId, userEmail);
+        OrderResponse response = orderService.placeOrder(userId, userEmail, idempotencyKey);
 
-        // Assert — return value
         assertThat(response.orderId()).isEqualTo(1L);
         assertThat(response.userEmail()).isEqualTo(userEmail);
         assertThat(response.orderReference()).isNotBlank();
 
-        // Assert — Order entity passed to save()
         ArgumentCaptor<Order> orderCaptor = ArgumentCaptor.forClass(Order.class);
         verify(orderRepository).save(orderCaptor.capture());
         Order saved = orderCaptor.getValue();
@@ -101,10 +100,10 @@ class OrderServiceTest {
         assertThat(saved.getStatus()).isEqualTo(OrderStatus.PENDING);
         assertThat(saved.getItems()).hasSize(1);
         assertThat(saved.getTotal()).isEqualByComparingTo(new BigDecimal("19.98"));
+        assertThat(saved.getIdempotencyKey()).isEqualTo(idempotencyKey);
         assertThat(saved.getItems().get(0).getProductName()).isEqualTo("Widget");
         assertThat(saved.getItems().get(0).getImageUrl()).isEqualTo("https://example.com/widget.jpg");
 
-        // Assert — event published with correct email
         ArgumentCaptor<com.ecommerce.order_service.event.OrderPlacedEvent> eventCaptor =
                 ArgumentCaptor.forClass(com.ecommerce.order_service.event.OrderPlacedEvent.class);
         verify(orderProducer).sendOrderConfirmation(eventCaptor.capture());
@@ -113,36 +112,109 @@ class OrderServiceTest {
     }
 
     // -----------------------------------------------------------------------
-    // Test 2: empty cart items list → RuntimeException
+    // Test: duplicate idempotency key → returns existing order, no new save
+    // -----------------------------------------------------------------------
+    @Test
+    void placeOrder_withExistingIdempotencyKey_returnsExistingOrder() {
+        String userId = "user-42";
+        String userEmail = "buyer@example.com";
+        String idempotencyKey = "idem-key-duplicate";
+
+        Order existingOrder = Order.builder()
+                .id(7L)
+                .userId(userId)
+                .total(new BigDecimal("19.98"))
+                .status(OrderStatus.PENDING)
+                .orderDate(LocalDateTime.of(2026, 4, 1, 10, 0))
+                .items(new java.util.ArrayList<>())
+                .build();
+        existingOrder.setIdempotencyKey(idempotencyKey);
+
+        when(orderRepository.findByIdempotencyKey(idempotencyKey)).thenReturn(Optional.of(existingOrder));
+
+        OrderResponse response = orderService.placeOrder(userId, userEmail, idempotencyKey);
+
+        assertThat(response.orderId()).isEqualTo(7L);
+        assertThat(response.orderReference()).isEqualTo("ORD-2026-0000007");
+        assertThat(response.userEmail()).isEqualTo(userEmail);
+
+        verify(orderRepository, never()).save(any());
+        verify(cartClient, never()).getCartByUserId(anyString());
+        verify(orderProducer, never()).sendOrderConfirmation(any());
+    }
+
+    // -----------------------------------------------------------------------
+    // Test: concurrent duplicate (save throws DataIntegrityViolationException)
+    //       → fetches existing order and returns it
+    // -----------------------------------------------------------------------
+    @Test
+    void placeOrder_concurrentDuplicate_returnsExistingOrder() throws Exception {
+        String userId = "user-42";
+        String userEmail = "buyer@example.com";
+        String productId = "prod-1";
+        String idempotencyKey = "idem-key-concurrent";
+
+        CartItemResponse cartItem = new CartItemResponse(productId, "Widget", 1, new BigDecimal("9.99"));
+        CartResponse cart = new CartResponse(userId, List.of(cartItem), new BigDecimal("9.99"));
+        ProductResponse product = new ProductResponse(
+                productId, "Widget", "desc", new BigDecimal("9.99"), 10, "Cat", "http://img.jpg");
+
+        Order existingOrder = Order.builder()
+                .id(5L)
+                .userId(userId)
+                .total(new BigDecimal("9.99"))
+                .status(OrderStatus.PENDING)
+                .orderDate(LocalDateTime.of(2026, 4, 1, 10, 0))
+                .items(new java.util.ArrayList<>())
+                .build();
+        existingOrder.setIdempotencyKey(idempotencyKey);
+
+        // First check: key not found yet (concurrent race)
+        // Second check (after save fails): finds the winner
+        when(orderRepository.findByIdempotencyKey(idempotencyKey))
+                .thenReturn(Optional.empty())
+                .thenReturn(Optional.of(existingOrder));
+
+        when(cartClient.getCartByUserId(userId)).thenReturn(cart);
+        when(productClient.getProductsByIds(anyList())).thenReturn(List.of(product));
+        when(orderRepository.save(any(Order.class)))
+                .thenThrow(new DataIntegrityViolationException("duplicate key value: idempotency_key"));
+
+        OrderResponse response = orderService.placeOrder(userId, userEmail, idempotencyKey);
+
+        assertThat(response.orderId()).isEqualTo(5L);
+        assertThat(response.orderReference()).isEqualTo("ORD-2026-0000005");
+        assertThat(response.userEmail()).isEqualTo(userEmail);
+    }
+
+    // -----------------------------------------------------------------------
+    // Test 2: empty cart items list → BusinessException
     // -----------------------------------------------------------------------
     @Test
     void placeOrder_emptyCart_throwsBusinessException() {
         String userId = "user-empty";
         CartResponse emptyCart = new CartResponse(userId, Collections.emptyList(), BigDecimal.ZERO);
 
+        when(orderRepository.findByIdempotencyKey(anyString())).thenReturn(Optional.empty());
         when(cartClient.getCartByUserId(userId)).thenReturn(emptyCart);
 
-        assertThatThrownBy(() -> orderService.placeOrder(userId, "any@example.com"))
+        assertThatThrownBy(() -> orderService.placeOrder(userId, "any@example.com", "idem-key-empty"))
                 .isInstanceOf(BusinessException.class)
                 .hasMessageContaining("Cart is empty");
     }
 
     // -----------------------------------------------------------------------
     // Test 3: null cart items → NullPointerException
-    //
-    // The production guard is `cart.items().isEmpty()`, so a null items list
-    // causes a NullPointerException before the explicit RuntimeException is
-    // reached.  The test verifies that any call with null items blows up
-    // rather than silently processing an order.
     // -----------------------------------------------------------------------
     @Test
     void placeOrder_nullCartItems_throwsRuntimeException() {
         String userId = "user-null";
         CartResponse nullItemsCart = new CartResponse(userId, null, BigDecimal.ZERO);
 
+        when(orderRepository.findByIdempotencyKey(anyString())).thenReturn(Optional.empty());
         when(cartClient.getCartByUserId(userId)).thenReturn(nullItemsCart);
 
-        assertThatThrownBy(() -> orderService.placeOrder(userId, "any@example.com"))
+        assertThatThrownBy(() -> orderService.placeOrder(userId, "any@example.com", "idem-key-null"))
                 .isInstanceOf(NullPointerException.class);
     }
 
@@ -186,7 +258,7 @@ class OrderServiceTest {
     }
 
     // -----------------------------------------------------------------------
-    // Test 4: product not returned by ProductClient → RuntimeException
+    // Test 4: product not returned by ProductClient → BusinessException
     // -----------------------------------------------------------------------
     @Test
     void placeOrder_missingProductPrice_throwsBusinessException() {
@@ -196,11 +268,11 @@ class OrderServiceTest {
         CartItemResponse cartItem = new CartItemResponse(productId, "Ghost Product", 1, new BigDecimal("5.00"));
         CartResponse cart = new CartResponse(userId, List.of(cartItem), new BigDecimal("5.00"));
 
+        when(orderRepository.findByIdempotencyKey(anyString())).thenReturn(Optional.empty());
         when(cartClient.getCartByUserId(userId)).thenReturn(cart);
-        // ProductClient returns empty list → no price entry for productId
         when(productClient.getProductsByIds(anyList())).thenReturn(Collections.emptyList());
 
-        assertThatThrownBy(() -> orderService.placeOrder(userId, "ghost@example.com"))
+        assertThatThrownBy(() -> orderService.placeOrder(userId, "ghost@example.com", "idem-key-missing"))
                 .isInstanceOf(BusinessException.class)
                 .hasMessageContaining("Price invalid");
     }
@@ -267,14 +339,15 @@ class OrderServiceTest {
     }
 
     // -----------------------------------------------------------------------
-    // Test: cart-service unavailable → exception propagates (fallback throws)
+    // Test: cart-service unavailable → exception propagates
     // -----------------------------------------------------------------------
     @Test
     void placeOrder_whenCartServiceThrows_propagatesException() {
+        when(orderRepository.findByIdempotencyKey(anyString())).thenReturn(Optional.empty());
         when(cartClient.getCartByUserId("user-down"))
                 .thenThrow(new RuntimeException("cart-service unavailable"));
 
-        assertThatThrownBy(() -> orderService.placeOrder("user-down", "any@example.com"))
+        assertThatThrownBy(() -> orderService.placeOrder("user-down", "any@example.com", "idem-key-down"))
                 .isInstanceOf(RuntimeException.class)
                 .hasMessageContaining("cart-service unavailable");
     }
@@ -292,6 +365,7 @@ class OrderServiceTest {
         ProductResponse product = new ProductResponse(
                 productId, "Widget", "desc", new BigDecimal("9.99"), 50, "Cat", "http://img.jpg");
 
+        when(orderRepository.findByIdempotencyKey(anyString())).thenReturn(Optional.empty());
         when(cartClient.getCartByUserId(userId)).thenReturn(cart);
         when(productClient.getProductsByIds(anyList())).thenReturn(List.of(product));
         doThrow(new RuntimeException("cart-service unavailable")).when(cartClient).clearCart(userId);
@@ -304,7 +378,7 @@ class OrderServiceTest {
             return o;
         });
 
-        OrderResponse response = orderService.placeOrder(userId, "user@example.com");
+        OrderResponse response = orderService.placeOrder(userId, "user@example.com", "idem-key-clear-fails");
 
         assertThat(response).isNotNull();
         assertThat(response.orderId()).isEqualTo(99L);

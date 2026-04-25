@@ -130,6 +130,7 @@ type CartItem {
 
 input CheckoutInput {
     userId: String!
+    idempotencyKey: String!
 }
 
 type OrderResponse {
