@@ -26,7 +26,7 @@ public class OrderController {
     public OrderResponse placeOrder(@Valid @RequestBody OrderRequest orderRequest, @AuthenticationPrincipal Jwt jwt) {
         String userId = jwt.getSubject();
         String userEmail = jwt.getClaimAsString("email");
-        return orderService.placeOrder(userId, userEmail);
+        return orderService.placeOrder(userId, userEmail, orderRequest.idempotencyKey());
     }
 
     @GetMapping("/my")

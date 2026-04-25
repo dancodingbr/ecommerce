@@ -34,7 +34,7 @@ describe('OrderService', () => {
 
   it('checkout() should return an order response with correct fields', (done) => {
     const service = TestBed.inject(OrderService);
-    service.checkout('user-1').subscribe((order: OrderResponse) => {
+    service.checkout('user-1', 'idem-key-test').subscribe((order: OrderResponse) => {
       expect(order.orderId).toBe('order-123');
       expect(order.orderReference).toBe('REF-001');
       expect(order.userEmail).toBe('user@example.com');
@@ -42,9 +42,9 @@ describe('OrderService', () => {
     });
   });
 
-  it('checkout() should be called with the provided userId', () => {
+  it('checkout() should be called with userId and idempotencyKey', () => {
     const service = TestBed.inject(OrderService);
-    service.checkout('user-42').subscribe();
-    expect(mockService.checkout).toHaveBeenCalledWith('user-42');
+    service.checkout('user-42', 'idem-key-42').subscribe();
+    expect(mockService.checkout).toHaveBeenCalledWith('user-42', 'idem-key-42');
   });
 });

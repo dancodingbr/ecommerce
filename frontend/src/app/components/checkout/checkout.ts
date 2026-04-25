@@ -7,6 +7,19 @@ import { CartService } from '../../services/cart-service';
 import { Notification } from '../../services/notification';
 import { OrderService } from '../../services/order-service';
 
+const IDEMPOTENCY_KEY = 'checkout_idempotency_key';
+
+function generateUUID(): string {
+  if (typeof globalThis.crypto?.randomUUID === 'function') {
+    return globalThis.crypto.randomUUID();
+  }
+  // Fallback: RFC 4122 UUID v4 without Web Crypto dependency
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+  });
+}
+
 @Component({
   selector: 'app-checkout',
   imports: [CommonModule, RouterModule],
@@ -28,16 +41,23 @@ export class Checkout {
   private notificationService = inject(Notification);
 
   placeOrder() {
+    const existing = sessionStorage.getItem(IDEMPOTENCY_KEY);
+    const idempotencyKey = existing || generateUUID();
+    if (!existing) {
+      sessionStorage.setItem(IDEMPOTENCY_KEY, idempotencyKey);
+    }
+
     this.orderService.isCheckoutProcessing.set(true);
 
     this.orderService
-      .checkout(this.userInfo?.id)
+      .checkout(this.userInfo?.id, idempotencyKey)
       .pipe(finalize(() => {
         this.orderService.isCheckoutProcessing.set(false);
         this.cartService.refreshCart(this.userInfo?.id).subscribe();
       }))
       .subscribe({
         next: (result) => {
+          sessionStorage.removeItem(IDEMPOTENCY_KEY);
           this.router.navigate(['/order-success'], {
             state: { orderResponse: result },
           });

@@ -52,10 +52,10 @@ class OrderControllerTest {
     void placeOrder_withValidJwt_returns201() throws Exception {
         OrderResponse response = new OrderResponse(1L, "ORD-2026-0000001", "test@test.com");
 
-        when(orderService.placeOrder(anyString(), anyString())).thenReturn(response);
+        when(orderService.placeOrder(anyString(), anyString(), anyString())).thenReturn(response);
 
         OrderItemRequest item = new OrderItemRequest("prod-1", 2, new BigDecimal("9.99"));
-        OrderRequest request = new OrderRequest("user-123", List.of(item));
+        OrderRequest request = new OrderRequest("user-123", List.of(item), "idem-key-abc");
         String requestBody = objectMapper.writeValueAsString(request);
 
         mockMvc.perform(post("/api/orders")
@@ -71,12 +71,35 @@ class OrderControllerTest {
     }
 
     // -----------------------------------------------------------------------
+    // Test: duplicate idempotency key → 201 with same existing order response
+    // -----------------------------------------------------------------------
+    @Test
+    void placeOrder_withDuplicateIdempotencyKey_returns201WithExistingOrder() throws Exception {
+        OrderResponse existingResponse = new OrderResponse(7L, "ORD-2026-0000007", "test@test.com");
+
+        when(orderService.placeOrder(anyString(), anyString(), eq("idem-key-dup"))).thenReturn(existingResponse);
+
+        OrderItemRequest item = new OrderItemRequest("prod-1", 1, new BigDecimal("9.99"));
+        OrderRequest request = new OrderRequest("user-123", List.of(item), "idem-key-dup");
+
+        mockMvc.perform(post("/api/orders")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request))
+                        .with(jwt().jwt(jwt -> jwt
+                                .subject("user-123")
+                                .claim("email", "test@test.com"))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.orderId").value(7L))
+                .andExpect(jsonPath("$.orderReference").value("ORD-2026-0000007"));
+    }
+
+    // -----------------------------------------------------------------------
     // Test 2: no authentication → 401 Unauthorized
     // -----------------------------------------------------------------------
     @Test
     void placeOrder_withoutAuthentication_returns401() throws Exception {
         OrderItemRequest item = new OrderItemRequest("prod-1", 2, new BigDecimal("9.99"));
-        OrderRequest request = new OrderRequest("user-123", List.of(item));
+        OrderRequest request = new OrderRequest("user-123", List.of(item), "idem-key-abc");
         String requestBody = objectMapper.writeValueAsString(request);
 
         mockMvc.perform(post("/api/orders")
@@ -131,8 +154,9 @@ class OrderControllerTest {
     // -----------------------------------------------------------------------
     @Test
     void placeOrder_withNullUserId_returnsProblemDetail() throws Exception {
+        // Provide valid idempotencyKey so only userId fails validation
         OrderItemRequest item = new OrderItemRequest("prod-1", 2, new BigDecimal("9.99"));
-        OrderRequest request = new OrderRequest(null, List.of(item));
+        OrderRequest request = new OrderRequest(null, List.of(item), "idem-key-valid");
 
         mockMvc.perform(post("/api/orders")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -150,15 +174,38 @@ class OrderControllerTest {
     }
 
     // -----------------------------------------------------------------------
+    // Validation: blank idempotencyKey → 400 ProblemDetail
+    // -----------------------------------------------------------------------
+    @Test
+    void placeOrder_withBlankIdempotencyKey_returnsProblemDetail() throws Exception {
+        OrderItemRequest item = new OrderItemRequest("prod-1", 2, new BigDecimal("9.99"));
+        OrderRequest request = new OrderRequest("user-123", List.of(item), "");
+
+        mockMvc.perform(post("/api/orders")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .accept(MediaType.APPLICATION_PROBLEM_JSON)
+                        .content(objectMapper.writeValueAsString(request))
+                        .with(jwt().jwt(jwt -> jwt
+                                .subject("user-123")
+                                .claim("email", "test@test.com"))))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.title").value("Bad Request"))
+                .andExpect(jsonPath("$.errors[0].field").value("idempotencyKey"))
+                .andExpect(jsonPath("$.errors[0].message").value("Idempotency key is required"));
+    }
+
+    // -----------------------------------------------------------------------
     // Service throws RuntimeException → 500 ProblemDetail with safe message
     // -----------------------------------------------------------------------
     @Test
     void placeOrder_whenServiceThrows_returns500() throws Exception {
-        when(orderService.placeOrder(anyString(), anyString()))
+        when(orderService.placeOrder(anyString(), anyString(), anyString()))
                 .thenThrow(new RuntimeException("Cart is empty for user: user-123"));
 
         OrderItemRequest item = new OrderItemRequest("prod-1", 2, new BigDecimal("9.99"));
-        OrderRequest request = new OrderRequest("user-123", List.of(item));
+        OrderRequest request = new OrderRequest("user-123", List.of(item), "idem-key-abc");
 
         mockMvc.perform(post("/api/orders")
                         .contentType(MediaType.APPLICATION_JSON)

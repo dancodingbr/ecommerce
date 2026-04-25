@@ -45,7 +45,7 @@ class OrderGraphQLControllerTest {
 
         graphQlTester.document("""
                 mutation {
-                    checkout(input: { userId: "user1" }) {
+                    checkout(input: { userId: "user1", idempotencyKey: "idem-key-test" }) {
                         orderId
                         orderReference
                         userEmail
@@ -68,7 +68,7 @@ class OrderGraphQLControllerTest {
 
         graphQlTester.document("""
                 mutation {
-                    checkout(input: { userId: "" }) {
+                    checkout(input: { userId: "", idempotencyKey: "idem-key-test" }) {
                         orderReference
                     }
                 }
@@ -87,7 +87,7 @@ class OrderGraphQLControllerTest {
 
         graphQlTester.document("""
                 mutation {
-                    checkout(input: { userId: "user1" }) {
+                    checkout(input: { userId: "user1", idempotencyKey: "idem-key-test" }) {
                         orderReference
                     }
                 }
