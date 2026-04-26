@@ -15,7 +15,6 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
@@ -72,15 +71,16 @@ class EmailServiceTest {
     }
 
     // -----------------------------------------------------------------------
-    // Test 2 – MessagingException during message construction is swallowed
+    // Test 2 – MessagingException during message construction is rethrown
     //
     // MimeMessageHelper.setTo() eventually calls setRecipients() on the
     // underlying MimeMessage; overriding that method to throw MessagingException
     // exercises the catch block in EmailService.sendOrderConfirmation().
-    // send() must NOT be called because construction failed first.
+    // The exception must propagate as RuntimeException so the RabbitMQ listener
+    // container can trigger its retry / dead-letter-queue policy.
     // -----------------------------------------------------------------------
     @Test
-    void sendOrderConfirmation_messagingException_doesNotThrow() {
+    void sendOrderConfirmation_messagingException_throwsRuntimeException() {
         // Arrange – a MimeMessage that throws MessagingException on setRecipients
         MimeMessage brokenMessage = new MimeMessage((Session) null) {
             @Override
@@ -91,10 +91,12 @@ class EmailServiceTest {
         };
         when(javaMailSender.createMimeMessage()).thenReturn(brokenMessage);
 
-        // Act & Assert – MessagingException must be swallowed inside the service
-        assertThatCode(() ->
+        // Act & Assert – MessagingException must be rethrown as RuntimeException
+        assertThatThrownBy(() ->
                 emailService.sendOrderConfirmation("customer@example.com", "ORD-12345"))
-                .doesNotThrowAnyException();
+                .isInstanceOf(RuntimeException.class)
+                .hasMessageContaining("Email delivery failed for order: ORD-12345")
+                .hasCauseInstanceOf(MessagingException.class);
 
         // send() must NOT have been reached because construction failed first
         verify(javaMailSender, never()).send(any(MimeMessage.class));
