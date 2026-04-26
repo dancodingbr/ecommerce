@@ -54,8 +54,7 @@ public class EmailService {
             log.info("Email sent successfully to {}", toEmail);
 
         } catch (MessagingException e) {
-            log.error("Failed to send email to {}: {}", toEmail, e.getMessage());
-            // In production, you might throw this to retry the RabbitMQ message
+            throw new RuntimeException("Email delivery failed for order: " + orderReference, e);
         }
     }
 }
