@@ -21,14 +21,20 @@ public class RabbitMQConfig {
     public static final String DLQ             = "order.placed.dlq";
     public static final String DLQ_ROUTING_KEY = "order.dlq";
 
+    /**
+     * Creates a Direct Exchange.
+     * A Direct Exchange delivers messages to queues based on an exact match
+     * between the routing key in the message and the routing key in the binding.
+     */
     @Bean
     public DirectExchange orderExchange() {
         return new DirectExchange(EXCHANGE);
     }
 
     /**
-     * Main queue: forwards exhausted messages to the DLX after all retry
-     * attempts are consumed by the listener container.
+     * Creates the main queue with dead-letter arguments so that messages
+     * rejected after all retry attempts are forwarded to the DLX instead of
+     * being silently dropped.
      */
     @Bean
     public Queue orderQueue() {
@@ -38,6 +44,11 @@ public class RabbitMQConfig {
                 .build();
     }
 
+    /**
+     * Binds the Queue to the Exchange using a specific Routing Key.
+     * This "glues" the infrastructure together so the exchange knows
+     * where to send messages marked with "order.placed".
+     */
     @Bean
     public Binding binding(Queue orderQueue, DirectExchange orderExchange) {
         return BindingBuilder.bind(orderQueue)
@@ -45,16 +56,28 @@ public class RabbitMQConfig {
                 .with(ROUTING_KEY);
     }
 
+    /**
+     * Dead-Letter Exchange that receives messages rejected by the main queue.
+     * Acts as a router to the Dead-Letter Queue.
+     */
     @Bean
     public DirectExchange deadLetterExchange() {
         return new DirectExchange(DLX);
     }
 
+    /**
+     * Dead-Letter Queue that holds failed messages for inspection and alerting.
+     * Messages land here after the listener exhausts all retry attempts.
+     */
     @Bean
     public Queue deadLetterQueue() {
         return QueueBuilder.durable(DLQ).build();
     }
 
+    /**
+     * Binds the Dead-Letter Queue to the Dead-Letter Exchange using the DLQ
+     * routing key so rejected messages are routed here.
+     */
     @Bean
     public Binding deadLetterBinding(Queue deadLetterQueue, DirectExchange deadLetterExchange) {
         return BindingBuilder.bind(deadLetterQueue)
@@ -62,6 +85,9 @@ public class RabbitMQConfig {
                 .with(DLQ_ROUTING_KEY);
     }
 
+    /**
+     * Ensures messages are sent as readable JSON strings.
+     */
     @Bean
     public MessageConverter jsonMessageConverter() {
         return new JacksonJsonMessageConverter();

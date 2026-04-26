@@ -115,7 +115,7 @@ Each Java service follows standard Spring Boot layout: `src/main/java/com/ecomme
 
 ## Design Principles
 
-Apply KISS, YAGNI, AHA (prefer over DRY when readability improves), and SOLID to all code decisions.
+Apply KISS, YAGNI, and SOLID principles alongside Clean Code practices (meaningful naming, small functions, and minimal side effects). Prioritize AHA over DRY whenever it improves long-term readability and reduces premature abstraction.
 
 ## Testing
 
