@@ -1,29 +1,30 @@
 package com.ecommerce.notification_service;
 
 import com.ecommerce.notification_service.config.RabbitMQConfig;
+import com.ecommerce.notification_service.consumer.DeadLetterConsumer;
 import com.ecommerce.notification_service.event.OrderPlacedEvent;
 import jakarta.mail.Session;
 import jakarta.mail.internet.MimeMessage;
 import org.junit.jupiter.api.Test;
-import org.springframework.amqp.core.Message;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mail.MailSendException;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.testcontainers.containers.RabbitMQContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.util.concurrent.TimeUnit;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
@@ -32,9 +33,14 @@ import static org.mockito.Mockito.when;
  * Infrastructure:
  *   - RabbitMQ  → Testcontainers (real broker; DLX/DLQ declared by Spring context)
  *   - JavaMailSender → @MockitoBean (throws MailSendException on every send)
+ *   - DeadLetterConsumer → @MockitoSpyBean (spy to verify it received the dead-lettered message)
  *
  * Retry intervals are overridden via @DynamicPropertySource to keep the test fast
  * (2 attempts × ~100 ms intervals instead of the production 3 × 10 s).
+ *
+ * Note: DeadLetterConsumer actively consumes and acks messages from the DLQ, so
+ * rabbitTemplate.receive() would always return null. The spy verifies the consumer
+ * was invoked instead.
  */
 @SpringBootTest
 @Testcontainers
@@ -46,6 +52,9 @@ class DlqIntegrationTest {
 
     @MockitoBean
     JavaMailSender javaMailSender;
+
+    @MockitoSpyBean
+    DeadLetterConsumer deadLetterConsumer;
 
     @DynamicPropertySource
     static void configureProperties(DynamicPropertyRegistry registry) {
@@ -86,16 +95,13 @@ class DlqIntegrationTest {
                 RabbitMQConfig.ROUTING_KEY,
                 event);
 
-        // Assert – wait up to 15 s for the dead-lettered message to appear in the DLQ.
-        // rabbitTemplate.receive() does a non-blocking peek with a 1-second timeout.
+        // Assert – wait up to 15 s for DeadLetterConsumer to receive the dead-lettered
+        // message. The consumer acks it immediately, so polling the queue via
+        // rabbitTemplate.receive() would always return null — verify the spy instead.
         await()
                 .atMost(15, TimeUnit.SECONDS)
                 .pollInterval(500, TimeUnit.MILLISECONDS)
-                .untilAsserted(() -> {
-                    Message deadLettered = rabbitTemplate.receive(RabbitMQConfig.DLQ, 1_000);
-                    assertThat(deadLettered)
-                            .as("Expected a dead-lettered message in %s", RabbitMQConfig.DLQ)
-                            .isNotNull();
-                });
+                .untilAsserted(() ->
+                        verify(deadLetterConsumer).consumeDeadLetter(any(OrderPlacedEvent.class)));
     }
 }
