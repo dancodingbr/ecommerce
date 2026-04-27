@@ -56,6 +56,9 @@ class DlqIntegrationTest {
 
         registry.add("spring.mail.host", () -> "127.0.0.1");
         registry.add("spring.mail.port", () -> "25");
+        // @MockitoBean replaces JavaMailSenderImpl with a mock; the mail health
+        // contributor requires a concrete implementation, so disable it here.
+        registry.add("management.health.mail.enabled", () -> "false");
 
         // Fast retries so the test doesn't wait ~19 s (production: 3 attempts × 10 s)
         registry.add("spring.rabbitmq.listener.simple.retry.max-attempts",     () -> "2");
