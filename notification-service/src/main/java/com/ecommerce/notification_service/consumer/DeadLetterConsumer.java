@@ -14,7 +14,7 @@ public class DeadLetterConsumer {
      * Consumes messages rejected by the main listener after all retry attempts.
      * Logs a structured ERROR for Loki/Grafana alerting and acks the message.
      */
-    @RabbitListener(queues = RabbitMQConfig.DLQ)
+    @RabbitListener(id = "dlqListener", queues = RabbitMQConfig.DLQ)
     public void consumeDeadLetter(OrderPlacedEvent event) {
         log.error("DEAD_LETTER_RECEIVED: orderReference={}, email={}",
                 event.orderReference(), event.email());
