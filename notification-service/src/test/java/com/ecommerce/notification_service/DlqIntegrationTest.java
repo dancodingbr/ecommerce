@@ -62,7 +62,10 @@ class DlqIntegrationTest {
         // contributor requires a concrete implementation, so disable it here.
         registry.add("management.health.mail.enabled", () -> "false");
 
-        // Fast retries so the test doesn't wait ~19 s (production: 3 attempts × 10 s)
+        // Retry is disabled by default in the test classpath application.yaml (which replaces
+        // the production yaml). Explicitly enable it and use fast intervals so the test
+        // exhausts retries quickly instead of waiting ~19 s (production: 3 attempts × 10 s).
+        registry.add("spring.rabbitmq.listener.simple.retry.enabled",          () -> "true");
         registry.add("spring.rabbitmq.listener.simple.retry.max-attempts",     () -> "2");
         registry.add("spring.rabbitmq.listener.simple.retry.initial-interval", () -> "100ms");
         registry.add("spring.rabbitmq.listener.simple.retry.max-interval",     () -> "200ms");
