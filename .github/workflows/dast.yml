@@ -1,0 +1,75 @@
+name: DAST
+
+on:
+  schedule:
+    - cron: '0 2 1 * *'  # 1st of every month at 02:00 UTC
+  workflow_dispatch:       # on-demand manual trigger
+
+jobs:
+  dast-scan:
+    name: DAST Scan (OWASP ZAP)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare environment file
+        run: cp .env.ci .env
+
+      - name: Build and start full stack
+        run: docker compose up -d --build
+        timeout-minutes: 25
+
+      - name: Wait for API Gateway to be ready
+        run: |
+          echo "Waiting for API Gateway health endpoint (up to 5 min)..."
+          timeout 300 bash -c '
+            until curl -sf http://localhost:8080/actuator/health > /dev/null 2>&1; do
+              echo "  still waiting..." && sleep 10
+            done
+          '
+
+      - name: Prepare ZAP workspace
+        run: mkdir -p zap-reports && chmod 777 zap-reports
+
+      - name: Run OWASP ZAP Baseline Scan
+        id: zap_scan
+        run: |
+          docker run --rm \
+            --network host \
+            -v ${{ github.workspace }}/zap-reports:/zap/wrk/:rw \
+            -v ${{ github.workspace }}/.github/zap:/zap/config/:ro \
+            ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py \
+              -t http://localhost:8080 \
+              -c /zap/config/rules.tsv \
+              -r zap-report.html \
+              -J zap-report.json \
+              -x zap-report.xml
+          ZAP_EXIT=$?
+          echo "exit_code=$ZAP_EXIT" >> $GITHUB_OUTPUT
+          [ "$ZAP_EXIT" -le 1 ] && exit 0 || exit "$ZAP_EXIT"
+        continue-on-error: true
+
+      - name: Upload ZAP Report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zap-dast-report
+          path: zap-reports/
+          retention-days: 30
+
+      - name: Tear down stack
+        if: always()
+        run: docker compose down -v
+
+      - name: Fail on HIGH severity DAST findings
+        if: steps.zap_scan.outputs.exit_code == '2' || steps.zap_scan.outputs.exit_code == '3'
+        run: |
+          echo "::error::DAST scan detected HIGH severity vulnerabilities (ZAP exit=${{ steps.zap_scan.outputs.exit_code }}). Review the 'zap-dast-report' artifact."
+          exit 1
