@@ -5,6 +5,21 @@ Sorted by descending date (most recent first).
 
 ---
 
+# Session: SERVICE-REGISTRY — Missing Bean Validation Provider
+**Date:** 2026-04-28
+**Context and Problem to Solve**
+
+The `service-registry` container (Eureka Server) was logging `NoProviderFoundException: Unable to create a Configuration, because no Jakarta Bean Validation provider could be found` at startup, causing failures in production where validation is exercised. The root cause is a gap introduced by Spring Boot 4.x: the Eureka Server starter (`spring-cloud-starter-netflix-eureka-server`) declares a transitive dependency on the Jakarta Validation API but does not bundle an implementation. Prior to Spring Boot 4.x, Hibernate Validator was included transitively via the web starter; in 4.x it must be declared explicitly. Without it, `OptionalValidatorFactoryBean` silently degrades to a no-op validator, which Spring Cloud Eureka depends on at runtime.
+
+**Summary of Decisions**
+
+| Decision | Rationale |
+|---|---|
+| Add `spring-boot-starter-validation` to `service-registry-discovery/pom.xml` | Canonical Spring Boot way to bring Hibernate Validator onto the classpath; version managed by the Spring Boot BOM. No custom exclusions or overrides needed. |
+| TDD with direct `Validation.buildDefaultValidatorFactory()` call in test | Calling the Jakarta Validation bootstrap API directly gives an unambiguous RED (throws `NoProviderFoundException`) without the fix and a deterministic GREEN after — more reliable than inspecting log output or checking an injected optional bean. |
+
+---
+
 # Session: SECURITY — DAST Integration
 **Date:** 2026-04-28
 **Context and Problem to Solve**
