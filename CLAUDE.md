@@ -152,6 +152,7 @@ When a runtime bug is reported (e.g., "it fails when I click X"):
 5. Validate locally and confirm the application is working according to changes done. Wait for the user validation confirmation. Turn off the application environment with `docker compose down -v`.
 6. Commit with a Conventional Commits message, and then ask if it can proceed to push and open a PR.
 7. Push the branch and open a PR: `gh pr create --fill`.
+8. Update `docs/DISCUSSIONS.md` with a new session entry documenting the technical decisions made during this task. Prepend the entry at the top of the sessions list (file is sorted descending by date). Use the existing session format: a `# Session:` heading with the area and short title, the date, a **Context and Problem to Solve** paragraph summarising the problem, constraints, and trade-offs, and a **Summary of Decisions** table with one row per significant decision. Only record decisions with relevant architectural weight or non-obvious trade-offs — skip decisions where the choice was obvious and constraint-free. Commit the update as `docs: update DISCUSSIONS.md` on the same branch and push.
 
 ## Git & Delivery Workflow
 
