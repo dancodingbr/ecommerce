@@ -91,6 +91,94 @@ jobs:
           path: frontend/coverage/
 
   # ---------------------------------------------------------------------------
+  # Job 3a — SonarQube analysis per Java service
+  # Runs after tests pass. Downloads pre-generated JaCoCo + Surefire artifacts,
+  # compiles source (no tests), then pushes analysis to SonarQube.
+  # Requires secrets: SONAR_HOST_URL, SONAR_TOKEN
+  # ---------------------------------------------------------------------------
+  sonar-analysis-backend:
+    name: SonarQube (${{ matrix.service }})
+    needs: [build-and-test-backend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    strategy:
+      fail-fast: false
+      matrix:
+        service:
+          - api-gateway
+          - auth-service
+          - product-service
+          - cart-service
+          - order-service
+          - notification-service
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: temurin
+          cache: maven
+
+      - name: Download JaCoCo report
+        uses: actions/download-artifact@v4
+        with:
+          name: jacoco-${{ matrix.service }}
+          path: ${{ matrix.service }}/target/site/jacoco/
+
+      - name: Download Surefire reports
+        uses: actions/download-artifact@v4
+        with:
+          name: surefire-${{ matrix.service }}
+          path: ${{ matrix.service }}/target/surefire-reports/
+
+      - name: Compile (skip tests)
+        run: cd ${{ matrix.service }} && ./mvnw compile -DskipTests -B
+
+      - name: Analyze with SonarQube
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+        run: |
+          cd ${{ matrix.service }} && ./mvnw sonar:sonar -B \
+            -Dsonar.host.url=${{ secrets.SONAR_HOST_URL }} \
+            -Dsonar.token=${{ secrets.SONAR_TOKEN }}
+
+  # ---------------------------------------------------------------------------
+  # Job 3b — SonarQube analysis for Angular frontend
+  # Downloads LCOV coverage artifact produced by the frontend test job,
+  # then runs sonar-scanner via the official GitHub Action.
+  # Requires secrets: SONAR_HOST_URL, SONAR_TOKEN
+  # ---------------------------------------------------------------------------
+  sonar-analysis-frontend:
+    name: SonarQube (frontend)
+    needs: [build-and-test-frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download frontend coverage
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-coverage
+          path: frontend/coverage/
+
+      - name: Analyze with SonarQube
+        uses: sonarsource/sonarqube-scan-action@v4
+        with:
+          projectBaseDir: frontend
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+
+  # ---------------------------------------------------------------------------
   # Job 4a — SAST: CodeQL for Java
   # ---------------------------------------------------------------------------
   sast-java:
