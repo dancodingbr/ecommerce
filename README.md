@@ -113,3 +113,4 @@ The entire platform can be built and run for development purposes using the main
     *   **MailHog (Email Viewer):** [http://localhost:8025](http://localhost:8025)
     *   **Grafana (Metrics, Logs & Traces):** [http://localhost:3000](http://localhost:3000)
     *   **Prometheus:** [http://localhost:9090](http://localhost:9090)
+    *   **SonarQube (Quality Dashboard):** `http://<production-server-ip>:9000` — see [docs/SONAR_CONFIG.md](docs/SONAR_CONFIG.md)
