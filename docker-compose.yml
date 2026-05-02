@@ -306,6 +306,7 @@ services:
       dockerfile: Dockerfile
       args:
         BUILD_CONFIG: development
+        API_URL: ${API_URL}
     container_name: frontend
     ports:
       - "8087:8087"
