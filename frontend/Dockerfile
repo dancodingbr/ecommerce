@@ -19,6 +19,8 @@ COPY . .
 
 # Build the Angular application
 ARG BUILD_CONFIG=development
+ARG API_URL=http://localhost:8080
+ENV API_URL=${API_URL}
 RUN npm run build -- --configuration ${BUILD_CONFIG}
 
 # =============================================

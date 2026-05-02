@@ -1,4 +1,4 @@
 export const environment = {
     production: true,
-    apiUrl: 'https://ecommerce-dancodingbr.duckdns.org'    
+    apiUrl: import.meta.env.API_URL,
 };
