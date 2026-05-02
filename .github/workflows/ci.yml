@@ -82,6 +82,8 @@ jobs:
 
       - name: Run unit tests
         run: cd frontend && npm test -- --watch=false --browsers=ChromeHeadless
+        env:
+          API_URL: http://localhost:8080
 
       - name: Upload coverage report
         if: always()
