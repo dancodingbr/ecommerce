@@ -42,9 +42,9 @@ class CartGraphQLControllerTest {
     @Test
     void cart_query_returnsCartWithItems() {
         CartResponse cart = new CartResponse("user1", List.of(), BigDecimal.ZERO);
-        when(cartClient.getCart("user1")).thenReturn(Mono.just(cart));
+        when(cartClient.getCart()).thenReturn(Mono.just(cart));
 
-        graphQlTester.document("{ cart(userId: \"user1\") { userId } }")
+        graphQlTester.document("{ cart { userId } }")
                 .execute()
                 .path("cart.userId").entity(String.class).isEqualTo("user1");
     }
@@ -58,7 +58,7 @@ class CartGraphQLControllerTest {
 
         graphQlTester.document("""
                 mutation {
-                    addToCart(input: { userId: "u1", productId: "p1", quantity: 1 }) {
+                    addToCart(input: { productId: "p1", quantity: 1 }) {
                         userId
                     }
                 }
@@ -70,11 +70,11 @@ class CartGraphQLControllerTest {
     @Test
     void removeItem_mutation_returnsCart() {
         CartResponse cart = new CartResponse("u1", List.of(), BigDecimal.ZERO);
-        when(cartClient.removeItem("u1", "p1")).thenReturn(Mono.just(cart));
+        when(cartClient.removeItem("p1")).thenReturn(Mono.just(cart));
 
         graphQlTester.document("""
                 mutation {
-                    removeItem(userId: "u1", productId: "p1") {
+                    removeItem(productId: "p1") {
                         userId
                     }
                 }
@@ -88,30 +88,13 @@ class CartGraphQLControllerTest {
     // -------------------------------------------------------------------------
 
     @Test
-    void addToCart_withBlankUserId_returnsValidationError() {
-        CartResponse cart = new CartResponse("", List.of(), BigDecimal.ZERO);
-        when(cartClient.addToCart(any(AddToCartInput.class))).thenReturn(Mono.just(cart));
-
-        graphQlTester.document("""
-                mutation {
-                    addToCart(input: { userId: "", productId: "p1", quantity: 1 }) {
-                        userId
-                    }
-                }
-                """)
-                .execute()
-                .errors()
-                .satisfy(errors -> assertThat(errors).isNotEmpty());
-    }
-
-    @Test
     void addToCart_withBlankProductId_returnsValidationError() {
         CartResponse cart = new CartResponse("u1", List.of(), BigDecimal.ZERO);
         when(cartClient.addToCart(any(AddToCartInput.class))).thenReturn(Mono.just(cart));
 
         graphQlTester.document("""
                 mutation {
-                    addToCart(input: { userId: "u1", productId: "", quantity: 1 }) {
+                    addToCart(input: { productId: "", quantity: 1 }) {
                         userId
                     }
                 }
@@ -128,7 +111,7 @@ class CartGraphQLControllerTest {
 
         graphQlTester.document("""
                 mutation {
-                    addToCart(input: { userId: "u1", productId: "p1", quantity: 0 }) {
+                    addToCart(input: { productId: "p1", quantity: 0 }) {
                         userId
                     }
                 }
@@ -144,7 +127,7 @@ class CartGraphQLControllerTest {
         CartItemResponse item2 = new CartItemResponse("p2", "Product Two", 3, null);
         CartResponse cart = new CartResponse("u1", List.of(item1, item2), null);
 
-        when(cartClient.getCart("u1")).thenReturn(Mono.just(cart));
+        when(cartClient.getCart()).thenReturn(Mono.just(cart));
 
         // ProductClient.getProductsByIds is called once with all IDs (batch, no N+1)
         ProductResponse product1 = new ProductResponse("p1", "Product One", null, 5.0, 10, null, null);
@@ -152,7 +135,7 @@ class CartGraphQLControllerTest {
         when(productClient.getProductsByIds(List.of("p1", "p2"))).thenReturn(Flux.just(product1, product2));
 
         // getTotalPrice: item1 = 2 * 5.0 = 10.0, item2 = 3 * 4.0 = 12.0 → total = 22.0
-        graphQlTester.document("{ cart(userId: \"u1\") { userId totalPrice } }")
+        graphQlTester.document("{ cart { userId totalPrice } }")
                 .execute()
                 .path("cart.userId").entity(String.class).isEqualTo("u1")
                 .path("cart.totalPrice").entity(Double.class).isEqualTo(22.0);

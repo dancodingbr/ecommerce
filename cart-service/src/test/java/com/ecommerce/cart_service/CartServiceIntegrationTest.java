@@ -7,6 +7,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -45,6 +46,7 @@ class CartServiceIntegrationTest {
         registry.add("keycloak.client-id", () -> "test-client");
         registry.add("keycloak.client-secret", () -> "test-secret");
         registry.add("eureka.client.enabled", () -> "false");
+        registry.add("spring.security.oauth2.resourceserver.jwt.issuer-uri", () -> "http://localhost/mock");
     }
 
     @Autowired
@@ -52,6 +54,9 @@ class CartServiceIntegrationTest {
 
     @Autowired
     private CartRepository cartRepository;
+
+    @MockitoBean
+    private ReactiveJwtDecoder jwtDecoder;
 
     @MockitoBean
     @SuppressWarnings("rawtypes")

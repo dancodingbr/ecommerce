@@ -24,7 +24,6 @@ public class SecurityConfig {
                                 "/auth/register",
                                 "/auth/refresh",
                                 "/graphiql/**",
-                                "/graphql/**",
                                 "/public/**",
                                 "/actuator/**").permitAll()
                         .pathMatchers(HttpMethod.GET, "/api/products/**").permitAll()

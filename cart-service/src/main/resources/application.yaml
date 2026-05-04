@@ -6,6 +6,11 @@ spring:
     import: optional:file:.env[.properties]
   application:
     name: cart-service
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://keycloak-server:8080/realms/ecommerce-realm}
   webflux:
     problemdetails:
       enabled: true

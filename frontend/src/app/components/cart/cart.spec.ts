@@ -3,7 +3,6 @@ import { provideZonelessChangeDetection, signal } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { Cart } from './cart';
-import { Auth } from '../../services/auth';
 import { CartService } from '../../services/cart-service';
 import { Notification } from '../../services/notification';
 import { CartResponse } from '../../interfaces/cart-response';
@@ -35,16 +34,11 @@ describe('Cart', () => {
 
     notificationSpy = jasmine.createSpyObj('Notification', ['show']);
 
-    const authMock = {
-      currentUser: jasmine.createSpy('currentUser').and.returnValue({ id: 'user-1' }),
-    };
-
     await TestBed.configureTestingModule({
       imports: [Cart],
       providers: [
         provideZonelessChangeDetection(),
         provideRouter([]),
-        { provide: Auth, useValue: authMock },
         { provide: CartService, useValue: cartServiceMock },
         { provide: Notification, useValue: notificationSpy },
       ],
@@ -65,12 +59,12 @@ describe('Cart', () => {
 
   it('should call removeItem on cartService when removeItem() is called', () => {
     component.removeItem('p1');
-    expect(cartServiceMock.removeItem).toHaveBeenCalledWith('user-1', 'p1');
+    expect(cartServiceMock.removeItem).toHaveBeenCalledWith('p1');
   });
 
   it('should call updateQuantity when quantity > 0', () => {
     component.updateQuantity('p1', 3);
-    expect(cartServiceMock.updateQuantity).toHaveBeenCalledWith('user-1', 'p1', 3);
+    expect(cartServiceMock.updateQuantity).toHaveBeenCalledWith('p1', 3);
   });
 
   it('should not call updateQuantity when quantity is 0', () => {

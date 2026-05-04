@@ -53,7 +53,7 @@ export class Checkout {
       .checkout(this.userInfo?.id, idempotencyKey)
       .pipe(finalize(() => {
         this.orderService.isCheckoutProcessing.set(false);
-        this.cartService.refreshCart(this.userInfo?.id).subscribe();
+        this.cartService.refreshCart().subscribe();
       }))
       .subscribe({
         next: (result) => {

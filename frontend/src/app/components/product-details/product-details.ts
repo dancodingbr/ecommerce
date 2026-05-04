@@ -28,9 +28,6 @@ export class ProductDetails implements OnInit {
   quantity = signal<number>(1);
   isLoading = signal<boolean>(false);
 
-  // User ID
-  userId = this.authService.currentUser()?.id;
-
   private notificationService = inject(Notification);
 
   ngOnInit(): void {
@@ -51,7 +48,7 @@ export class ProductDetails implements OnInit {
     try {
       const product = await firstValueFrom(this.product$);
 
-      this.cartService.addToCart(this.userId, product.id, this.quantity()).subscribe({
+      this.cartService.addToCart(product.id, this.quantity()).subscribe({
         next: (updatedCart) => {
           this.notificationService.show('Product added to cart!', 'success');
           this.isLoading.set(false);

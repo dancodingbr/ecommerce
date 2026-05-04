@@ -19,8 +19,8 @@ const ADD_TO_CART_MUTATION = gql`
 `;
 
 const REMOVE_ITEM_MUTATION = gql`
-  mutation RemoveItem($userId: String!, $productId: String!) {
-    removeItem(userId: $userId, productId: $productId) {
+  mutation RemoveItem($productId: String!) {
+    removeItem(productId: $productId) {
       userId
       totalPrice
       items {
@@ -35,8 +35,8 @@ const REMOVE_ITEM_MUTATION = gql`
 `;
 
 const UPDATE_QUANTITY_MUTATION = gql`
-  mutation UpdateQuantity($userId: String!, $productId: String!, $quantity: Int!) {
-    updateQuantity(userId: $userId, productId: $productId, quantity: $quantity) {
+  mutation UpdateQuantity($productId: String!, $quantity: Int!) {
+    updateQuantity(productId: $productId, quantity: $quantity) {
       userId
       totalPrice
       items {
@@ -52,8 +52,8 @@ const UPDATE_QUANTITY_MUTATION = gql`
 
 // Define the GraphQL Queries
 const GET_CART_QUERY = gql`
-  query GetCart($userId: String!) {
-    cart(userId: $userId) {
+  query GetCart {
+    cart {
       userId
       totalPrice
       items {
@@ -84,13 +84,12 @@ export class CartService {
     return this.cart()?.items.reduce((acc, item) => acc + item.quantity, 0) || 0;
   });
 
-  addToCart(userId: string, productId: string, quantity: number): Observable<CartResponse> {
+  addToCart(productId: string, quantity: number): Observable<CartResponse> {
     return this.apollo
       .mutate<{ addToCart: CartResponse }>({
         mutation: ADD_TO_CART_MUTATION,
         variables: {
           input: {
-            userId,
             productId,
             quantity,
           },
@@ -106,29 +105,28 @@ export class CartService {
       );
   }
 
-  getCart(userId: string): Observable<CartResponse> {
+  getCart(): Observable<CartResponse> {
     return this.apollo
       .watchQuery<{ cart: CartResponse }>({
         query: GET_CART_QUERY,
-        variables: { userId },
         fetchPolicy: 'network-only',
       })
       .valueChanges.pipe(map((result) => result.data?.cart as CartResponse));
   }
 
-  refreshCart(userId: string): Observable<CartResponse> {
-    return this.getCart(userId).pipe(
+  refreshCart(): Observable<CartResponse> {
+    return this.getCart().pipe(
       tap((result: CartResponse) => {
         this.cartState.set(result);
       })
     );
   }
 
-  removeItem(userId: string, productId: string) {
+  removeItem(productId: string) {
     this.apollo
       .mutate<{ removeItem: CartResponse }>({
         mutation: REMOVE_ITEM_MUTATION,
-        variables: { userId, productId },
+        variables: { productId },
       })
       .subscribe((result) => {
         if (result.data?.removeItem) {
@@ -137,11 +135,11 @@ export class CartService {
       });
   }
 
-  updateQuantity(userId: string, productId: string, quantity: number) {
+  updateQuantity(productId: string, quantity: number) {
     this.apollo
       .mutate<{ updateQuantity: CartResponse }>({
         mutation: UPDATE_QUANTITY_MUTATION,
-        variables: { userId, productId, quantity },
+        variables: { productId, quantity },
       })
       .subscribe((result) => {
         if (result.data?.updateQuantity) {
