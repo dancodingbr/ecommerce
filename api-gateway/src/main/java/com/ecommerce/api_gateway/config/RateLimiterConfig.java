@@ -26,10 +26,10 @@ public class RateLimiterConfig {
                 .defaultIfEmpty("unknown");
     }
 
-    /** Strict limiter for /auth/** — guards against brute-force. */
+    /** Strict limiter for /auth/** — burst aligned with Keycloak failureFactor=5. */
     @Bean
     public RedisRateLimiter authRateLimiter() {
-        return new RedisRateLimiter(5, 10);
+        return new RedisRateLimiter(3, 5);
     }
 
     /** Standard limiter for all other routes. @Primary satisfies RequestRateLimiterGatewayFilterFactory's default injection. */

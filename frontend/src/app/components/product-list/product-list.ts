@@ -24,9 +24,6 @@ export class ProductList implements OnInit {
 
   private cartService = inject(CartService);
 
-  // User ID
-  userId = this.authService.currentUser()?.id;
-
   private notificationService = inject(Notification);
 
   ngOnInit(): void {
@@ -39,7 +36,7 @@ export class ProductList implements OnInit {
       return;
     }
 
-    this.cartService.addToCart(this.userId, product.id, 1).subscribe({
+    this.cartService.addToCart(product.id, 1).subscribe({
       next: (updatedCart) => {
         this.notificationService.show('Product added to cart!', 'success');
       },

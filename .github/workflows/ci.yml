@@ -11,6 +11,27 @@ name: CI
 jobs:
 
   # ---------------------------------------------------------------------------
+  # Job 0 — Secret scanning with gitleaks (gates all other jobs)
+  # ---------------------------------------------------------------------------
+  secret-scan:
+    name: Secret Scan (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout (full history for historical secret detection)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # ---------------------------------------------------------------------------
   # Job 1 — Backend unit + integration tests (one runner per service)
   # ---------------------------------------------------------------------------
   build-and-test-backend:
@@ -222,7 +243,7 @@ jobs:
         uses: github/codeql-action/analyze@v3
         with:
           category: "/language:java"
-          upload: never
+          upload: always
 
   # ---------------------------------------------------------------------------
   # Job 4b — SAST: CodeQL for TypeScript + npm audit
@@ -252,7 +273,6 @@ jobs:
 
       - name: npm audit
         run: cd frontend && npm audit --audit-level=high
-        continue-on-error: true
 
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v3
@@ -266,4 +286,57 @@ jobs:
         uses: github/codeql-action/analyze@v3
         with:
           category: "/language:javascript-typescript"
-          upload: never
+          upload: always
+
+  # ---------------------------------------------------------------------------
+  # Job 5 — Container image CVE scanning with Trivy
+  # ---------------------------------------------------------------------------
+  scan-images:
+    name: Trivy Scan (${{ matrix.service }})
+    needs: [build-and-test-backend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      security-events: write
+      contents: read
+
+    strategy:
+      fail-fast: false
+      matrix:
+        service:
+          - api-gateway
+          - auth-service
+          - product-service
+          - cart-service
+          - order-service
+          - notification-service
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: temurin
+          cache: maven
+
+      - name: Build Docker image
+        run: docker build -t ${{ matrix.service }}:scan ./${{ matrix.service }}
+
+      - name: Run Trivy image scan
+        uses: aquasecurity/trivy-action@0.30.0
+        with:
+          image-ref: '${{ matrix.service }}:scan'
+          format: 'sarif'
+          output: 'trivy-${{ matrix.service }}.sarif'
+          severity: 'CRITICAL,HIGH'
+          exit-code: '1'
+
+      - name: Upload Trivy SARIF to GitHub Security tab
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: 'trivy-${{ matrix.service }}.sarif'
+          category: 'trivy-${{ matrix.service }}'
