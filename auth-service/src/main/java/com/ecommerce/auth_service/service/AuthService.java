@@ -79,7 +79,8 @@ public class AuthService {
                                             .retrieve()
                                             .bodyToMono(Map.class)
                                             .map(status -> Boolean.TRUE.equals(status.get("disabled")));
-                                }))
+                                })
+                                .switchIfEmpty(Mono.just(false)))
                 .onErrorReturn(false);
     }
 
