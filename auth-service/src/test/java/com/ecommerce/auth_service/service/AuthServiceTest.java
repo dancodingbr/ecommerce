@@ -80,6 +80,7 @@ class AuthServiceTest {
         when(requestBodySpec.contentType(any())).thenReturn(requestBodySpec);
         doReturn(requestHeadersSpec).when(requestBodySpec).body(any());
         doReturn(responseSpec).when(requestHeadersSpec).retrieve();
+        when(responseSpec.onStatus(any(), any())).thenReturn(responseSpec);
         when(responseSpec.bodyToMono(LoginResponse.class)).thenReturn(Mono.just(expected));
 
         LoginResponse result = authService.generateToken("alice", "secret").block();
@@ -87,6 +88,35 @@ class AuthServiceTest {
         assertThat(result).isNotNull();
         assertThat(result.accessToken()).isEqualTo("access-tok");
         assertThat(result.tokenType()).isEqualTo("Bearer");
+    }
+
+
+    // -------------------------------------------------------------------------
+    // toUserMessage — Keycloak error translation
+    // -------------------------------------------------------------------------
+
+    @Test
+    void toUserMessage_invalidCredentials_returnsGenericMessage() {
+        assertThat(AuthService.toUserMessage("Invalid user credentials"))
+                .isEqualTo("Invalid username or password.");
+    }
+
+    @Test
+    void toUserMessage_accountTemporarilyDisabled_returnsLockedMessage() {
+        assertThat(AuthService.toUserMessage("Account is temporarily disabled"))
+                .contains("temporarily locked");
+    }
+
+    @Test
+    void toUserMessage_null_returnsGenericMessage() {
+        assertThat(AuthService.toUserMessage(null))
+                .isEqualTo("Invalid username or password.");
+    }
+
+    @Test
+    void toUserMessage_blank_returnsGenericMessage() {
+        assertThat(AuthService.toUserMessage(""))
+                .isEqualTo("Invalid username or password.");
     }
 
     @Test

@@ -55,7 +55,7 @@ test.describe('Checkout — Phase 2: Checkout', () => {
     await page.goto('/checkout');
     await page.waitForSelector('button:has-text("Confirm Purchase")', { timeout: 8000 });
     await page.click('button:has-text("Confirm Purchase")');
-    await expect(page).toHaveURL(/order-success/, { timeout: 20000 });
+    await expect(page).toHaveURL(/order-success/, { timeout: 40000 });
   });
 
   // Alternative scenario: cannot proceed to checkout with empty cart

@@ -50,7 +50,51 @@ public class AuthService {
                         .with("username", username)
                         .with("password", password))
                 .retrieve()
+                .onStatus(
+                        status -> status.is4xxClientError(),
+                        response -> response.bodyToMono(Map.class)
+                                .flatMap(body -> isAccountLocked(username)
+                                        .flatMap(locked -> Mono.error(new ResponseStatusException(
+                                                HttpStatus.UNAUTHORIZED,
+                                                locked ? LOCKED_MESSAGE : INVALID_CREDENTIALS_MESSAGE)))))
                 .bodyToMono(LoginResponse.class);
+    }
+
+    // Package-private so tests can spy on it
+    Mono<Boolean> isAccountLocked(String username) {
+        String attackDetectionBaseUri = usersUri.replace("/users", "/attack-detection/brute-force/users");
+        return getAdminAccessToken()
+                .flatMap(token ->
+                        webClient.get()
+                                .uri(usersUri + "?username=" + username + "&exact=true")
+                                .header("Authorization", "Bearer " + token)
+                                .retrieve()
+                                .bodyToFlux(Map.class)
+                                .next()
+                                .flatMap(user -> {
+                                    String userId = (String) user.get("id");
+                                    return webClient.get()
+                                            .uri(attackDetectionBaseUri + "/" + userId)
+                                            .header("Authorization", "Bearer " + token)
+                                            .retrieve()
+                                            .bodyToMono(Map.class)
+                                            .map(status -> Boolean.TRUE.equals(status.get("disabled")));
+                                }))
+                .onErrorReturn(false);
+    }
+
+    static final String LOCKED_MESSAGE =
+            "Your account has been temporarily locked due to too many failed login attempts. Please try again later.";
+    static final String INVALID_CREDENTIALS_MESSAGE = "Invalid username or password.";
+
+    static String toUserMessage(String keycloakError) {
+        if (keycloakError == null || keycloakError.isBlank()) {
+            return INVALID_CREDENTIALS_MESSAGE;
+        }
+        if (keycloakError.toLowerCase().contains("disabled")) {
+            return LOCKED_MESSAGE;
+        }
+        return INVALID_CREDENTIALS_MESSAGE;
     }
 
     public Mono<RegisterResponse> registerUser(RegisterRequest registerRequest) {

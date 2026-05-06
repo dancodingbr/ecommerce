@@ -25,8 +25,7 @@ test.describe('Authentication', () => {
     await page.fill('input#username', 'invalid_user');
     await page.fill('input#password', 'wrong_password');
     await page.locator('button[type="submit"]').click({ noWaitAfter: true });
-    // Toast renders: <span class="text-sm font-bold">Invalid Credentials. Please try again.</span>
-    await expect(page.locator('text=Invalid Credentials')).toBeVisible({ timeout: AUTH_TIMEOUT });
+    await expect(page.locator('text=Invalid username or password')).toBeVisible({ timeout: AUTH_TIMEOUT });
   });
 
   test('valid credentials redirect away from login to products', async ({ page }) => {
