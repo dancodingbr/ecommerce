@@ -36,7 +36,8 @@ export class Login implements OnInit {
           this.router.navigate(['products']); 
         },
         error: (err: any) => {
-          this.notificationService.show('Invalid Credentials. Please try again.', 'error');
+          const message = err?.error?.detail || 'Something went wrong. Please try again.';
+          this.notificationService.show(message, 'error');
         }
       });
     }

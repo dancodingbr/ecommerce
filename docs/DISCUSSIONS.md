@@ -5,6 +5,25 @@ Sorted by descending date (most recent first).
 
 ---
 
+# Session: AUTH — Friendly Login Error Feedback
+**Date:** 2026-05-06
+**Context and Problem to Solve**
+
+The login endpoint returned a generic 500 "An unexpected error occurred" for all Keycloak authentication failures (wrong credentials, locked accounts). Users had no way to know whether they typed the wrong password or had their account locked after too many attempts. The fix required two layers: the auth-service needed to translate Keycloak errors into meaningful HTTP responses, and the frontend needed to display those messages instead of a hardcoded string.
+
+The key challenge: Keycloak 26 intentionally returns `"Invalid user credentials"` for both wrong passwords AND temporarily-locked accounts (to prevent account enumeration). Detecting the locked state requires a secondary call to the Keycloak admin attack-detection API using the service account's `client_credentials` token.
+
+**Summary of Decisions**
+
+| Decision | Rationale |
+|---|---|
+| **`onStatus(4xx)` in `generateToken()` with admin API lockout check** | Keycloak's token endpoint returns the same `error_description` for wrong credentials and locked accounts. The only reliable way to distinguish them is to query `/admin/realms/{realm}/attack-detection/brute-force/users/{userId}` and check `disabled: true`. The service account (`external-client`) already has `serviceAccountsEnabled: true`. |
+| **`switchIfEmpty(Mono.just(false))` on the admin user-lookup Flux** | When the user doesn't exist in Keycloak, the user-lookup returns an empty list → `.next()` emits nothing → the lockout check returns `Mono.empty()`. Without `switchIfEmpty`, the `onStatus` handler returns an empty Mono, WebClient bypasses error handling, and `bodyToMono(LoginResponse.class)` fails on the raw 401 body → 500. |
+| **`onErrorReturn(false)` as outer fallback** | If the admin API is unreachable (network error, Keycloak unavailable), the lockout check degrades to "not locked" → user gets "Invalid username or password." rather than a 500. |
+| **`err.error.detail` in `login.ts` error handler** | The frontend previously hardcoded `'Invalid Credentials. Please try again.'` regardless of server response. Reads `err.error.detail` from the ProblemDetail response body, falling back to a generic message only when the detail is absent. |
+
+---
+
 # Session: SECURITY — Application Security Improvements
 **Date:** 2026-05-05
 **Context and Problem to Solve**

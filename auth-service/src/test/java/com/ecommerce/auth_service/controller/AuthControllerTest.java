@@ -18,6 +18,7 @@ import org.springframework.test.web.reactive.server.WebTestClient;
 import org.springframework.web.server.ResponseStatusException;
 import reactor.core.publisher.Mono;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
@@ -52,6 +53,38 @@ class AuthControllerTest {
                 .jsonPath("$.access_token").isEqualTo("access-tok")
                 .jsonPath("$.refresh_token").isEqualTo("refresh-tok")
                 .jsonPath("$.token_type").isEqualTo("Bearer");
+    }
+
+    @Test
+    void login_invalidCredentials_returns401WithDetail() {
+        when(authService.generateToken(anyString(), anyString()))
+                .thenReturn(Mono.error(new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED, "Invalid username or password.")));
+
+        webTestClient.post().uri("/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(new LoginRequest("alice", "wrongpass"))
+                .exchange()
+                .expectStatus().isUnauthorized()
+                .expectBody()
+                .jsonPath("$.detail").isEqualTo("Invalid username or password.");
+    }
+
+    @Test
+    void login_accountLocked_returns401WithLockedDetail() {
+        when(authService.generateToken(anyString(), anyString()))
+                .thenReturn(Mono.error(new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED,
+                        "Your account has been temporarily locked due to too many failed login attempts. Please try again later.")));
+
+        webTestClient.post().uri("/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(new LoginRequest("homer", "simpsons"))
+                .exchange()
+                .expectStatus().isUnauthorized()
+                .expectBody()
+                .jsonPath("$.detail").value(msg ->
+                        assertThat((String) msg).contains("temporarily locked"));
     }
 
     // -------------------------------------------------------------------------
