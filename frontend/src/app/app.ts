@@ -46,9 +46,8 @@ export class App implements OnInit {
   }
 
   ngOnInit(): void {
-    const currentUserId = this.authService.currentUser()?.id;
-    if (currentUserId) {
-      this.cartService.refreshCart(currentUserId).subscribe({
+    if (this.authService.currentUser()) {
+      this.cartService.refreshCart().subscribe({
         next: (data) => {},
         error: (err) => console.error('Failed to initialize cart:', err),
       });

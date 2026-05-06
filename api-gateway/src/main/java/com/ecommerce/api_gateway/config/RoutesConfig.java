@@ -53,10 +53,11 @@ public class RoutesConfig {
                                     c.setKeyResolver(keyResolver);
                                 }))
                         .uri("lb://PRODUCT-SERVICE"))
-                // Cart route
+                // Cart route — tokenRelay forwards the JWT so cart-service can validate ownership
                 .route("cart_route", r -> r
                         .path("/api/cart/**")
                         .filters(f -> f
+                                .tokenRelay()
                                 .requestRateLimiter(c -> {
                                     c.setRateLimiter(standardRateLimiter);
                                     c.setKeyResolver(keyResolver);

@@ -28,7 +28,7 @@ type Query {
     """
     CART QUERIES
     """
-    cart(userId: String!): Cart
+    cart: Cart
 }
 
 # The Root Mutation
@@ -37,8 +37,8 @@ type Mutation {
     CART MUTATIONS
     """
     addToCart(input: AddToCartInput!): Cart
-    removeItem(userId: String!, productId: String!): Cart
-    updateQuantity(userId: String!, productId: String!, quantity: Int!): Cart
+    removeItem(productId: String!): Cart
+    updateQuantity(productId: String!, quantity: Int!): Cart
 
     """
     ORDER MUTATIONS
@@ -109,7 +109,6 @@ type Product {
 }
 
 input AddToCartInput {
-    userId: String!
     productId: String!
     quantity: Int!
 }

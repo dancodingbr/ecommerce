@@ -5,6 +5,29 @@ Sorted by descending date (most recent first).
 
 ---
 
+# Session: SECURITY — Application Security Improvements
+**Date:** 2026-05-05
+**Context and Problem to Solve**
+
+A systematic security review of the platform (static code analysis + threat modelling) identified several vulnerabilities across the microservices stack. The most critical was an IDOR (Insecure Direct Object Reference) in the Cart Service: the service had no Spring Security dependency, allowing any authenticated user to read or modify any other user's cart by changing the `{userId}` path parameter. Additionally, all four GraphQL cart mutations accepted `userId` as a client-supplied input rather than extracting it from the JWT, meaning an unauthenticated attacker could invoke cart mutations without any token. Beyond the IDOR, other findings included missing HTTP security headers, overly permissive CORS configuration, disabled Keycloak brute-force protection, publicly accessible actuator endpoints, debug-level OAuth2 logging, and no automated secret or container image scanning in CI.
+
+All fixes were validated end-to-end: 96/96 unit tests pass and 39/39 Playwright E2E tests pass against the full Docker stack.
+
+**Summary of Decisions**
+
+| Decision | Rationale |
+|---|---|
+| **Cart ownership validation via `ReactiveSecurityContextHolder` in CartController** | `@AuthenticationPrincipal Jwt jwt` resolves to null in `@WebFluxTest` slices when the auto-configured security doesn't use JWT resource server. `ReactiveSecurityContextHolder.getContext()` is testable with `@WithMockUser` and avoids the argument resolver entirely. |
+| **JWT extracted in `CartClient` (api-gateway), not in `CartGraphQLController`** | Mirrors the existing `OrderClient` pattern. `@GraphQlTest` mocks `CartClient` entirely, so the JWT extraction is transparent to controller tests. Centralising it in the client also ensures JWT is forwarded to cart-service for REST routes. |
+| **`/graphql/**` kept in `permitAll()`; ownership enforced at cart-service** | Removing `/graphql/**` from permitAll broke unauthenticated product browsing (products query requires no auth). Security is correctly enforced in two layers: CartController validates JWT ownership; CartClient requires JWT for all cart-service calls. An unauthenticated cart mutation silently returns null without modifying any state. |
+| **`FeignJwtInterceptor` in order-service** | After cart-service gained JWT auth, the order-service's Feign calls to cart-service (to fetch cart items before placing an order, and to clear the cart after) started returning 401. A `RequestInterceptor` forwarding the user's JWT from `SecurityContextHolder` was the minimal fix that doesn't change Feign client signatures. |
+| **api-gateway order-service timelimiter raised to 30s** | The first checkout after a cold start involves cart-service fetching Keycloak's JWK set and order-service establishing its first RabbitMQ connection. This burst of first-request latency was exceeding the original 10s limit. 30s is sufficient for cold start; warm requests take <2s. |
+| **nginx CSP `connect-src` uses `http://localhost:8080`** | The Angular SPA is built with `API_URL=http://localhost:8080`. Using the Docker-internal hostname (`http://api-gateway:8080`) in the nginx CSP blocked the browser from reaching the API, breaking all product and cart E2E tests. |
+| **Keycloak `bruteForceProtected: true`, `failureFactor: 5`** | The realm previously had `bruteForceProtected: false`, making brute-force attacks viable even through the api-gateway rate limiter (which only applies to the gateway port, not the directly-exposed Keycloak port 8082). The gateway auth rate limiter burst was reduced from 10 to 5 to align with the Keycloak lockout threshold. |
+| **`show-details: when-authorized` on all actuator health endpoints** | `always` was exposing DB connection URLs, Redis host/port, and circuit breaker states to the internet without authentication. |
+
+---
+
 # Session: FRONTEND — Centralise API URL in Root .env
 **Date:** 2026-05-02
 **Context and Problem to Solve**

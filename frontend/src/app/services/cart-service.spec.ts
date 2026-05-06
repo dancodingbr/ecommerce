@@ -30,7 +30,7 @@ describe('CartService', () => {
 
     mockService = {
       addToCart: jasmine.createSpy('addToCart').and.callFake(
-        (userId: string, productId: string, quantity: number) => {
+        (productId: string, quantity: number) => {
           cartStateValue = mockCart;
           return of(mockCart);
         }
@@ -65,34 +65,34 @@ describe('CartService', () => {
   describe('addToCart()', () => {
     it('should call Apollo mutation with correct variables', () => {
       const service = TestBed.inject(CartService);
-      service.addToCart('user-123', 'prod-1', 2).subscribe((result) => {
+      service.addToCart('prod-1', 2).subscribe((result) => {
         expect(result).toEqual(mockCart);
       });
-      expect(mockService.addToCart).toHaveBeenCalledWith('user-123', 'prod-1', 2);
+      expect(mockService.addToCart).toHaveBeenCalledWith('prod-1', 2);
     });
 
     it('should update cartState signal after successful addToCart', () => {
       const service = TestBed.inject(CartService);
-      service.addToCart('user-123', 'prod-1', 2).subscribe();
+      service.addToCart('prod-1', 2).subscribe();
       expect(service.cartState()).toEqual(mockCart);
     });
   });
 
   describe('getCart()', () => {
-    it('should call Apollo query with the correct userId variable', (done) => {
+    it('should call Apollo query and return cart', (done) => {
       const service = TestBed.inject(CartService);
-      service.getCart('user-123').subscribe((result) => {
+      service.getCart().subscribe((result) => {
         expect(result).toEqual(mockCart);
         done();
       });
-      expect(mockService.getCart).toHaveBeenCalledWith('user-123');
+      expect(mockService.getCart).toHaveBeenCalled();
     });
   });
 
   describe('refreshCart()', () => {
     it('should update cartState signal after refreshCart completes', () => {
       const service = TestBed.inject(CartService);
-      service.refreshCart('user-123').subscribe();
+      service.refreshCart().subscribe();
       expect(service.cartState()).toEqual(mockCart);
     });
   });
@@ -110,7 +110,7 @@ describe('CartService', () => {
 
     it('should compute itemCount correctly after cartState is updated', () => {
       const service = TestBed.inject(CartService);
-      service.refreshCart('user-123').subscribe();
+      service.refreshCart().subscribe();
       // mockCart has 1 item with quantity 2
       expect(service.itemCount()).toBe(2);
     });

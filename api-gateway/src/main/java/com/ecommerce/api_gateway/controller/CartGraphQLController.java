@@ -16,7 +16,6 @@ import org.springframework.stereotype.Controller;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
-import java.util.Map;
 
 @Controller
 @RequiredArgsConstructor
@@ -32,18 +31,18 @@ public class CartGraphQLController {
     }
 
     @MutationMapping
-    public Mono<CartResponse> updateQuantity(@Argument String userId, @Argument String productId, @Argument int quantity) {
-        return cartClient.updateQuantity(userId, productId, quantity);
+    public Mono<CartResponse> updateQuantity(@Argument String productId, @Argument int quantity) {
+        return cartClient.updateQuantity(productId, quantity);
     }
 
     @MutationMapping
-    public Mono<CartResponse> removeItem(@Argument String userId, @Argument String productId) {
-        return cartClient.removeItem(userId, productId);
+    public Mono<CartResponse> removeItem(@Argument String productId) {
+        return cartClient.removeItem(productId);
     }
 
     @QueryMapping(name = "cart")
-    public Mono<CartResponse> getCart(@Argument String userId) {
-        return cartClient.getCart(userId);
+    public Mono<CartResponse> getCart() {
+        return cartClient.getCart();
     }
 
     @SchemaMapping(typeName = "CartItem", field = "productName")

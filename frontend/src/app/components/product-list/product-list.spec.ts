@@ -67,7 +67,7 @@ describe('ProductList', () => {
   it('should call cartService.addToCart when user is logged in and adds a product', async () => {
     const product = mockProducts[0];
     await component.handleAddToCart(product);
-    expect(cartServiceMock.addToCart).toHaveBeenCalledWith('user-1', '1', 1);
+    expect(cartServiceMock.addToCart).toHaveBeenCalledWith('1', 1);
   });
 
   it('should show success notification after adding to cart', async () => {

@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
-import { Auth } from '../../services/auth';
 import { CartService } from '../../services/cart-service';
 import { Notification } from '../../services/notification';
 
@@ -12,16 +11,12 @@ import { Notification } from '../../services/notification';
   styleUrl: './cart.scss',
 })
 export class Cart implements OnInit {
-  private authService = inject(Auth);
   private cartService = inject(CartService);
   private router = inject(Router);
 
   // State
   cart = this.cartService.cart;
   isLoading = signal<boolean>(true);
-
-  // User ID
-  userId = this.authService.currentUser()?.id;
 
   private notificationService = inject(Notification);
 
@@ -31,7 +26,7 @@ export class Cart implements OnInit {
 
   loadCart() {
     this.isLoading.set(true);
-    this.cartService.refreshCart(this.userId).subscribe({
+    this.cartService.refreshCart().subscribe({
       next: (data) => {
         this.isLoading.set(false);
       },
@@ -42,14 +37,13 @@ export class Cart implements OnInit {
     });
   }
 
-  // Placeholder for wireframe actions
   removeItem(productId: string) {
-    this.cartService.removeItem(this.userId, productId);
+    this.cartService.removeItem(productId);
   }
 
   updateQuantity(productId: string, quantity: number) {
     if (quantity > 0) {
-      this.cartService.updateQuantity(this.userId, productId, quantity);
+      this.cartService.updateQuantity(productId, quantity);
     }
   }
 
