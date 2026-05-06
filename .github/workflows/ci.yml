@@ -19,6 +19,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
+      pull-requests: read
 
     steps:
       - name: Checkout (full history for historical secret detection)
@@ -326,7 +327,7 @@ jobs:
         run: docker build -t ${{ matrix.service }}:scan ./${{ matrix.service }}
 
       - name: Run Trivy image scan
-        uses: aquasecurity/trivy-action@0.30.0
+        uses: aquasecurity/trivy-action@0.28.0
         with:
           image-ref: '${{ matrix.service }}:scan'
           format: 'sarif'
