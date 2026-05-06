@@ -99,7 +99,7 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
 
       - name: Install dependencies
-        run: cd frontend && npm ci
+        run: cd frontend && npm install
 
       - name: Run unit tests
         run: cd frontend && npm test -- --watch=false --browsers=ChromeHeadless
@@ -269,7 +269,7 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
 
       - name: Install dependencies
-        run: cd frontend && npm ci
+        run: cd frontend && npm install
 
       - name: npm audit
         run: cd frontend && npm audit --audit-level=high
