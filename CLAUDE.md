@@ -144,15 +144,22 @@ When a runtime bug is reported (e.g., "it fails when I click X"):
    - **Docker check:** Before running integration or E2E tests, verify the Docker daemon is running (`docker info`). If it is not running, start Docker Desktop (or ask the user to start it manually, if needed) and wait for it to be ready before proceeding — never skip this step.
    - Backend: `./mvnw test` in each modified service directory
    - Frontend unit tests: `cd frontend && npm test -- --watch=false`
-   - E2E tests: ensure the full stack is running (`docker compose up -d --wait`), then `cd frontend && npm run e2e`
-4. Run E2E tests against the built stack before asking for user validation:
-   - Build and start the full stack: `docker compose up -d --build --wait`
-   - Run: `cd frontend && npm run e2e`
-   - All E2E tests must pass before proceeding to user validation.
-5. Validate locally and confirm the application is working according to changes done. Wait for the user validation confirmation. Turn off the application environment with `docker compose down -v`.
-6. Commit with a Conventional Commits message, and then ask if it can proceed to push and open a PR.
-7. Push the branch and open a PR: `gh pr create --fill`.
-8. Update `docs/DISCUSSIONS.md` with a new session entry documenting the technical decisions made during this task. Prepend the entry at the top of the sessions list (file is sorted descending by date). Use the existing session format: a `# Session:` heading with the area and short title, the date, a **Context and Problem to Solve** paragraph summarising the problem, constraints, and trade-offs, and a **Summary of Decisions** table with one row per significant decision. Only record decisions with relevant architectural weight or non-obvious trade-offs — skip decisions where the choice was obvious and constraint-free. Commit the update as `docs: update DISCUSSIONS.md` on the same branch and push.
+   - Run E2E tests against the built stack before proceeding:
+      - Build and start the full stack: `docker compose up -d --build --wait`
+      - Run: `cd frontend && npm run e2e`
+   - Run a Lighthouse performance audit before asking for user validation:
+      - **Prerequisite:** Full stack must already be running.
+      - **Tool:** Google Chrome → DevTools (F12) → Lighthouse tab.
+      - **Pages to audit:** Home (`http://localhost/`) and Products (`http://localhost/products`).
+      - **Modes:** Run each page twice — once with Device set to **Desktop**, once with Device set to **Mobile**.
+      - **Categories:** Select **Performance** at minimum; run all categories for a complete picture.
+      - **Pass criteria:** Performance score ≥ 90 on both Desktop and Mobile for every audited page.
+      - **If score < 90:** Inspect the **Opportunities** and **Diagnostics** sections, address root causes, rebuild (`docker compose up -d --build --wait`), and re-run Lighthouse before proceeding.
+      - **Note:** Mobile audits simulate a mid-tier 4G device — scores will naturally be lower than Desktop scores. Both must independently reach ≥ 90.
+4. Validate locally and confirm the application is working according to changes done. Wait for the user validation confirmation. Turn off the application environment with `docker compose down -v`.
+5. Commit with a Conventional Commits message, and then ask if it can proceed to push and open a PR.
+6. Push the branch and open a PR: `gh pr create --fill`.
+7. Update `docs/DISCUSSIONS.md` with a new session entry documenting the technical decisions made during this task. Prepend the entry at the top of the sessions list (file is sorted descending by date). Use the existing session format: a `# Session:` heading with the area and short title, the date, a **Context and Problem to Solve** paragraph summarising the problem, constraints, and trade-offs, and a **Summary of Decisions** table with one row per significant decision. Only record decisions with relevant architectural weight or non-obvious trade-offs — skip decisions where the choice was obvious and constraint-free. Commit the update as `docs: update DISCUSSIONS.md` on the same branch and push.
 
 ## Git & Delivery Workflow
 

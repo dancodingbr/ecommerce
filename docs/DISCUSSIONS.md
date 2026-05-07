@@ -5,6 +5,25 @@ Sorted by descending date (most recent first).
 
 ---
 
+# Session: PERF — Cold Start Fix and Lighthouse Protocol
+**Date:** 2026-05-07
+**Context and Problem to Solve**
+
+On first browser session (no cache), navigating between pages triggered separate network round-trips for each lazy route's JS chunk. The root cause was twofold: docker-compose was building the Angular SPA in development mode (no minification, no tree-shaking, ~2.3 MB initial chunks), and the router had no preloading strategy so lazy chunks were fetched on demand. The goal was to fix the cold-start lag and formalise a Lighthouse performance gate (≥90 on Desktop and Mobile) in the Task Completion Protocol.
+
+Service Worker / PWA was considered but deferred: it requires HTTPS for production VPS use and adds operational complexity. The two simpler changes — production build and preloading — addressed the in-session cold start without any new runtime dependency.
+
+**Summary of Decisions**
+
+| Decision | Rationale |
+|---|---|
+| **Switch `docker-compose.yml` `BUILD_CONFIG` from `development` to `production`** | The dev build disables all Angular optimisation (no tree-shaking, no minification, source maps embedded). The main bundle dropped from ~2.3 MB to ~12 kB — the single highest-impact change. The Angular CLI already defaults to `production`; docker-compose was overriding it unnecessarily. |
+| **`withPreloading(PreloadAllModules)` in the router** | All routes use `loadComponent()` lazy loading but with no preloading strategy, every in-session navigation was a cold fetch. `PreloadAllModules` background-fetches all lazy chunks immediately after the initial page loads, making subsequent navigations instant within a session. |
+| **Deferred PWA/Service Worker** | A service worker would eliminate the between-session cold start (browser cache cleared), but requires HTTPS on the VPS and `@angular/service-worker` as a new runtime dependency. Deferred until SSL is in place on the production environment. |
+| **Lighthouse ≥90 gate in Task Completion Protocol** | Added as step 5 (between E2E and local validation) to make performance a first-class quality gate alongside correctness. Both Desktop and Mobile must independently reach ≥90, run against the locally running production stack at `http://localhost/`. |
+
+---
+
 # Session: AUTH — Friendly Login Error Feedback
 **Date:** 2026-05-06
 **Context and Problem to Solve**

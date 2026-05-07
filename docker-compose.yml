@@ -305,7 +305,7 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
       args:
-        BUILD_CONFIG: development
+        BUILD_CONFIG: production
         API_URL: ${API_URL}
     container_name: frontend
     ports:
