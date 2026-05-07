@@ -7,8 +7,48 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="E-Shop — curated premium products for the modern individual. Browse our collection of quality lifestyle essentials.">
   <link rel="icon" type="image/x-icon" href="favicon.svg">
+  <style>
+    .sk-wrap{min-height:100vh;display:flex;flex-direction:column;background:#f8fafc}
+    .sk-header{height:64px;background:#fff;border-bottom:1px solid #e2e8f0;flex-shrink:0}
+    .sk-main{flex:1;max-width:80rem;width:100%;margin:0 auto;padding:2rem 1rem;box-sizing:border-box}
+    .sk-hero{background:#0f172a;border-radius:2.5rem;min-height:320px;margin-bottom:4rem}
+    .sk-heading{display:flex;flex-direction:column;align-items:center;gap:.5rem;margin-bottom:4rem}
+    .sk-heading-bar{height:2rem;width:14rem;background:#e2e8f0;border-radius:.375rem}
+    .sk-heading-line{height:4px;width:3rem;background:#4f46e5;border-radius:9999px}
+    .sk-grid{display:grid;gap:1.5rem;grid-template-columns:repeat(4,1fr)}
+    .sk-card{background:#fff;border-radius:1.5rem;border:1px solid #e2e8f0;padding:1rem}
+    .sk-img{aspect-ratio:1/1;background:#e2e8f0;border-radius:1rem}
+    .sk-t1{margin-top:1rem;height:.625rem;width:25%;background:#e2e8f0;border-radius:.25rem}
+    .sk-t2{margin-top:.5rem;height:1rem;width:75%;background:#e2e8f0;border-radius:.25rem}
+    .sk-footer{height:60px;background:#fff;border-top:1px solid #e2e8f0;flex-shrink:0}
+    @media(max-width:1280px){.sk-grid{grid-template-columns:repeat(3,1fr)}}
+    @media(max-width:768px){.sk-grid{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:640px){.sk-grid{grid-template-columns:1fr}}
+  </style>
 </head>
 <body>
-  <app-root></app-root>
+  <app-root>
+    <div class="sk-wrap">
+      <header class="sk-header"></header>
+      <main class="sk-main">
+        <div class="sk-hero"></div>
+        <div class="sk-heading">
+          <div class="sk-heading-bar"></div>
+          <div class="sk-heading-line"></div>
+        </div>
+        <div class="sk-grid">
+          <div class="sk-card"><div class="sk-img"></div><div class="sk-t1"></div><div class="sk-t2"></div></div>
+          <div class="sk-card"><div class="sk-img"></div><div class="sk-t1"></div><div class="sk-t2"></div></div>
+          <div class="sk-card"><div class="sk-img"></div><div class="sk-t1"></div><div class="sk-t2"></div></div>
+          <div class="sk-card"><div class="sk-img"></div><div class="sk-t1"></div><div class="sk-t2"></div></div>
+          <div class="sk-card"><div class="sk-img"></div><div class="sk-t1"></div><div class="sk-t2"></div></div>
+          <div class="sk-card"><div class="sk-img"></div><div class="sk-t1"></div><div class="sk-t2"></div></div>
+          <div class="sk-card"><div class="sk-img"></div><div class="sk-t1"></div><div class="sk-t2"></div></div>
+          <div class="sk-card"><div class="sk-img"></div><div class="sk-t1"></div><div class="sk-t2"></div></div>
+        </div>
+      </main>
+      <footer class="sk-footer"></footer>
+    </div>
+  </app-root>
 </body>
 </html>
