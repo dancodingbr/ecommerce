@@ -37,6 +37,10 @@ export class ProductDetails implements OnInit {
     }
   }
 
+  webpUrl(imageUrl: string): string {
+    return imageUrl.replace(/\.(png|jpe?g)$/i, '.webp');
+  }
+
   async handleAddToCart() {
     if (!this.authService.isLoggedIn()) {
       this.router.navigate(['/login']);

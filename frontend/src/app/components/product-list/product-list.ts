@@ -30,6 +30,10 @@ export class ProductList implements OnInit {
     this.products$ = this.productService.getAvailableProducts();
   }
 
+  webpUrl(imageUrl: string): string {
+    return imageUrl.replace(/\.(png|jpe?g)$/i, '.webp');
+  }
+
   async handleAddToCart(product: ProductResponse) {
     if (!this.authService.isLoggedIn()) {
       this.router.navigate(['/login']);
