@@ -138,7 +138,7 @@ When a runtime bug is reported (e.g., "it fails when I click X"):
 
 ## Task Completion Protocol
 
-1. Before starting the implementation of a new task, create a new branch for these changes.
+1. Before starting the implementation of a new task, run `git checkout master && git pull --rebase origin master` to ensure the local master is up to date, then create a new branch for these changes.
 2. Implement the task using TDD (Red → Green → Refactor).
 3. Run the full local test suite and confirm all tests pass:
    - **Docker check:** Before running integration or E2E tests, verify the Docker daemon is running (`docker info`). If it is not running, start Docker Desktop (or ask the user to start it manually, if needed) and wait for it to be ready before proceeding — never skip this step.
