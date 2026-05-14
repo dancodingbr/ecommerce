@@ -1,6 +1,6 @@
 # Microservices E-commerce MVP
 
-<a href="https://ecommerce.devoyager.cloud/" target="_blank" rel="noopener"><strong>▶ Live Demo — ecommerce.devoyager.cloud</strong></a>
+**[▶ Live Demo — ecommerce.devoyager.cloud](https://ecommerce.devoyager.cloud/)**
 
 This document provides a comprehensive overview of the E-commerce MVP platform, its architecture, and instructions for building, running, and developing for it.
 
