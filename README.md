@@ -1,10 +1,15 @@
 # Microservices E-commerce MVP
 
+**[▶ Live Demo — ecommerce.devoyager.cloud](https://ecommerce.devoyager.cloud/)**  
+
 This document provides a comprehensive overview of the E-commerce MVP platform, its architecture, and instructions for building, running, and developing for it.
 
 ## Project Overview
 
 This is a MVP project that implements a microservices-based e-commerce platform built primarily with Java and Spring Boot.
+
+#### Preview
+![User flow](docs/preview.gif)
 
 The typical usage journey proposed in the scope of this initial version focuses on:
 
@@ -24,6 +29,8 @@ The typical usage journey proposed in the scope of this initial version focuses 
 ## Architecture & Tech Stack
 
 The platform follows a microservices architecture, with each service responsible for a specific business domain. The services are containerized using Docker and orchestrated with Docker Compose.
+
+![Architecture](docs/architecture.png)
 
 The key components of the architecture are:
 
