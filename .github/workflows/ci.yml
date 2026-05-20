@@ -122,6 +122,7 @@ jobs:
   # ---------------------------------------------------------------------------
   sonar-analysis-backend:
     name: SonarQube (${{ matrix.service }})
+    if: false # disabled: self-hosted runner not suitable for public repo
     needs: [build-and-test-backend]
     runs-on: [self-hosted, sonarqube]
     timeout-minutes: 20
@@ -180,6 +181,7 @@ jobs:
   # ---------------------------------------------------------------------------
   sonar-analysis-frontend:
     name: SonarQube (frontend)
+    if: false # disabled: self-hosted runner not suitable for public repo
     needs: [build-and-test-frontend]
     runs-on: [self-hosted, sonarqube]
     timeout-minutes: 10
