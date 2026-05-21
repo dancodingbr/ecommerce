@@ -124,7 +124,7 @@ jobs:
     name: SonarQube (${{ matrix.service }})
     if: false # disabled: self-hosted runner not suitable for public repo
     needs: [build-and-test-backend]
-    runs-on: [self-hosted, sonarqube]
+    runs-on: ubuntu-latest
     timeout-minutes: 20
 
     strategy:
@@ -183,7 +183,7 @@ jobs:
     name: SonarQube (frontend)
     if: false # disabled: self-hosted runner not suitable for public repo
     needs: [build-and-test-frontend]
-    runs-on: [self-hosted, sonarqube]
+    runs-on: ubuntu-latest
     timeout-minutes: 10
 
     steps:
